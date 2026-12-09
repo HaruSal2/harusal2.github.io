@@ -35,14 +35,17 @@
 .item p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .item button.open{all:unset;cursor:pointer;display:block}
 .item button.open:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
-.k-idea{background:color-mix(in srgb,var(--asa) 16%,transparent);color:var(--ink)}
-.k-review{background:color-mix(in srgb,var(--yu) 16%,transparent);color:var(--ink)}
+.k-idea{background:var(--lime);color:var(--lime-ink)}
+.k-review{background:color-mix(in srgb,var(--lime) 35%,var(--bg));color:var(--ink)}
 .who{font-size:14px;color:var(--mute);margin-top:6px!important}
+.acts{margin-top:10px}
+#viewAct{align-items:center}
+#viewAct .like{margin-right:auto}
 #viewBody p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;font-size:17px}
 .kinds{display:flex;gap:6px;flex-wrap:wrap}
 .kinds label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-size:15px;color:var(--ink)}
 .kinds input{width:auto;min-height:0;margin:0}
-.kinds label:has(input:checked){border-color:var(--lime-deep);background:color-mix(in srgb,var(--lime) 45%,transparent)}
+.kinds label:has(input:checked){border-color:var(--lime);background:color-mix(in srgb,var(--lime) 45%,transparent)}
 @media(max-width:760px){.mapwrap svg{min-width:720px}.item{grid-template-columns:minmax(0,1fr);gap:2px}}
 </style>
 </head>
@@ -65,14 +68,14 @@
   <p class="note hint"><span class="key"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path fill="var(--lime)" stroke="var(--plane-line)" stroke-width=".8"/></svg>건의·후기 비행기</span><span id="loginHint"></span></p>
 
   <section class="cols" aria-labelledby="listTitle">
-    <h2 id="listTitle">최근 메모</h2>
+    <h2 id="listTitle">타임라인</h2>
     <ol class="list" id="list"></ol>
   </section>
 </div></main>
 
 <footer class="band"><div class="wrap">
   <p>메모는 누구나 볼 수 있어요. 수정은 쓴 사람만, 삭제는 쓴 사람과 관리자만 할 수 있어요. 180자까지 쓸 수 있어요.</p>
-  <p><a href="nuikatsu.html">누이카츠 제보지 →</a> · <a href="references.html">참고 자료 →</a></p>
+  <p><a href="spots.html">연수지 제보함 →</a> · <a href="nuikatsu.html">누이카츠 제보지 →</a> · <a href="references.html">참고 자료 →</a></p>
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="formTitle">
@@ -88,7 +91,7 @@
 <dialog id="view" aria-labelledby="viewTitle"><div id="viewBody"></div><div class="drow" id="viewAct" style="margin-top:16px"></div></dialog>
 
 <script type="module">
-import {$,esc,fmtDate,getNick,setNick,toast,connect,accountUI,errMsg,PLANE} from './common.js';
+import {$,esc,fmtDate,getNick,setNick,toast,connect,accountUI,errMsg,PLANE,likeHtml,toggleLike} from './common.js';
 import {WORLD} from './maps-world.js';
 
 document.querySelectorAll('.key path').forEach(p=>p.setAttribute('d',PLANE));
@@ -118,9 +121,9 @@ function drawPlanes(){
 function drawList(){
   if(S.err){$('list').innerHTML=`<li class="empty">${esc(S.err)}</li>`;return}
   if(!S.items){$('list').innerHTML='<li class="empty">불러오는 중…</li>';return}
-  const list=sorted().filter(x=>S.filter==='all'||S.filter===x.kind).slice(0,40);
+  const list=sorted().filter(x=>S.filter==='all'||S.filter===x.kind);
   $('list').innerHTML=list.length?list.map(x=>{const ed=x.edited&&x.edited-x.at>60000;return `<li class="item"><time>${fmtDate(x.at)||'방금'}${ed?'<small>수정됨</small>':''}</time>
-    <button class="open" type="button" data-open="${esc(x.id)}"><span class="tag k-${x.kind==='review'?'review':'idea'}">${KIND[x.kind]||'건의'}</span><p>${esc(x.text)}</p><p class="who">${esc(x.nick||'익명 주임')}</p></button></li>`}).join(''):'<li class="empty">아직 비행기가 없어요. 지도를 눌러 첫 비행기를 띄워 주세요!</li>';
+    <div><button class="open" type="button" data-open="${esc(x.id)}"><span class="tag k-${x.kind==='review'?'review':'idea'}">${KIND[x.kind]||'건의'}</span><p>${esc(x.text)}</p><p class="who">${esc(x.nick||'익명 주임')}</p></button><div class="acts">${likeHtml(x,S.uid)}</div></div></li>`}).join(''):'<li class="empty">아직 비행기가 없어요. 지도를 눌러 첫 비행기를 띄워 주세요!</li>';
 }
 function render(){
   document.querySelectorAll('#filter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.filter));
@@ -133,10 +136,11 @@ addEventListener('resize',()=>{clearTimeout(render._t);render._t=setTimeout(draw
 
 function openView(id){
   const x=(S.items||[]).find(v=>v.id===id);if(!x)return;
+  $('view').dataset.id=x.id;
   const ed=x.edited&&x.edited-x.at>60000;
   $('viewBody').innerHTML=`<span class="tag k-${x.kind==='review'?'review':'idea'}" id="viewTitle">${KIND[x.kind]||'건의'}</span><p>${esc(x.text)}</p><p class="who">${esc(x.nick||'익명 주임')} · ${fmtDate(x.at)||'방금'}${ed?' (수정됨)':''}</p>`;
-  $('viewAct').innerHTML=(mine(x)?`<button class="btn ghost" type="button" data-edit="${esc(x.id)}">수정</button>`:'')+(canDel(x)?`<button class="btn danger" type="button" data-del="${esc(x.id)}">삭제</button>`:'')+'<button class="btn" type="button" data-close>닫기</button>';
-  $('view').showModal();
+  $('viewAct').innerHTML=likeHtml(x,S.uid)+(mine(x)?`<button class="btn ghost" type="button" data-edit="${esc(x.id)}">수정</button>`:'')+(canDel(x)?`<button class="btn danger" type="button" data-del="${esc(x.id)}">삭제</button>`:'')+'<button class="btn" type="button" data-close>닫기</button>';
+  if(!$('view').open)$('view').showModal();
 }
 
 /* 지도 누르기: 비행기면 메모 보기, 빈 곳이면 새 비행기 */
@@ -148,7 +152,8 @@ svg.addEventListener('click',e=>{
   const [lon,lat]=toLL(p.x,p.y);S.pending={lon:Math.round(lon*100)/100,lat:Math.round(lat*100)/100};drawPlanes();openForm(null);
 });
 svg.addEventListener('keydown',e=>{const pl=e.target.closest('.pl');if(pl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openView(pl.dataset.id)}});
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openView(b.dataset.open)});
+const likeOf=id=>{const x=(S.items||[]).find(v=>v.id===id);if(x)toggleLike(api,'feedback',x,S.uid,()=>{drawList();if($('view').open&&$('view').dataset.id===x.id)openView(x.id)})};
+$('list').addEventListener('click',e=>{const l=e.target.closest('[data-like]');if(l){likeOf(l.dataset.like);return}const b=e.target.closest('[data-open]');if(b)openView(b.dataset.open)});
 $('filter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.filter=b.dataset.f;render()}});
 
 const F=$('form'),dlg=$('dlg');
@@ -185,6 +190,7 @@ F.addEventListener('submit',async e=>{
 });
 
 $('viewAct').addEventListener('click',async e=>{
+  const l=e.target.closest('[data-like]');if(l){likeOf(l.dataset.like);return}
   const ed=e.target.closest('[data-edit]');if(ed){const x=S.items.find(v=>v.id===ed.dataset.edit);$('view').close();if(x&&mine(x))openForm(x);return}
   const dl=e.target.closest('[data-del]');if(dl){
     const x=S.items.find(v=>v.id===dl.dataset.del);if(!x||!canDel(x))return;

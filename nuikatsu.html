@@ -32,7 +32,7 @@
 .legend i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid var(--landline)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chips button{font:500 14px SUIT,sans-serif;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime-deep)}
+.chips button[aria-pressed=true]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
 .chips small{color:inherit;opacity:.7;margin-left:4px}
 .side-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
 .tl{list-style:none;padding:0;margin:0}
@@ -86,7 +86,7 @@
 
 <footer class="band"><div class="wrap">
   <p>제보는 누구나 볼 수 있어요. 수정은 쓴 사람만, 삭제는 쓴 사람과 관리자만 할 수 있어요. 영업시간이나 촬영 가능 여부는 가기 전에 꼭 확인해 주세요.</p>
-  <p><a href="board.html">건의·후기함 →</a> · <a href="references.html">참고 자료 →</a></p>
+  <p><a href="spots.html">연수지 제보함 →</a> · <a href="board.html">건의·후기함 →</a> · <a href="references.html">참고 자료 →</a></p>
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="formTitle">
@@ -106,7 +106,7 @@
 <dialog id="photoDlg" aria-label="사진 크게 보기"><img id="bigImg" alt="제보 사진"><div class="drow" style="margin-top:12px"><button class="btn ghost" type="button" data-close>닫기</button></div></dialog>
 
 <script type="module">
-import {$,esc,IMGRE,fmtDate,getNick,setNick,shrink,toast,connect,accountUI,errMsg,PLANE} from './common.js';
+import {$,esc,IMGRE,fmtDate,getNick,setNick,shrink,toast,connect,accountUI,errMsg,PLANE,likeHtml,toggleLike} from './common.js';
 import {JP,KR} from './maps-jk.js';
 
 const MAP={jp:JP,kr:KR},ACC={jp:'var(--lime)',kr:'var(--lime)'},NAME={jp:'일본',kr:'한국'};
@@ -160,7 +160,7 @@ function postHtml(p){
       ${p.area?`<p class="note">${esc(p.area)}</p>`:''}
       ${p.note?`<p>${esc(p.note)}</p>`:''}
       ${p.hasPhoto?`<button class="ph" type="button" data-ph="${esc(p.id)}" aria-label="${esc(p.name)} 사진 크게 보기"><img alt="" data-img="${esc(p.id)}"></button>`:''}
-      <p class="meta"><span>${esc(p.nick||'익명 주임')}</span><a href="${esc(mapUrl(p))}" target="_blank" rel="noopener">지도에서 보기</a>
+      <p class="meta">${likeHtml(p,S.uid)}<span>${esc(p.nick||'익명 주임')}</span><a href="${esc(mapUrl(p))}" target="_blank" rel="noopener">지도에서 보기</a>
         ${mine(p)?`<button class="btn ghost sm" type="button" data-edit="${esc(p.id)}">수정</button>`:''}
         ${canDel(p)?`<button class="btn danger sm" type="button" data-del="${esc(p.id)}">삭제</button>`:''}</p>
     </div></li>`;
@@ -263,6 +263,7 @@ F.addEventListener('submit',async e=>{
 });
 
 $('tl').addEventListener('click',async e=>{
+  const lk=e.target.closest('[data-like]');if(lk){const p=(S.posts[S.country]||[]).find(x=>x.id===lk.dataset.like);if(p)toggleLike(api,'nuikatsu',p,S.uid,drawList);return}
   const ph=e.target.closest('[data-ph]');if(ph){const img=PH.get(ph.dataset.ph);if(img){$('bigImg').src=img;$('photoDlg').showModal()}return}
   const all=[...(S.posts.jp||[]),...(S.posts.kr||[])];
   const ed=e.target.closest('[data-edit]');if(ed){const p=all.find(x=>x.id===ed.dataset.edit);if(p&&mine(p))openForm(p);return}

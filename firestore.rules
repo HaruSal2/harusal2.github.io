@@ -5,6 +5,20 @@ service cloud.firestore {
     function isAdmin() { return signedIn() && request.auth.uid == "A5pe5u3eeye6sy9LnzuZ0qMKVOc2"; }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
 
+    // 따봉: 로그인한 사람이 likers 배열에 자기 uid 하나만 넣거나 뺄 수 있음 (다른 칸은 못 바꿈)
+    function likeOk() {
+      let b = resource.data.get('likers', []);
+      let a = request.resource.data.get('likers', []);
+      let me = request.auth.uid;
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likers'])
+        && a is list && a.size() <= 5000 && a.toSet().size() == a.size()
+        && ((a.size() == b.size() + 1 && a.hasAll(b) && a.hasAny([me]) && !b.hasAny([me]))
+          || (a.size() == b.size() - 1 && b.hasAll(a) && b.hasAny([me]) && !a.hasAny([me])));
+    }
+    // 글쓴이가 고칠 때는 따봉 수를 건드릴 수 없음
+    function sameLikes() { return request.resource.data.get('likers', []) == resource.data.get('likers', []); }
+
     // 각자의 체크 기록·메모·사진: 본인만 읽고 쓸 수 있음
     match /users/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
@@ -17,7 +31,7 @@ service cloud.firestore {
 
     // 누이카츠 추천 장소: 누구나 읽기, 로그인하면 쓰기, 수정은 본인만, 삭제는 본인과 관리자
     function nuiValid(d) {
-      return d.keys().hasOnly(['country', 'region', 'name', 'area', 'note', 'nick', 'uid', 'hasPhoto', 'at', 'edited'])
+      return d.keys().hasOnly(['country', 'region', 'name', 'area', 'note', 'nick', 'uid', 'hasPhoto', 'at', 'edited', 'likers'])
         && d.country in ['jp', 'kr'] && str(d.region, 1, 30) && str(d.name, 1, 60)
         && str(d.area, 0, 100) && str(d.note, 0, 300) && str(d.nick, 0, 20) && d.hasPhoto is bool;
     }
@@ -25,10 +39,11 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && nuiValid(request.resource.data) && request.resource.data.at == request.time
-        && !('edited' in request.resource.data);
-      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && !('edited' in request.resource.data) && !('likers' in request.resource.data);
+      allow update: if (signedIn() && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid && request.resource.data.at == resource.data.at
-        && nuiValid(request.resource.data) && request.resource.data.edited == request.time;
+        && nuiValid(request.resource.data) && request.resource.data.edited == request.time && sameLikes())
+        || likeOk();
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
     // 누이카츠 사진(제보 1건당 1장, 제보와 같은 ID)
@@ -46,7 +61,7 @@ service cloud.firestore {
 
     // 건의·후기함: 누구나 읽기, 로그인하면 쓰기(180자), 수정은 본인만, 삭제는 본인과 관리자
     function fbValid(d) {
-      return d.keys().hasOnly(['kind', 'text', 'nick', 'lon', 'lat', 'uid', 'at', 'edited'])
+      return d.keys().hasOnly(['kind', 'text', 'nick', 'lon', 'lat', 'uid', 'at', 'edited', 'likers'])
         && d.kind in ['idea', 'review'] && str(d.text, 1, 180) && str(d.nick, 0, 20)
         && d.lon is number && d.lon >= -180 && d.lon <= 180
         && d.lat is number && d.lat >= -60 && d.lat <= 85;
@@ -55,12 +70,39 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && fbValid(request.resource.data) && request.resource.data.at == request.time
-        && !('edited' in request.resource.data);
-      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && !('edited' in request.resource.data) && !('likers' in request.resource.data);
+      allow update: if (signedIn() && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid && request.resource.data.at == resource.data.at
         && request.resource.data.lon == resource.data.lon && request.resource.data.lat == resource.data.lat
-        && fbValid(request.resource.data) && request.resource.data.edited == request.time;
+        && fbValid(request.resource.data) && request.resource.data.edited == request.time && sameLikes())
+        || likeOk();
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+    // 연수지 제보함: 누구나 읽기, 로그인하면 제보, 따봉은 로그인한 사람,
+    // 승인은 관리자만. 글쓴이는 승인 전에만 고치거나 지울 수 있고, 관리자는 언제든 지울 수 있음
+    function spotValid(d) {
+      return d.keys().hasOnly(['cls', 'src', 'name', 'area', 'note', 'nick', 'lon', 'lat', 'uid', 'ok', 'at', 'edited', 'likers'])
+        && d.cls in ['asa', 'hiru', 'yu', 'yoru', 'hama']
+        && str(d.src, 0, 80) && str(d.name, 1, 60) && str(d.area, 0, 100) && str(d.note, 0, 300) && str(d.nick, 0, 20)
+        && d.lon is number && d.lon >= -180 && d.lon <= 180
+        && d.lat is number && d.lat >= -60 && d.lat <= 85
+        && d.ok is bool;
+    }
+    match /spots/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && spotValid(request.resource.data) && request.resource.data.ok == false
+        && request.resource.data.at == request.time
+        && !('edited' in request.resource.data) && !('likers' in request.resource.data);
+      allow update: if (signedIn() && resource.data.uid == request.auth.uid && resource.data.ok == false
+          && request.resource.data.uid == resource.data.uid && request.resource.data.at == resource.data.at
+          && request.resource.data.lon == resource.data.lon && request.resource.data.lat == resource.data.lat
+          && request.resource.data.ok == false && sameLikes()
+          && spotValid(request.resource.data) && request.resource.data.edited == request.time)
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok'])
+          && request.resource.data.ok is bool)
+        || likeOk();
+      allow delete: if signedIn() && ((resource.data.uid == request.auth.uid && resource.data.ok == false) || isAdmin());
     }
   }
 }

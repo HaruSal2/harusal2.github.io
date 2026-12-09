@@ -48,6 +48,10 @@ export async function connect(){
     update:(col,id,data)=>F.updateDoc(F.doc(db,col,id),{...data,edited:F.serverTimestamp()}),
     set:(col,id,data)=>F.setDoc(F.doc(db,col,id),data),
     del:(col,id)=>F.deleteDoc(F.doc(db,col,id)),
+    /* 따봉: 내 uid만 likers 배열에 넣고 빼기 */
+    like:(col,id,on)=>{const u=auth.currentUser;if(!u)return Promise.reject({code:'unauthenticated'});return F.updateDoc(F.doc(db,col,id),{likers:on?F.arrayUnion(u.uid):F.arrayRemove(u.uid)})},
+    /* 관리자 승인처럼 수정 시각 없이 몇 칸만 바꾸기 */
+    patch:(col,id,data)=>F.updateDoc(F.doc(db,col,id),data),
   };
 }
 
@@ -59,6 +63,22 @@ export function accountUI(el,api,state){
   };
   el.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b||!api)return;(b.dataset.auth==='in'?api.signIn():api.signOut()).catch(err=>toast('로그인하지 못했습니다: '+(err&&err.code||'')))});
   return draw;
+}
+
+/* 따봉 버튼 */
+export const likeCount=x=>Array.isArray(x.likers)?x.likers.length:0;
+export function likeHtml(x,uid){
+  const n=likeCount(x),on=!!uid&&Array.isArray(x.likers)&&x.likers.includes(uid);
+  return `<button class="like" type="button" data-like="${esc(x.id)}" aria-pressed="${on}" aria-label="따봉 ${n}개${on?' (눌렀음)':''}" title="${uid?(on?'따봉 취소':'따봉'):'로그인하면 따봉을 누를 수 있어요'}"><span aria-hidden="true">👍</span><b>${n}</b></button>`;
+}
+/* 누르면 화면 먼저 바꾸고, 저장에 실패하면 되돌림 */
+export async function toggleLike(api,col,x,uid,redraw){
+  if(!uid){toast('Google로 로그인하면 따봉을 누를 수 있어요.');return}
+  if(!api||x._liking)return;
+  const before=Array.isArray(x.likers)?x.likers:[],on=!before.includes(uid);
+  x._liking=true;x.likers=on?[...before,uid]:before.filter(u=>u!==uid);redraw();
+  try{await api.like(col,x.id,on)}catch(err){x.likers=before;redraw();toast(errMsg(err))}
+  finally{x._liking=false}
 }
 
 /* 권한이 없을 때(보안 규칙이 아직 적용 전일 때 등) 보여줄 문구 */
