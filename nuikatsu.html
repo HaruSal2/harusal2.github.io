@@ -11,6 +11,7 @@
 <!-- 모듈 미리 받기 (import 를 하나씩 따라가며 기다리지 않게) -->
 <link rel="modulepreload" href="js/pages/nuikatsu/main.js">
 <link rel="modulepreload" href="js/pages/nuikatsu/alien.js">
+<link rel="modulepreload" href="js/pages/nuikatsu/alienlang.js">
 <link rel="modulepreload" href="js/features/likes.js">
 <link rel="modulepreload" href="js/features/icons.js">
 <link rel="modulepreload" href="js/data/maps/pcb.js">
@@ -37,7 +38,7 @@
 
 <main class="band"><div class="wrap">
   <div class="bar">
-    <button class="btn" type="button" id="homeBtn">🌏 지구로 돌아가기</button><div class="seg" role="group" aria-label="나라" id="country"><button type="button" data-c="jp" aria-pressed="true">일본</button><button type="button" data-c="kr" aria-pressed="false">한국</button></div>
+    <button class="btn" type="button" id="homeBtn">🌏 지구로 돌아가기</button><button class="btn ghost" type="button" id="langBtn">한국어로 바꾸기</button><div class="seg" role="group" aria-label="나라" id="country"><button type="button" data-c="jp" aria-pressed="true">일본</button><button type="button" data-c="kr" aria-pressed="false">한국</button></div>
     <button class="btn" type="button" id="newBtn">＋ 장소 제보하기</button>
   </div>
   <p class="note sum" id="sum">불러오는 중…</p>

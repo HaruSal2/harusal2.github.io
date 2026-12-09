@@ -113,7 +113,7 @@ $('country').addEventListener('click',e=>{const b=e.target.closest('[data-c]');i
 const F=$('form'),dlg=$('dlg');
 
 /* 이스터에그(외계 모드)는 alien.js. 지도 그리기·폼에서 쓰는 함수만 받아 온다 */
-const {bunSvg,bite,setCountryOpts}=setupAlien({S,F,render,load,drawMap});
+const {bunSvg,bite,setCountryOpts,say}=setupAlien({S,F,render,load,drawMap});
 
 function fillRegions(c,keep){F.region.innerHTML='<option value="">지역을 골라 주세요</option>'+MAP[c].regions.map(r=>`<option value="${r.id}">${esc(r.ko)}</option>`).join('');if(keep)F.region.value=keep}
 F.country.addEventListener('change',()=>fillRegions(F.country.value));
@@ -175,7 +175,7 @@ $('tl').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]');if(ed){const p=all.find(x=>x.id===ed.dataset.edit);if(p&&mine(p))openForm(p);return}
   const dl=e.target.closest('[data-del]');if(dl){
     const p=all.find(x=>x.id===dl.dataset.del);if(!p||!canDel(p))return;
-    if(!confirm(`‘${p.name}’ 제보를 지울까요? 되돌릴 수 없어요.`))return;
+    if(!confirm(say(`‘${p.name}’ 제보를 지울까요? 되돌릴 수 없어요.`)))return;
     try{if(p.hasPhoto)await api.del('nuikatsu_photo',p.id).catch(()=>{});await api.del('nuikatsu',p.id);
       S.posts[p.country]=S.posts[p.country].filter(x=>x.id!==p.id);PH.delete(p.id);render();toast('지웠어요.')}
     catch(err){toast(errMsg(err))}

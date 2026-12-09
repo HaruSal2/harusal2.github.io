@@ -416,6 +416,7 @@ async def s_nui_egg(R):
         await R.snap(pg, f'bite{i + 1}', full=False)
     await tap(pg, '#map .bun .bun-b')
     await pg.wait_for_timeout(1900)
+    await tap(pg, '#langBtn')   # 외계어는 nui_xeno 장면에서. 여기선 한국어로 바꿔서 예전과 같은지 본다
     await R.snap(pg, 'alien')
     await tap(pg, '#newBtn')
     await pg.locator('#form [name=region]').select_option('twin')
@@ -433,7 +434,37 @@ async def s_nui_egg(R):
     for i in range(3):
         await tap(pg, '#map .bun .bun-b')
     await pg.wait_for_timeout(300)
+    await tap(pg, '#langBtn')
     await R.snap(pg, 'alien-still', full=False)
+    await R.close(pg)
+
+
+async def s_nui_xeno(R):
+    # 외계 모드의 외계어(영어를 뒤에서부터 쓴 글)와 한국어 전환, 지구 귀환 뒤 원래대로 돌아오는지
+    pg = await R.page('nui-xeno', 'nuikatsu.html', fake='sub', uid='u1', seed=SUB_SEED)
+    await R.snap(pg, 'earth')
+    for i in range(3):
+        await tap(pg, '#map .bun .bun-b')
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'xeno')
+    await tap(pg, '#chips [data-r=nikuman]')
+    await R.snap(pg, 'xeno-region', full=False)
+    await tap(pg, '#newBtn')
+    await R.snap(pg, 'xeno-form', full=False)
+    await tap(pg, '#dlg [data-close]')
+    await tap(pg, '#langBtn')
+    await R.snap(pg, 'ko', full=False)
+    await tap(pg, '#langBtn')
+    await R.snap(pg, 'xeno-again', full=False)
+    await tap(pg, '#homeBtn')
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'home')
+    await R.close(pg)
+    pg = await R.page('nui-xeno-m', 'nuikatsu.html', fake='sub', seed=SUB_SEED, vw=(390, 844), scheme='dark')
+    for i in range(3):
+        await tap(pg, '#map .bun .bun-b')
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'xeno-guest', full=False)
     await R.close(pg)
 
 

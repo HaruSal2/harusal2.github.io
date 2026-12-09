@@ -54,7 +54,7 @@ js/
       render.js               화면 그리기
       stamps.js  card.js      도장 디자인(화면), 순례 카드(캔버스)
       ui.js  sync.js          창·토스트, 계정 동기화·사진 올리기
-    nuikatsu/main.js  nuikatsu/alien.js   누이카츠 제보지, 이스터에그
+    nuikatsu/main.js  nuikatsu/alien.js  nuikatsu/alienlang.js   누이카츠 제보지, 이스터에그, 외계어
     board.js  spots.js        건의·후기함, 연수지 제보함
 
 tests/                        회귀 테스트 (사이트에는 쓰이지 않음)

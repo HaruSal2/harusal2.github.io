@@ -52,8 +52,9 @@
 @keyframes steam{0%{opacity:0;transform:translateY(2px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-4px)}}
 
 /* ---------- 외계 모드: 프록시마 켄타우리 b ---------- */
-#homeBtn{display:none}
-body.alien #homeBtn{display:inline-flex}
+#homeBtn,#langBtn{display:none}
+body.alien #homeBtn,body.alien #langBtn{display:inline-flex}
+body.alien #langBtn{margin-right:auto}
 body.alien #country{display:none}
 body.alien{color-scheme:dark;--bg:#0b0618;--ink:#f6ecff;--mute:#bba8dc;--line:#33245a;--sea:transparent;--land:#5b3a8a;--landline:#0b0618;
   --lime:#ff32c8;--lime-ink:#fff;--lime-soft:rgb(255 50 200 / .78);--sel:#ff32c8;--plane:#3ff5c8;

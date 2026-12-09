@@ -1,7 +1,9 @@
 // 이스터에그: 누이카츠 일본 지도 바다에 숨은 고기만두를 세 입 먹으면 프록시마 켄타우리 b '외계별 여행지 제보지'로 바뀐다.
 // 새로고침·페이지 이동·뒤로 가기 하면 지구로 돌아옴. 외계 제보는 nuikatsu 컬렉션에 country='pcb' 로 저장
+// 외계 모드 화면은 외계어(영어를 뒤에서부터 쓴 글, alienlang.js)로 보이고, '한국어로 바꾸기' 버튼으로 오간다
 import {$} from '../../core/dom.js';
 import {toast} from '../../core/ui.js';
+import {alienLang} from './alienlang.js';
 
 /* 제보 수 배지에 비행기 대신 쓰는 UFO */
 export const UFO='M-4.2,-2.6C-4.2,-7.4 4.2,-7.4 4.2,-2.6ZM-10,-0.6C-10,-3.6 10,-3.6 10,-0.6C10,2.8 -10,2.8 -10,-0.6Z';
@@ -23,6 +25,12 @@ function loadOrbit(){
 
 /* page: 누이카츠 페이지가 넘겨주는 상태와 함수 {S, F(제보 폼), render, load, drawMap} */
 export function setupAlien({S,F,render,load,drawMap}){
+  const xeno=alienLang();
+  /* 외계어 ↔ 한국어. 버튼 글은 늘 한국어로 둔다 */
+  function setLang(alien){
+    if(alien)xeno.start();else xeno.stop();
+    $('langBtn').textContent=alien?'한국어로 바꾸기':'👽 외계어로 바꾸기';
+  }
   function bunSvg(){
     const bites=[[8.5,-3.5,4.2],[-8.5,-4.5,4],[1,-9.5,4]].slice(0,S.bites).map(([x,y,r])=>`<circle class="bun-bite" cx="${x}" cy="${y}" r="${r}"/>`).join('');
     return `<g class="bun" transform="translate(${BUN.x} ${BUN.y}) scale(${BUN.s})" tabindex="0" role="button" aria-label="바다에 떠 있는 고기만두"><title>…고기만두?</title>
@@ -45,12 +53,14 @@ export function setupAlien({S,F,render,load,drawMap}){
     sel.closest('label').hidden=pcb;
   }
   function setMode(alien){
+    if(!alien)xeno.stop();   // 외계어였으면 한국어로 먼저 돌려놓고 지구 문구로
     const t=TXT();
     if(alien){for(const k in t)EARTH[k]=k==='title'?document.title:t[k].textContent;S.prev=S.country}
     for(const k in t){const v=alien?ALIEN[k]:EARTH[k];if(v==null)continue;if(k==='title')document.title=v;else t[k].textContent=v}
     S.alien=alien;S.country=alien?'pcb':(S.prev||'jp');S.sel=null;
     document.body.classList.toggle('alien',alien);
     render();load(S.country);
+    if(alien)setLang(true);   // 들어갈 때는 늘 외계어부터
     scrollTo({top:0,behavior:'instant'});
     (alien?$('homeBtn'):$('newBtn')).focus();
   }
@@ -65,7 +75,8 @@ export function setupAlien({S,F,render,load,drawMap}){
     setTimeout(()=>{w.classList.remove('on');toast(alien?'프록시마 켄타우리 b에 도착했어요.':'지구에 돌아왔어요.')},1500);
   }
   $('homeBtn').addEventListener('click',()=>warp(false));
+  $('langBtn').addEventListener('click',()=>setLang(!xeno.on));
   /* 뒤로 가기로 돌아와도 지구에서 다시 시작 */
   addEventListener('pageshow',e=>{if(e.persisted&&S.alien)setMode(false)});
-  return {bunSvg,bite,setCountryOpts};
+  return {bunSvg,bite,setCountryOpts,say:xeno.say};
 }
