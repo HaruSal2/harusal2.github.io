@@ -1,0 +1,25 @@
+// 스탬프북의 상태 한곳. 다른 모듈은 st.X 로 읽고 쓴다.
+// 이 브라우저 저장(localStorage)과, 로그인했으면 계정(Firestore users/{uid}/items) 저장도 여기서.
+import {$} from '../../core/dom.js';
+
+export const LK='18trip-stampbook-v1';
+/* 연수지 제보함에서 관리자가 승인한 장소를 미리 담아 두는 곳(SK)과 반 목록 */
+export const SK='18trip-spots-v1',SPCLS=['asa','hiru','yu','yoru','hama'];
+export const STY=['ticket','postage','passport'];
+export const THM=['auto','light','dark'];
+
+/* 화면 상태: S = 방문·직접 추가 장소, EXTRA = 관리자가 고친 행사, FB = Firebase 창구, SPOTS = 승인된 제보 장소 */
+export const st={S:{visits:{},custom:[]},EXTRA:{},FB:null,uid:null,isAdmin:false,PHC:{},cur:'asa',view:'class',filter:'all',who:null,evf:'up',evq:'',evsort:null,undo:null,SPOTS:[],sty:'ticket',thm:'auto'};
+try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s){st.S.visits=s.visits||{};st.S.custom=s.custom||[]}}catch(e){}
+try{st.SPOTS=(JSON.parse(localStorage.getItem(SK)||'[]')||[]).filter(p=>p&&/^s_[\w-]+$/.test(p.id)&&SPCLS.includes(p.cls))}catch(e){}
+try{const v=localStorage.getItem('18trip-stamp-style');if(STY.includes(v))st.sty=v}catch(e){}
+try{const v=localStorage.getItem('18trip-theme');if(THM.includes(v))st.thm=v}catch(e){}
+
+/* 저장: 이 브라우저에 먼저, 로그인했으면 계정에도 */
+export const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(st.S))}catch(e){}};
+export const put=(key,val)=>{saveLocal();if(st.FB&&st.uid)st.FB.set('users/'+st.uid+'/items/'+key,val).catch(()=>{$('sync').textContent='저장에 실패했습니다. 이 브라우저에는 남아 있습니다.'})};
+export const drop=key=>{saveLocal();if(st.FB&&st.uid)st.FB.del('users/'+st.uid+'/items/'+key).catch(()=>{})};
+/* 도장 모양·화면 모드 */
+export const setSty=v=>{if(!STY.includes(v))return false;st.sty=v;try{localStorage.setItem('18trip-stamp-style',v)}catch(e){}return true};
+export const setThm=v=>{if(!THM.includes(v))return false;st.thm=v;const r=document.documentElement;if(v==='auto')delete r.dataset.theme;else r.dataset.theme=v;try{if(v==='auto')localStorage.removeItem('18trip-theme');else localStorage.setItem('18trip-theme',v)}catch(e){}return true};
+export const savePrefs=()=>{if(st.FB&&st.uid)st.FB.set('users/'+st.uid+'/items/prefs',{sty:st.sty,thm:st.thm}).catch(()=>{})};
