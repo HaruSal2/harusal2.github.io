@@ -14,7 +14,7 @@ export function cardLab(g,x,y,full,txt,align,col,font){
   g.textAlign=align;g.font=font;
   if(!full){g.fillStyle=col;g.fillText(txt,x,y);return}
   const t='순례 완료',w=g.measureText(t).width+32,lx=align==='left'?x:align==='right'?x-w:x-w/2;
-  g.fillStyle='#c8ff46';rr(g,lx,y-34,w,46,23);g.fill();g.fillStyle='#15190d';g.textAlign='left';g.fillText(t,lx+16,y);
+  g.fillStyle='#c8ff46';rr(g,lx,y-34,w,46,23);g.fill();g.fillStyle=resolved('var(--lime-ink)');g.textAlign='left';g.fillText(t,lx+16,y);
 }
 /* 도장 모양별 카드 그림 (Strategy). 화면 쪽 짝은 stamps.js 의 STAMP_HTML */
 const STAMP_DRAW={
@@ -80,7 +80,7 @@ export async function makeCard(style){
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const bg=resolved('var(--bg)'),ink=resolved('var(--ink)'),mute=resolved('var(--mute)');
   g.fillStyle=bg;g.fillRect(0,0,W,H);
-  g.fillStyle='#c8ff46';g.fillRect(0,0,W,236);g.fillStyle='#15190d';g.font='72px "Do Hyeon"';g.fillText('18TRIP 연수지 스탬프북',72,140);
+  g.fillStyle='#c8ff46';g.fillRect(0,0,W,236);g.fillStyle=resolved('var(--lime-ink)');g.font='72px "Do Hyeon"';g.fillText('18TRIP 연수지 스탬프북',72,140);
   const ev=every(),d=cnt(ev);
   g.font='500 34px SUIT';g.fillStyle='#3b4626';g.fillText(today().replace(/-/g,'.')+' 기준',72,196);
   drawGauge(g,d,ev.length,ink,mute);
