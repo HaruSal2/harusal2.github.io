@@ -43,7 +43,7 @@ export function tripHtml(t,list,skipEmpty){
     ${t.pair?`<p class="meta">페어 <span class="jp">${esc(t.pair)}</span></p>`:''}
     ${t.info?`<p class="meta">${esc(t.info)}</p>`:''}
     ${t.guess?`<p class="warn">${esc(t.guess)}</p>`:''}
-    ${t.syn?`<details><summary>줄거리 보기${t.spoil?' · '+esc(t.spoil):''}</summary><p>${esc(t.syn)}</p></details>`:''}
+    ${t.syn?`<details><summary>줄거리 보기 · ${t.spoil?esc(t.spoil):'스포일러 주의'}</summary><p>${esc(t.syn)}</p></details>`:''}
     ${evs.length?`<p class="rel">관련 오프라인 행사: ${evs.map(e=>`<a href="#events" data-ev="${esc(e.id)}">${esc(e.ko||e.title)}</a> (${ST[evState(e)]})`).join(', ')}</p>`:''}
   </header>${body}</section>`;
 }

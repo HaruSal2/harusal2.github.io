@@ -80,7 +80,7 @@ export async function drawTimeline(rows){
   /* 바닥 */
   g.strokeStyle=line;g.lineWidth=2;g.beginPath();g.moveTo(L,H-96);g.lineTo(R,H-96);g.stroke();
   g.fillStyle=mute;g.font='500 24px SUIT';g.textAlign='left';g.fillText('harusal2.github.io',L,H-48);
-  g.textAlign='right';g.fillText('18TRIP 스탬프북',R,H-48);
+  g.textAlign='right';g.fillText('팬이 만든 비공식 사이트',R,H-48);   // 공식 이미지로 오해받지 않게
   return cv;
 }
 

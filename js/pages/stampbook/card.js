@@ -86,6 +86,7 @@ export async function makeCard(style){
   drawGauge(g,d,ev.length,ink,mute);
   CLS.slice(0,4).forEach((c,i)=>drawStamp(g,STY.includes(style)?style:'ticket',c,72+(i%2)*496,488+Math.floor(i/2)*376,440,330,bg));
   const hp=allPlaces('hama');g.textAlign='left';g.fillStyle=ink;g.font='500 34px SUIT';g.fillText('요코하마·기타 성지 '+cnt(hp)+' / '+hp.length,72,1290);
+  g.textAlign='right';g.fillStyle=mute;g.font='500 26px SUIT';g.fillText('팬이 만든 비공식 사이트',W-72,1290);   // 공식 이미지로 오해받지 않게
   return cv;
 }
 export function shareText(){const ev=every();return `18TRIP 연수지 순례 ${cnt(ev)}/${ev.length}곳 방문! `+CLS.slice(0,4).map(c=>{const p=allPlaces(c.id);return c.unit+' '+cnt(p)+'/'+p.length}).join(' · ')+' #エイトリ #18TRIP'}
