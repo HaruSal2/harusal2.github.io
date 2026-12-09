@@ -116,7 +116,7 @@ export function renderEvents(){
   if(!$('evq'))$('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-evf="${k}" aria-pressed="${st.evf===k}">${l}</button>`).join('')+
     `<span class="evtools"><input type="search" id="evq" placeholder="행사명으로 검색" aria-label="행사명으로 검색" autocomplete="off" value="${esc(st.evq)}"><select id="evsort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option></select></span>`;
   document.querySelectorAll('#filters [data-evf]').forEach(b=>b.setAttribute('aria-pressed',st.evf===b.dataset.evf));
-  const order=st.evsort||(st.evf==='up'?'old':'new');$('evsort').value=order;
+  const order=st.evsort||'new';   // 기본은 최신순 (고르면 그걸로)$('evsort').value=order;
   const q=normQ(st.evq),hit=e=>!q||normQ((e.ko||'')+' '+(e.title||'')).includes(q);
   const pool=evList().filter(hit),list=pool.filter(e=>st.evf==='all'||(st.evf==='past'?evState(e)==='past':evState(e)!=='past'));
   if(order==='new')list.reverse();
