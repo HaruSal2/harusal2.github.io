@@ -4,6 +4,7 @@ import {connectStampbook} from '../../core/firebase.js';
 import {CLS} from '../../data/classes.js';
 import {EVENTS} from '../../data/events.js';
 import {openCard,setCardSty,shareText} from './card.js';
+import {openTimelineImage} from './tlimage.js';
 import {evList,today} from './model.js';
 import {IMGRE,render,renderEvents,renderHead} from './render.js';
 import {drop,put,savePrefs,setSty,setThm,st} from './state.js';
@@ -37,6 +38,7 @@ $('filters').addEventListener('input',e=>{if(e.target.id==='evq'){st.evq=e.targe
 $('filters').addEventListener('change',e=>{if(e.target.id==='evsort'){st.evsort=e.target.value;renderEvents()}});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.back){st.view='class';st.who=null;render();return}if(b.dataset.evf){st.evf=b.dataset.evf;render();return}st.filter=b.dataset.f;render()});
 $('view').addEventListener('click',e=>{
+  if(e.target.closest('[data-tlimg]')){openTimelineImage();return}
   if(e.target.closest('[data-evall]')){st.evf='all';render();return}
   const ev=e.target.closest('[data-ev]');if(ev){e.preventDefault();location.hash='events';setTimeout(()=>{const x=$('ev-'+ev.dataset.ev);if(x)x.scrollIntoView({behavior:smooth()})},50);return}
   const g2=e.target.closest('[data-go2]');if(g2){e.preventDefault();const cls=g2.getAttribute('href').slice(1);location.hash=cls;setTimeout(()=>{const x=$(g2.dataset.go2);if(x)x.scrollIntoView({behavior:smooth()})},50);return}

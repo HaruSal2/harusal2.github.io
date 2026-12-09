@@ -3,7 +3,7 @@ import {$,esc,safeUrl} from '../../core/dom.js';
 import {CLS,CO,COL,CT,clsVars} from '../../data/classes.js';
 import {CAT} from '../../data/events.js';
 import {DAYS,KIND} from '../../data/trips.js';
-import {ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,tripsOf,whoOf} from './model.js';
+import {ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,tripsOf,visitRows,whoOf} from './model.js';
 import {stampHtml} from './stamps.js';
 import {st} from './state.js';
 
@@ -98,11 +98,9 @@ export function renderChara(c){
 
 export function renderTimeline(){
   $('info').innerHTML='';$('filters').innerHTML='';
-  const idx=new Map();TRIPS.forEach(t=>t.places.forEach(p=>idx.set(p.id,[p,t])));st.S.custom.forEach(p=>idx.set(p.id,[{...p,mine:true},TRIPS.find(t=>t.id===p.trip)||{dest:'내가 추가',cls:[p.cls],id:''}]));
-  st.SPOTS.forEach(p=>idx.set(p.id,[p,{dest:'제보로 추가된 장소',cls:[p.cls],kind:'spot',id:''}]));
-  const rows=Object.entries(st.S.visits).map(([id,v])=>[idx.get(id),v,id]).filter(r=>r[0]).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
+  const rows=visitRows();
   if(!rows.length){$('view').innerHTML='<h2>방문 타임라인</h2><p class="empty" style="margin-top:16px">아직 방문 기록이 없어요. 장소의 동그라미를 누르면 여기에 날짜순으로 쌓입니다.</p>';return}
-  let last='',h='<h2>방문 타임라인</h2><p class="note">'+rows.length+'곳 방문 · 첫 방문 '+esc(fmt(rows[rows.length-1][1].d)||'날짜 없음')+'</p><ul class="tl">';
+  let last='',h='<h2>방문 타임라인</h2><p class="note">'+rows.length+'곳 방문 · 첫 방문 '+esc(fmt(rows[rows.length-1][1].d)||'날짜 없음')+'</p><p class="tl-tools"><button class="btn" type="button" data-tlimg="1">타임라인 이미지 내보내기</button></p><ul class="tl">';
   for(const [[p,t],v,id] of rows){
     const ym=v.d?v.d.slice(0,4)+'년 '+Number(v.d.slice(5,7))+'월':'날짜 없음';
     if(ym!==last){h+=`<li><h3>${esc(ym)}</h3></li>`;last=ym}

@@ -54,6 +54,7 @@ js/
       model.js                반별 장소 목록, 방문 수, 행사 상태 계산
       render.js               화면 그리기
       stamps.js  card.js      도장 디자인(화면), 순례 카드(캔버스)
+      tlimage.js              방문 타임라인 이미지 내보내기(캔버스)
       ui.js  sync.js          창·토스트, 계정 동기화·사진 올리기
     nuikatsu/main.js  nuikatsu/alien.js  nuikatsu/alienlang.js   누이카츠 제보지, 이스터에그, 외계어
     board.js  spots.js        건의·후기함, 연수지 제보함

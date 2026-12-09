@@ -289,6 +289,27 @@ async def s_main_card(R):
     await R.close(pg)
 
 
+TL_VISITS = {'visits': {
+    'k1': {'d': '2026-11-20', 'm': '해 질 녘에 가니까 관람차 불빛이 예뻤어요. 다음엔 크루즈도 타 보고 싶어요!', 'ph': []},
+    'h1': {'d': '2026-11-03', 'm': '', 'ph': []},
+    'm3a': {'d': '2026-08-15', 'm': '배 시간 확인 필수', 'ph': []},
+    'n1': {'d': '2026-08-14', 'm': '', 'ph': []},
+    'e9a': {'d': '2025-12-31', 'm': '', 'ph': []},
+    'uq': {'d': '', 'm': '날짜를 안 적은 기록', 'ph': []}},
+    'custom': [{'id': 'uq', 'cls': 'yu', 'trip': 'm3', 'ko': '아주 아주 길게 이름을 붙인 내가 찾은 골목길 끝의 작은 찻집', 'jp': '', 'area': '', 'note': ''}]}
+
+
+async def s_main_tlimg(R):
+    # 방문 타임라인 이미지 내보내기 (라이트/다크)
+    for scheme in ['light', 'dark']:
+        pg = await R.page(f'main-tlimg-{scheme}', 'index.html#timeline', scheme=scheme, ls={'18trip-stampbook-v1': json.dumps(TL_VISITS)})
+        await R.snap(pg, 'timeline')
+        await tap(pg, '[data-tlimg]')
+        await pg.wait_for_timeout(1200)
+        await R.snap(pg, 'dialog', full=False)
+        await R.close(pg)
+
+
 async def s_main_logged(R):
     seed = dict(MAIN_SEED, **LOGGED_ITEMS)
     pg = await R.page('main-logged', 'index.html', fake='main', uid='u1', mainseed=seed)

@@ -158,6 +158,9 @@ input,select,textarea{font:16px SUIT,sans-serif;color:var(--ink);background:var(
 .add h3,.add .wide{grid-column:1/-1}
 .empty{padding:20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px;list-style:none}
 .tl{list-style:none;padding:0;margin:0}
+.tl-tools{margin:14px 0 22px}
+.tlimg{max-height:min(62vh,680px);overflow:auto;border:1px solid var(--line);border-radius:12px}
+.tlimg img{border-radius:0}
 .tl h3{margin:24px 0 10px;font-size:22px}
 .tl li.v{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .tl time{font-family:"Do Hyeon",sans-serif;font-size:20px;white-space:nowrap}

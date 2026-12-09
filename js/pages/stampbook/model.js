@@ -23,6 +23,12 @@ export const uniq=ps=>[...new Map(ps.map(p=>[p.id,p])).values()];
 export const allPlaces=cid=>uniq(tripsOf(cid).flatMap(t=>t.places));
 export const every=()=>uniq(CLS.flatMap(c=>allPlaces(c.id)).concat(TRIPS.filter(t=>!t.cls.length).flatMap(t=>t.places)));
 export const cnt=ps=>ps.filter(p=>st.S.visits[p.id]).length;
+/* 방문 기록을 최근 날짜부터: [[장소, 연수지], 방문 기록, 장소 id]. 방문 타임라인 화면과 타임라인 이미지가 같이 쓴다 */
+export function visitRows(){
+  const idx=new Map();TRIPS.forEach(t=>t.places.forEach(p=>idx.set(p.id,[p,t])));st.S.custom.forEach(p=>idx.set(p.id,[{...p,mine:true},TRIPS.find(t=>t.id===p.trip)||{dest:'내가 추가',cls:[p.cls],id:''}]));
+  st.SPOTS.forEach(p=>idx.set(p.id,[p,{dest:'제보로 추가된 장소',cls:[p.cls],kind:'spot',id:''}]));
+  return Object.entries(st.S.visits).map(([id,v])=>[idx.get(id),v,id]).filter(r=>r[0]).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
+}
 export const mapQ=(p,t)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.spot?[p.ko,p.area].filter(Boolean).join(' '):p.mine?[p.ko,p.area].filter(Boolean).join(' '):[p.jp||p.ko,t&&t.mq].filter(Boolean).join(' '));
 export const dirQ=(ps,t)=>{const q=ps.map(p=>[p.jp||p.ko,t.mq].filter(Boolean).join(' '));const last=q.pop();return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(last)+(q.length?'&waypoints='+encodeURIComponent(q.join('|')):'')};
 export const evList=()=>{const m=new Map(EVENTS.map(e=>[e.id,{...e}]));Object.entries(st.EXTRA).forEach(([k,v])=>{m.set(k,{...(m.get(k)||{}),...v,id:k,mine:!m.has(k)||m.get(k).mine})});return [...m.values()].filter(e=>!e.hidden&&e.title).sort((a,b)=>(a.start||'').localeCompare(b.start||''))};
