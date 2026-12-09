@@ -60,6 +60,21 @@ export function drawStamp(g,style,c,x,y,w,h,bgc){
   (STAMP_DRAW[style]||STAMP_DRAW.ticket)(g,c,{x,y,w,h,bgc,n,k,full,tn,col,ink,mute,on,tint,soft,trk,lab,cx});
   g.restore();
 }
+/* 카드 위쪽 요약: 왼쪽 원형 게이지에 달성률, 오른쪽에 '지금까지 찍은 도장 N / 전체곳' */
+function drawGauge(g,d,n,ink,mute){
+  const pct=d>=n?100:d?Math.min(99,Math.max(1,Math.round(d/n*100))):0;   // 하나라도 찍었으면 1%부터, 다 찍기 전엔 99%까지
+  const x=168,y=366,r=86,tx=x+r+64;
+  g.save();
+  g.lineCap='round';g.lineWidth=28;
+  g.strokeStyle=resolved('color-mix(in srgb,#c8ff46 28%,var(--line))');g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke();
+  if(d){g.strokeStyle='#c8ff46';g.beginPath();g.arc(x,y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,d/n));g.stroke()}
+  g.textAlign='center';g.fillStyle=ink;g.font=(pct===100?'50px':'60px')+' "Do Hyeon"';g.fillText(pct+'%',x,y+(pct===100?17:20));
+  g.textAlign='left';g.fillStyle=mute;g.font='500 32px SUIT';g.fillText('지금까지 찍은 도장',tx,318);
+  g.fillStyle=ink;g.font='124px "Do Hyeon"';g.fillText(String(d),tx,432);
+  const w=g.measureText(String(d)).width;
+  g.fillStyle=mute;g.font='60px "Do Hyeon"';g.fillText('/ '+n+'곳',tx+w+16,432);
+  g.restore();
+}
 export async function makeCard(style){
   try{await Promise.all(['72px "Do Hyeon"','500 34px SUIT','700 28px SUIT','700 28px "Noto Sans JP"'].map(f=>document.fonts.load(f,'가朝')));await document.fonts.ready}catch(e){}
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
@@ -68,8 +83,7 @@ export async function makeCard(style){
   g.fillStyle='#c8ff46';g.fillRect(0,0,W,236);g.fillStyle='#15190d';g.font='72px "Do Hyeon"';g.fillText('18TRIP 연수지 스탬프북',72,140);
   const ev=every(),d=cnt(ev);
   g.font='500 34px SUIT';g.fillStyle='#3b4626';g.fillText(today().replace(/-/g,'.')+' 기준',72,196);
-  g.fillStyle=ink;g.font='150px "Do Hyeon"';g.fillText(d+' / '+ev.length,72,370);
-  g.font='500 38px SUIT';g.fillStyle=mute;g.fillText('곳 방문',72,430);
+  drawGauge(g,d,ev.length,ink,mute);
   CLS.slice(0,4).forEach((c,i)=>drawStamp(g,STY.includes(style)?style:'ticket',c,72+(i%2)*496,488+Math.floor(i/2)*376,440,330,bg));
   const hp=allPlaces('hama');g.textAlign='left';g.fillStyle=ink;g.font='500 34px SUIT';g.fillText('요코하마·기타 성지 '+cnt(hp)+' / '+hp.length,72,1290);
   return cv;
