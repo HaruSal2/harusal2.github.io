@@ -23,6 +23,7 @@
 index.html  nuikatsu.html  board.html  spots.html  references.html   페이지(마크업만)
 config.js                     Firebase 설정값과 관리자 계정 ID
 firestore.rules               Firestore 보안 규칙
+og.jpg                        링크 보낼 때 뜨는 썸네일 (1200×630, 각 페이지 head 의 og:image)
 
 css/
   base.css                    모든 페이지 공통: 색 토큰(라이트/다크), 기본 글꼴
