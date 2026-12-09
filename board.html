@@ -8,46 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/static/woff2/SUIT.css">
-<link rel="stylesheet" href="sub.css">
-<style>
-.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.mapwrap{background:var(--sea);border-radius:18px;overflow-x:auto;overscroll-behavior-x:contain}
-.mapwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
-.land{fill:var(--land);stroke:var(--landline);stroke-width:.6;stroke-linejoin:round}
-.grid{stroke:color-mix(in srgb,var(--landline) 45%,transparent);stroke-width:.5;stroke-dasharray:2 4;fill:none}
-.pl{cursor:pointer}
-.pl .hit{fill:transparent}
-.pl path{fill:var(--lime);stroke:var(--plane-line);stroke-width:.8;stroke-linejoin:round;transition:transform .15s}
-.pl.mine path{stroke-width:1.5}
-.pl:hover path,.pl:focus-visible path{transform:scale(1.35)}
-.pl:focus-visible{outline:none}
-.pl:focus-visible .hit{stroke:var(--ink);stroke-width:2}
-.pl.dim{opacity:.18}
-.ghost path{fill:none;stroke:var(--plane-line);stroke-width:1.4;stroke-dasharray:3 2}
-.hint{margin:10px 0 0}
-.key{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
-.key svg{width:18px;height:18px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:28px}
-.list{list-style:none;padding:0;margin:0}
-.item{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
-.item time{font-family:"Do Hyeon",sans-serif;font-size:18px;line-height:1.2;display:block}
-.item time small{display:block;font:12px SUIT,sans-serif;color:var(--mute)}
-.item p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.item button.open{all:unset;cursor:pointer;display:block}
-.item button.open:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
-.k-idea{background:var(--lime);color:var(--lime-ink)}
-.k-review{background:color-mix(in srgb,var(--lime) 35%,var(--bg));color:var(--ink)}
-.who{font-size:14px;color:var(--mute);margin-top:6px!important}
-.acts{margin-top:10px}
-#viewAct{align-items:center}
-#viewAct .like{margin-right:auto}
-#viewBody p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;font-size:17px}
-.kinds{display:flex;gap:6px;flex-wrap:wrap}
-.kinds label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-size:15px;color:var(--ink)}
-.kinds input{width:auto;min-height:0;margin:0}
-.kinds label:has(input:checked){border-color:var(--lime);background:color-mix(in srgb,var(--lime) 45%,transparent)}
-@media(max-width:760px){.mapwrap svg{min-width:720px}.item{grid-template-columns:minmax(0,1fr);gap:2px}}
-</style>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/board.css">
 </head>
 <body>
 <header class="band top"><div class="wrap">
