@@ -5,7 +5,7 @@ import {$} from '../../core/dom.js';
 export const LK='18trip-stampbook-v1';
 /* 연수지 제보함에서 관리자가 승인한 장소를 미리 담아 두는 곳(SK)과 반 목록 */
 export const SK='18trip-spots-v1',SPCLS=['asa','hiru','yu','yoru','hama'];
-export const STY=['ticket','postage','passport'];
+export const STY=['ticket','passport'];   // 예전에 고른 'postage'(우표, 없앰)는 저장돼 있어도 무시되고 승차권으로
 export const THM=['auto','light','dark'];
 
 /* 화면 상태: S = 방문·직접 추가 장소, EXTRA = 관리자가 고친 행사, FB = Firebase 창구(null 연결 중, false 쓸 수 없음), SPOTS = 승인된 제보 장소 */

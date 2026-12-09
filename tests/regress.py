@@ -172,7 +172,7 @@ MAIN_SEED = {
     'events/ev02': {'hidden': True},
 }
 LOGGED_ITEMS = {
-    'users/u1/items/prefs': {'sty': 'postage', 'thm': 'auto'},
+    'users/u1/items/prefs': {'sty': 'postage', 'thm': 'auto'},   # 없앤 우표 모양이 저장돼 있어도 승차권으로 (예전 사용자)
     'users/u1/items/v_k1': {'d': '2026-05-03', 'm': '첫 방문', 'ph': [{'id': 'pA', 't': 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='}]},
     'users/u1/items/v_s_a1': {'d': '2026-11-20', 'm': '', 'ph': []},
     'users/u1/items/c_uxyz': {'cls': 'asa', 'trip': 'm1', 'ko': '내가 찾은 골목', 'jp': '', 'area': '고베', 'note': '메모'},
@@ -209,7 +209,7 @@ async def s_main_basic(R):
 
 async def s_main_prefs(R):
     pg = await R.page('main-prefs', 'index.html')
-    for s in ['postage', 'passport', 'ticket']:
+    for s in ['passport', 'ticket']:
         await tap(pg, f'#sty [data-sty={s}]')
         await R.snap(pg, 'sty-' + s, full=False)
     for t in ['dark', 'light', 'auto']:
@@ -299,7 +299,7 @@ async def s_main_card(R):
     await tap(pg, '[data-tab=card]')
     await pg.wait_for_timeout(800)
     await R.snap(pg, 'card', full=False)
-    for s in ['postage', 'passport']:
+    for s in ['passport']:
         await tap(pg, f'[data-csty={s}]')
         await pg.wait_for_timeout(800)
         await R.snap(pg, 'card-' + s, full=False)

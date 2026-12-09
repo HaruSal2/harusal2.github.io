@@ -2,13 +2,13 @@
 import {$} from '../../core/dom.js';
 import {CLS,COL,CO,CT} from '../../data/classes.js';
 import {allPlaces,cnt,every,today,tripsOf} from './model.js';
-import {ICON,TILT} from './stamps.js';
+import {TILT} from './stamps.js';
 import {STY,st} from './state.js';
 import {openDlg} from './ui.js';
 
 /* CSS 변수 색을 캔버스에서 쓸 수 있게 실제 색 값으로 바꾸기 */
 export function resolved(v){const e=document.createElement('i');e.style.color=v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c}
-/* 순례 카드의 도장: 화면의 도장 3종(승차권·우표·여권 도장)과 같은 모양으로 그림 */
+/* 순례 카드의 도장: 화면의 도장 2종(승차권·여권 도장)과 같은 모양으로 그림 */
 export function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 export function cardLab(g,x,y,full,txt,align,col,font){
   g.textAlign=align;g.font=font;
@@ -18,16 +18,6 @@ export function cardLab(g,x,y,full,txt,align,col,font){
 }
 /* 도장 모양별 카드 그림 (Strategy). 화면 쪽 짝은 stamps.js 의 STAMP_HTML */
 const STAMP_DRAW={
-  postage(g,c,{x,y,w,h,bgc,full,col,ct,ink,tint,soft,lab,cx}){
-    const p=14,step=28;g.fillStyle=col;g.fillRect(x,y,w,h);g.fillStyle=bgc;
-    for(let i=x;i<=x+w;i+=step){g.beginPath();g.arc(i,y,9,0,7);g.arc(i,y+h,9,0,7);g.fill()}
-    for(let j=y;j<=y+h;j+=step){g.beginPath();g.arc(x,j,9,0,7);g.arc(x+w,j,9,0,7);g.fill()}
-    g.fillStyle=tint;g.fillRect(x+p,y+p,w-2*p,h-2*p);g.strokeStyle=soft;g.lineWidth=2;g.strokeRect(x+p,y+p,w-2*p,h-2*p);
-    g.save();g.translate(cx-54,y+34);g.scale(4.5,4.5);g.strokeStyle=ct;g.lineWidth=1.6;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(ICON[c.id]));g.restore();
-    g.fillStyle=ink;g.textAlign='center';g.font='76px "Do Hyeon"';g.fillText(c.ko,cx,y+h-92);
-    g.font='700 28px SUIT';g.fillStyle=ct;g.textAlign='left';g.fillText(c.unit,x+p+20,y+h-p-24);
-    cardLab(g,x+w-p-20,y+h-p-24,full,lab,'right',ct,'700 28px SUIT');
-  },
   passport(g,c,{y,w,h,k,full,ct:col,lab,cx}){   // 여권 도장은 잉크라 글자용 진한 색(ct)으로
     const deg=parseFloat(TILT[c.id])||0,bw=w-60,bh=h-70;
     g.translate(cx,y+h/2);g.rotate(deg*Math.PI/180);if(!k)g.globalAlpha=.65;
@@ -90,7 +80,7 @@ export async function makeCard(style){
   return cv;
 }
 export function shareText(){const ev=every();return `18TRIP 연수지 순례 ${cnt(ev)}/${ev.length}곳 방문! `+CLS.slice(0,4).map(c=>{const p=allPlaces(c.id);return c.unit+' '+cnt(p)+'/'+p.length}).join(' · ')+' #エイトリ #18TRIP'}
-export const CSTY=[['ticket','승차권'],['postage','우표'],['passport','여권 도장']];
+export const CSTY=[['ticket','승차권'],['passport','여권 도장']];
 let cardSty=null;
 export async function openCard(){
   if(!cardSty){try{cardSty=localStorage.getItem('18trip-card-style')}catch(e){}if(!STY.includes(cardSty))cardSty=st.sty}

@@ -48,14 +48,6 @@ a{color:inherit}
 .tk-body{display:block;padding:18px 14px 14px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border-top:2px dashed color-mix(in srgb,var(--c) 45%,var(--bg))}
 .tk-body .k{font-size:clamp(28px,3.2vw,38px)}
 .tk-body .s-foot{color:var(--mute);font-weight:500}
-/* postage */
-.row[data-style=postage] .stamp{padding:8px;background:radial-gradient(circle,var(--bg) 4px,transparent 4.5px) -8px -8px/16px 16px,var(--c)}
-.row[data-style=postage] .stamp:hover{transform:rotate(-1deg)}
-.row[data-style=postage] .stamp[aria-current=true]{transform:rotate(-2deg);box-shadow:0 12px 26px color-mix(in srgb,var(--c) 35%,transparent)}
-.ps{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 12px 12px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 45%,var(--bg))}
-.ps svg{width:clamp(44px,5vw,60px);height:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ps .k{font-size:clamp(28px,3vw,36px)}
-.ps .s-foot{align-self:stretch;font-size:12px}
 /* passport */
 .row[data-style=passport] .stamp{display:grid;place-items:center;padding:clamp(18px,2.4vw,28px) 12px;border-radius:20px}
 .row[data-style=passport] .stamp[aria-current=true]{background:color-mix(in srgb,var(--c) 11%,transparent)}
