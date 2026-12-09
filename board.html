@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>건의·후기함 · 18TRIP 연수지 스탬프북</title>
+<script>try{const t=localStorage.getItem('18trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/static/woff2/SUIT.css">
+<link rel="stylesheet" href="sub.css">
+<style>
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.mapwrap{background:var(--sea);border-radius:18px;overflow-x:auto;overscroll-behavior-x:contain}
+.mapwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+.land{fill:var(--land);stroke:var(--landline);stroke-width:.6;stroke-linejoin:round}
+.grid{stroke:color-mix(in srgb,var(--landline) 45%,transparent);stroke-width:.5;stroke-dasharray:2 4;fill:none}
+.pl{cursor:pointer}
+.pl .hit{fill:transparent}
+.pl path{stroke:var(--bg);stroke-width:1.2;paint-order:stroke;transition:transform .15s}
+.pl.idea path{fill:var(--asa)}
+.pl.review path{fill:var(--yu)}
+.pl.mine path{stroke:var(--ink);stroke-width:1.6}
+.pl:hover path,.pl:focus-visible path{transform:scale(1.35)}
+.pl:focus-visible{outline:none}
+.pl:focus-visible .hit{stroke:var(--ink);stroke-width:2}
+.pl.dim{opacity:.18}
+.ghost path{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:3 2}
+.hint{margin:10px 0 0}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+.key svg{width:18px;height:18px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:28px}
+.list{list-style:none;padding:0;margin:0}
+.item{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.item time{font-family:"Do Hyeon",sans-serif;font-size:18px;line-height:1.2;display:block}
+.item time small{display:block;font:12px SUIT,sans-serif;color:var(--mute)}
+.item p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.item button.open{all:unset;cursor:pointer;display:block}
+.item button.open:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
+.k-idea{background:color-mix(in srgb,var(--asa) 16%,transparent);color:var(--ink)}
+.k-review{background:color-mix(in srgb,var(--yu) 16%,transparent);color:var(--ink)}
+.who{font-size:14px;color:var(--mute);margin-top:6px!important}
+#viewBody p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;font-size:17px}
+.kinds{display:flex;gap:6px;flex-wrap:wrap}
+.kinds label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-size:15px;color:var(--ink)}
+.kinds input{width:auto;min-height:0;margin:0}
+.kinds label:has(input:checked){border-color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+@media(max-width:760px){.mapwrap svg{min-width:720px}.item{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div>
+    <a class="back" href="./">← 스탬프북으로</a>
+    <h1>건의·후기함</h1>
+    <p>지도 아무 곳이나 눌러 비행기를 띄우고, 사이트에 바라는 점이나 써 본 후기를 남겨 주세요. 비행기를 누르면 메모가 보여요.</p>
+  </div>
+  <div class="acct" id="acct"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="bar">
+    <div class="seg" role="group" aria-label="보기" id="filter"><button type="button" data-f="all" aria-pressed="true">전체</button><button type="button" data-f="idea" aria-pressed="false">건의</button><button type="button" data-f="review" aria-pressed="false">후기</button></div>
+    <p class="note" id="sum" style="margin:0">불러오는 중…</p>
+  </div>
+  <div class="mapwrap" id="mapwrap"><svg id="map" aria-label="세계 지도. 누르면 그 자리에 비행기를 띄울 수 있어요"></svg></div>
+  <p class="note hint"><span class="key"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path id="planeDef" fill="var(--asa)"/></svg>건의</span><span class="key"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path class="pk" fill="var(--yu)"/></svg>후기</span><span id="loginHint"></span></p>
+
+  <section class="cols" aria-labelledby="listTitle">
+    <h2 id="listTitle">최근 메모</h2>
+    <ol class="list" id="list"></ol>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p>메모는 누구나 볼 수 있어요. 수정은 쓴 사람만, 삭제는 쓴 사람과 관리자만 할 수 있어요. 180자까지 쓸 수 있어요.</p>
+  <p><a href="nuikatsu.html">누이카츠 제보지 →</a> · <a href="references.html">참고 자료 →</a></p>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="formTitle">
+  <form id="form" novalidate>
+    <h2 id="formTitle">비행기 띄우기</h2>
+    <div class="kinds" role="radiogroup" aria-label="종류"><label><input type="radio" name="kind" value="idea" checked> 건의</label><label><input type="radio" name="kind" value="review"> 후기</label></div>
+    <label class="f"><b>메모</b><textarea name="text" maxlength="180" required placeholder="바라는 점이나 후기를 적어 주세요"></textarea><span class="count" data-count="text">0 / 180</span></label>
+    <label class="f"><span><b>닉네임</b> (선택, 비우면 ‘익명 주임’)</span><input name="nick" maxlength="20" autocomplete="nickname"></label>
+    <p class="note" style="margin:0">누구나 볼 수 있는 곳이에요. 개인정보는 적지 말아 주세요.</p>
+    <div class="drow"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit" id="saveBtn">띄우기</button></div>
+  </form>
+</dialog>
+<dialog id="view" aria-labelledby="viewTitle"><div id="viewBody"></div><div class="drow" id="viewAct" style="margin-top:16px"></div></dialog>
+
+<script type="module">
+import {$,esc,fmtDate,getNick,setNick,toast,connect,accountUI,errMsg} from './common.js';
+import {WORLD} from './maps-world.js';
+
+const PLANE='M0,-10C1.2,-10 1.8,-8.6 1.8,-6.8L1.8,-3L9.8,1.6L9.8,3.8L1.8,1.4L1.8,5L4.4,7L4.4,8.8L0,7.6L-4.4,8.8L-4.4,7L-1.8,5L-1.8,1.4L-9.8,3.8L-9.8,1.6L-1.8,-3L-1.8,-6.8C-1.8,-8.6 -1.2,-10 0,-10Z';
+document.querySelectorAll('.key path').forEach(p=>p.setAttribute('d',PLANE));
+const KIND={idea:'건의',review:'후기'},MAX=180;
+const S={uid:null,items:null,err:'',filter:'all',editing:null,pending:null};
+let api=null;
+const [,,W,H]=WORLD.viewBox.split(' ').map(Number);
+const toXY=(lon,lat)=>[(lon+180)*WORLD.k,(WORLD.latTop-lat)*WORLD.k];
+const toLL=(x,y)=>[Math.max(-180,Math.min(180,x/WORLD.k-180)),Math.max(-58,Math.min(84,WORLD.latTop-y/WORLD.k))];
+const rot=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return h%360};
+const mine=x=>S.uid&&x.uid===S.uid;
+const canDel=x=>mine(x)||(S.uid&&api&&S.uid===api.admin);
+const sorted=()=>(S.items||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
+
+const svg=$('map');
+svg.setAttribute('viewBox',WORLD.viewBox);
+const grat=[];for(let lon=-150;lon<=150;lon+=30){const x=(lon+180)*WORLD.k;grat.push(`M${x} 0V${H}`)}for(let lat=60;lat>=-30;lat-=30){const y=(WORLD.latTop-lat)*WORLD.k;grat.push(`M0 ${y}H${W}`)}
+svg.innerHTML=`<path class="grid" d="${grat.join('')}"/><path class="land" d="${WORLD.d}"/><g id="planes"></g><g id="ghost"></g>`;
+
+const scale=()=>{const w=svg.getBoundingClientRect().width||W;return Math.max(.8,Math.min(1.6,820/w))};
+function drawPlanes(){
+  const s=scale(),list=sorted().reverse();
+  $('planes').innerHTML=list.map(x=>{const [px,py]=toXY(x.lon,x.lat);const show=S.filter==='all'||S.filter===x.kind;
+    return `<g class="pl ${x.kind==='review'?'review':'idea'}${mine(x)?' mine':''}${show?'':' dim'}" data-id="${esc(x.id)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" tabindex="${show?0:-1}" role="button" aria-label="${KIND[x.kind]||'건의'}: ${esc(x.text.slice(0,30))}"><circle class="hit" r="${13*s}"/><path d="${PLANE}" transform="rotate(${rot(x.id)}) scale(${.9*s})"/></g>`}).join('');
+  if(S.pending){const [px,py]=toXY(S.pending.lon,S.pending.lat);$('ghost').innerHTML=`<g class="ghost" transform="translate(${px} ${py})"><path d="${PLANE}" transform="scale(${1.1*s})"/></g>`}else $('ghost').innerHTML='';
+}
+function drawList(){
+  if(S.err){$('list').innerHTML=`<li class="empty">${esc(S.err)}</li>`;return}
+  if(!S.items){$('list').innerHTML='<li class="empty">불러오는 중…</li>';return}
+  const list=sorted().filter(x=>S.filter==='all'||S.filter===x.kind).slice(0,40);
+  $('list').innerHTML=list.length?list.map(x=>{const ed=x.edited&&x.edited-x.at>60000;return `<li class="item"><time>${fmtDate(x.at)||'방금'}${ed?'<small>수정됨</small>':''}</time>
+    <button class="open" type="button" data-open="${esc(x.id)}"><span class="tag k-${x.kind==='review'?'review':'idea'}">${KIND[x.kind]||'건의'}</span><p>${esc(x.text)}</p><p class="who">${esc(x.nick||'익명 주임')}</p></button></li>`}).join(''):'<li class="empty">아직 비행기가 없어요. 지도를 눌러 첫 비행기를 띄워 주세요!</li>';
+}
+function render(){
+  document.querySelectorAll('#filter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.filter));
+  const n=S.items?S.items.length:0,i=S.items?S.items.filter(x=>x.kind!=='review').length:0;
+  $('sum').textContent=S.err?'':S.items?`비행기 ${n}대 · 건의 ${i} · 후기 ${n-i}`:'불러오는 중…';
+  $('loginHint').textContent=S.uid?'지도를 누르면 그 자리에 비행기를 띄울 수 있어요.':'Google로 로그인하면 비행기를 띄울 수 있어요.';
+  drawPlanes();drawList();
+}
+addEventListener('resize',()=>{clearTimeout(render._t);render._t=setTimeout(drawPlanes,150)});
+
+function openView(id){
+  const x=(S.items||[]).find(v=>v.id===id);if(!x)return;
+  const ed=x.edited&&x.edited-x.at>60000;
+  $('viewBody').innerHTML=`<span class="tag k-${x.kind==='review'?'review':'idea'}" id="viewTitle">${KIND[x.kind]||'건의'}</span><p>${esc(x.text)}</p><p class="who">${esc(x.nick||'익명 주임')} · ${fmtDate(x.at)||'방금'}${ed?' (수정됨)':''}</p>`;
+  $('viewAct').innerHTML=(mine(x)?`<button class="btn ghost" type="button" data-edit="${esc(x.id)}">수정</button>`:'')+(canDel(x)?`<button class="btn danger" type="button" data-del="${esc(x.id)}">삭제</button>`:'')+'<button class="btn" type="button" data-close>닫기</button>';
+  $('view').showModal();
+}
+
+/* 지도 누르기: 비행기면 메모 보기, 빈 곳이면 새 비행기 */
+svg.addEventListener('click',e=>{
+  const pl=e.target.closest('.pl');if(pl){openView(pl.dataset.id);return}
+  if(!api)return;
+  if(!S.uid){toast('Google로 로그인하면 비행기를 띄울 수 있어요.');return}
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const [lon,lat]=toLL(p.x,p.y);S.pending={lon:Math.round(lon*100)/100,lat:Math.round(lat*100)/100};drawPlanes();openForm(null);
+});
+svg.addEventListener('keydown',e=>{const pl=e.target.closest('.pl');if(pl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openView(pl.dataset.id)}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openView(b.dataset.open)});
+$('filter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.filter=b.dataset.f;render()}});
+
+const F=$('form'),dlg=$('dlg');
+const upd=()=>{const n=F.text.value.length,c=document.querySelector('[data-count=text]');c.textContent=`${n} / ${MAX}`;c.classList.toggle('over',n>MAX)};
+F.text.addEventListener('input',upd);
+function openForm(x){
+  S.editing=x||null;F.reset();
+  $('formTitle').textContent=x?'메모 수정하기':'비행기 띄우기';$('saveBtn').textContent=x?'수정하기':'띄우기';
+  F.text.value=x?x.text:'';F.nick.value=x?x.nick||'':getNick();F.kind.value=x?(x.kind==='review'?'review':'idea'):'idea';upd();
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+  F.text.focus();
+}
+dlg.addEventListener('close',()=>{if(S.pending){S.pending=null;drawPlanes()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b)b.closest('dialog').close()});
+
+F.addEventListener('submit',async e=>{
+  e.preventDefault();if(!S.uid||!api)return;
+  const d={kind:F.kind.value==='review'?'review':'idea',text:F.text.value.trim(),nick:F.nick.value.trim()};
+  if(!d.text){toast('메모를 적어 주세요.');F.text.focus();return}
+  if(d.text.length>MAX){toast(`메모는 ${MAX}자까지예요.`);return}
+  const btn=$('saveBtn');btn.disabled=true;
+  try{
+    if(S.editing){
+      await api.update('feedback',S.editing.id,d);
+      Object.assign(S.items.find(v=>v.id===S.editing.id),d,{edited:Date.now()});toast('수정했어요.');
+    }else{
+      const pos=S.pending;if(!pos)throw {code:'no-pos'};
+      const id=await api.add('feedback',{...d,lon:pos.lon,lat:pos.lat,uid:S.uid});
+      S.items.push({id,...d,lon:pos.lon,lat:pos.lat,uid:S.uid,at:Date.now()});toast('비행기를 띄웠어요. 고마워요!');
+    }
+    setNick(d.nick);S.pending=null;dlg.close();render();
+  }catch(err){toast(err&&err.code==='no-pos'?'지도를 눌러 자리를 먼저 골라 주세요.':errMsg(err))}
+  finally{btn.disabled=false}
+});
+
+$('viewAct').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-edit]');if(ed){const x=S.items.find(v=>v.id===ed.dataset.edit);$('view').close();if(x&&mine(x))openForm(x);return}
+  const dl=e.target.closest('[data-del]');if(dl){
+    const x=S.items.find(v=>v.id===dl.dataset.del);if(!x||!canDel(x))return;
+    if(!confirm('이 메모를 지울까요? 되돌릴 수 없어요.'))return;
+    try{await api.del('feedback',x.id);S.items=S.items.filter(v=>v.id!==x.id);$('view').close();render();toast('지웠어요.')}
+    catch(err){toast(errMsg(err))}
+  }
+});
+
+render();
+try{
+  api=await connect();
+  const draw=accountUI($('acct'),api,S);draw();
+  api.onUser(u=>{S.uid=u?u.uid:null;draw();render()});
+  try{S.items=(await api.list('feedback',{order:'at',limit:500})).filter(x=>typeof x.lon==='number'&&typeof x.lat==='number'&&typeof x.text==='string')}
+  catch(e){S.err=/permission/.test(e&&e.code||'')?'아직 건의함을 준비하고 있어요. (보안 규칙 적용 전)':'메모를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'}
+  render();
+}catch(e){S.err='건의함에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';render()}
+</script>
+</body>
+</html>

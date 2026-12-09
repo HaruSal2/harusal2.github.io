@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>18TRIP 연수지 스탬프북</title>
+<script>try{const t=localStorage.getItem('18trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/static/woff2/SUIT.css">
+<style>
+/* VOICE everyday fan hobby: a travel stamp book, warm and clear
+   IDEA a passport-style stamp book; each class is one rubber stamp that fills as you visit
+   PICTURE four large stamps in unit colours across the top, rings filling with visits
+   COLOUR white paper / night navy; unit colours: R1ze blue, Day2 yellow, Ev3ns red-orange, L4mps purple; HAMA sea teal
+   TYPE Do Hyeon display + SUIT text, Noto Sans JP for Japanese names
+   LAYOUT title strip, stamp row, view tabs, then the view: index left + trips right, or full-width lists */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131f);--ink:light-dark(#191c24,#eef0f7);--mute:light-dark(#5b6170,#a6acbd);--line:light-dark(#e3e5ec,#2a2f42);--asa:light-dark(#1f6fd6,#5aa9ff);--hiru:light-dark(#8a7000,#ffdc3c);--yu:light-dark(#d2361a,#ff6a45);--yoru:light-dark(#6147b0,#a690f5);--hama:light-dark(#557a00,#c8ff46);--lime:#c8ff46;--lime-ink:#15190d;--on:light-dark(#fff,#10131f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 SUIT,"Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.jp{font-family:"Noto Sans JP",sans-serif}
+h1,h2,h3{font-family:"Do Hyeon",SUIT,sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:24px}
+a{color:inherit}
+.top{background:var(--lime);--bg:var(--lime);--ink:var(--lime-ink);--mute:#3b4626;--line:rgb(21 25 13 / .28);--on:var(--lime);color:var(--ink)}
+.top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px}
+.top p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.total{font-family:"Do Hyeon",sans-serif;font-size:clamp(28px,4vw,40px);white-space:nowrap}
+.hr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.acct{display:flex;align-items:center;gap:8px;font-size:14px}
+.acct img{width:32px;height:32px;border-radius:50%}
+.total small{font:500 14px SUIT,sans-serif;color:var(--mute);margin-left:6px}
+.stamps{padding-top:28px;padding-bottom:44px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.prefs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px 24px;margin-bottom:24px}
+.sty{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.sty button{font:500 14px SUIT,sans-serif;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.sty button[aria-pressed=true]{background:light-dark(var(--lime-ink),var(--lime));border-color:light-dark(var(--lime-ink),var(--lime));color:light-dark(var(--lime),var(--lime-ink))}
+.sty button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stamp{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;color:var(--c);transition:transform .2s,box-shadow .2s}
+.stamp:focus-visible{outline:3px solid var(--c);outline-offset:4px}
+.stamp .k{font-family:"Do Hyeon",sans-serif;font-weight:400;line-height:1;color:var(--ink);display:block}
+.stamp .jp{font-family:"Noto Sans JP",sans-serif}
+.s-bar{display:block;height:6px;border-radius:6px;background:color-mix(in srgb,var(--c) 20%,transparent);margin-top:14px;overflow:hidden}
+.s-bar i{display:block;height:100%;border-radius:6px;background:var(--c);transition:width .4s}
+.s-foot{display:flex;justify-content:space-between;gap:6px;margin-top:8px;font-size:13px;font-weight:700}
+/* ticket */
+.row[data-style=ticket] .stamp{border-radius:14px;overflow:hidden}
+.row[data-style=ticket] .stamp:hover{transform:translateY(-3px)}
+.row[data-style=ticket] .stamp[aria-current=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.row[data-style=ticket] .stamp::before,.row[data-style=ticket] .stamp::after{content:"";position:absolute;top:34px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.row[data-style=ticket] .stamp::before{left:-8px}.row[data-style=ticket] .stamp::after{right:-8px}
+.tk-top{display:flex;justify-content:space-between;align-items:center;gap:6px;height:42px;padding:0 14px;background:var(--c);color:var(--on);font-weight:700;font-size:14px;white-space:nowrap}
+.tk-body{display:block;padding:18px 14px 14px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border-top:2px dashed color-mix(in srgb,var(--c) 45%,var(--bg))}
+.tk-body .k{font-size:clamp(28px,3.2vw,38px)}
+.tk-body .s-foot{color:var(--mute);font-weight:500}
+/* postage */
+.row[data-style=postage] .stamp{padding:8px;background:radial-gradient(circle,var(--bg) 4px,transparent 4.5px) -8px -8px/16px 16px,var(--c)}
+.row[data-style=postage] .stamp:hover{transform:rotate(-1deg)}
+.row[data-style=postage] .stamp[aria-current=true]{transform:rotate(-2deg);box-shadow:0 12px 26px color-mix(in srgb,var(--c) 35%,transparent)}
+.ps{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 12px 12px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 45%,var(--bg))}
+.ps svg{width:clamp(44px,5vw,60px);height:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ps .k{font-size:clamp(28px,3vw,36px)}
+.ps .s-foot{align-self:stretch;font-size:12px}
+/* passport */
+.row[data-style=passport] .stamp{display:grid;place-items:center;padding:clamp(18px,2.4vw,28px) 12px;border-radius:20px}
+.row[data-style=passport] .stamp[aria-current=true]{background:color-mix(in srgb,var(--c) 11%,transparent)}
+.pp{display:block;width:100%;max-width:200px;text-align:center;border:3px solid var(--c);outline:1px solid var(--c);outline-offset:4px;border-radius:12px;padding:10px 8px;transform:rotate(var(--t));transition:transform .25s}
+.row[data-style=passport] .stamp:hover .pp{transform:rotate(calc(var(--t) * -1))}
+.pp.off{opacity:.65}
+.pp-u{display:block;font-weight:700;font-size:13px;padding-bottom:6px;border-bottom:1px dashed var(--c)}
+.pp .k{color:var(--c);font-size:clamp(30px,3.4vw,42px);margin:10px 0 4px}
+.pp-l{display:block;font-weight:700;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:28px}
+.tab{font:500 15px SUIT,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.tab small{color:var(--mute);font-size:13px}
+a.tab{text-decoration:none}
+.tab.ext{border-style:dashed}
+.tab[data-tab=hama]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.tab[data-tab=hama] small{color:#3b4626}
+.tab[data-tab=hama][aria-current=true]{border-color:var(--lime-ink);box-shadow:inset 0 -3px 0 var(--lime-ink)}
+.done{background:var(--lime);color:var(--lime-ink);font-weight:700;padding:1px 9px;border-radius:99px;white-space:nowrap}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--yu)}
+.page{border-top:6px solid var(--c);padding-top:clamp(48px,5.5vw,68px);background:color-mix(in srgb,var(--c) 5%,var(--bg))}
+.grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,4vw,48px);align-items:start}
+.grid.solo{grid-template-columns:minmax(0,1fr)}
+.grid.solo .side{display:none}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-bottom:8px}
+.badge{display:inline-flex;gap:8px;align-items:center;font-weight:700;color:var(--c);margin-bottom:6px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.card h3{color:var(--c);font-size:20px}
+.members{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:8px 0 0}
+.mem{font:14px "Noto Sans JP",sans-serif;border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:99px;padding:0 12px;min-height:36px;background:var(--bg);color:var(--ink);cursor:pointer}
+.mem[aria-pressed=true]{background:var(--c);color:var(--on);border-color:var(--c)}
+.note{font-size:14px;color:var(--mute)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--c);transition:width .4s}
+.idx{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px}
+.idx a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 10px;border-radius:10px;text-decoration:none;font-size:15px;min-height:40px;align-items:center}
+.idx a:hover{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.idx b{font-weight:500}
+.idx small{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.idx .full small{color:var(--c);font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 28px}
+.chip{font:500 15px SUIT,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
+:is(.chip,.btn,.tab,.mem,input,select,textarea,.chk,summary,a):focus-visible{outline:3px solid var(--c,var(--ink));outline-offset:2px}
+.trip{margin-bottom:40px;scroll-margin-top:12px}
+.trip>header{border-bottom:2px solid var(--c);padding-bottom:20px;margin-bottom:20px}
+.kind{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px;margin-right:6px;white-space:nowrap;vertical-align:middle}
+.k-main{background:var(--c);color:var(--on)}
+.k-event,.k-hama{border:1px solid var(--c);color:var(--c)}
+.k-pair{border:1px dashed var(--c);color:var(--c)}
+.k-kv,.k-mine{border:1px solid var(--line);color:var(--mute)}
+.trip h3{margin-top:6px}
+.trip h3 .jp{font:400 15px "Noto Sans JP",sans-serif;color:var(--mute);margin-left:6px}
+.meta{margin:6px 0 0;font-size:15px}
+.warn{font-size:14px;color:var(--c);margin:6px 0 0}
+.rel{margin:8px 0 0;font-size:14px}
+.rel a{font-weight:500}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+details p{margin:4px 0 0;font-size:15px}
+.day{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:16px 0 8px}
+.day b{font-weight:700;font-size:15px}
+.day a{font-size:14px;color:var(--c)}
+ul.places{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pl.on{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
+.chk{width:50px;height:50px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--c) 70%,var(--line));background:transparent;color:var(--c);cursor:pointer;display:grid;place-items:center;font:400 15px "Do Hyeon",sans-serif;line-height:1}
+.pl.on .chk{border:3px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);transform:rotate(-12deg)}
+.pl.pop .chk{animation:press .35s ease-out}
+@keyframes press{0%{transform:scale(1.5) rotate(0)}60%{transform:scale(.92) rotate(-14deg)}100%{transform:scale(1) rotate(-12deg)}}
+@media(prefers-reduced-motion:reduce){.pl.pop .chk{animation:none}.stamp,.pp,.s-bar i,.bar i{transition:none}}
+.pl h4{margin:0;font-size:17px;line-height:1.35}
+.pl h4 .jp{font-weight:400;font-size:14px;color:var(--mute);margin-left:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:6px;margin:4px 6px 0 0}
+.t-ep{background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--ink)}
+.t-tour{border:1px solid var(--c);color:var(--c)}
+.t-guess{border:1px dashed var(--mute);color:var(--mute)}
+.map{font-size:14px;font-weight:500;color:var(--c);margin-left:4px;white-space:nowrap}
+.pl p{margin:4px 0 0;font-size:15px}
+.visit{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.visit label{font-size:14px;color:var(--mute)}
+input,select,textarea{font:16px SUIT,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px}
+.visit input[type=text]{flex:1 1 200px}
+.ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ph button{padding:0;border:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden;width:72px;height:72px}
+.ph img{width:72px;height:72px;object-fit:cover;display:block}
+.up{font:500 14px SUIT,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px dashed var(--c);color:var(--c);display:inline-flex;align-items:center;cursor:pointer}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.up:focus-within{outline:3px solid var(--c);outline-offset:2px}
+.btn{font:500 15px SUIT,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--c,var(--ink));background:var(--c,var(--ink));color:var(--on);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.add h3,.add .wide{grid-column:1/-1}
+.empty{padding:20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px;list-style:none}
+.tl{list-style:none;padding:0;margin:0}
+.tl h3{margin:24px 0 10px;font-size:22px}
+.tl li.v{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.tl time{font-family:"Do Hyeon",sans-serif;font-size:20px;white-space:nowrap}
+.tl .who{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--k)}
+.ev{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;padding:28px 0;border-top:1px solid var(--line)}
+.ev .when{font-family:"Do Hyeon",sans-serif;font-size:20px;line-height:1.2}
+.ev .when small{display:block;font:13px SUIT,sans-serif;color:var(--mute);margin-top:4px}
+.ev h4{margin:4px 0 0;font-size:17px;line-height:1.4}
+.ev p{margin:4px 0 0;font-size:15px}
+.st{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:6px;margin-right:6px}
+.st-now{background:var(--yu);color:var(--on)}
+.st-soon{background:var(--asa);color:var(--on)}
+.st-past{border:1px solid var(--line);color:var(--mute)}
+.cat{font-size:13px;color:var(--mute)}
+dialog{border:0;border-radius:18px;padding:20px;max-width:min(560px,calc(100% - 24px));width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .55)}
+dialog img{max-width:100%;border-radius:12px;display:block;margin:0 auto}
+.drow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
+.toast.show{display:flex}
+.toast button{background:none;border:0;color:inherit;font:700 15px SUIT,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.refs{margin:28px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.refs a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;color:var(--ink)}
+.made{margin:8px 0 0}
+.made span{white-space:nowrap}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;overflow:visible}}
+@media(max-width:600px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.add{grid-template-columns:minmax(0,1fr)}.prefs{justify-content:flex-start}.ev,.tl li.v{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>18TRIP 연수지 스탬프북</h1>
+    <p>네 반 연수지와 요코하마 성지를 모았습니다. 가 본 장소를 누르면 도장이 찍힙니다.</p>
+  </div>
+  <div class="hr"><div class="total" id="total"></div><div id="acct" class="acct"></div></div>
+</div></header>
+
+<section class="band stamps" aria-label="반별 스탬프"><div class="wrap">
+  <div class="prefs"><div class="sty" id="thm" role="group" aria-label="화면 모드">화면<button type="button" data-thm="auto">자동</button><button type="button" data-thm="light">라이트</button><button type="button" data-thm="dark">다크</button></div>
+  <div class="sty" id="sty" role="group" aria-label="도장 모양">도장 모양<button type="button" data-sty="ticket">승차권</button><button type="button" data-sty="postage">우표</button><button type="button" data-sty="passport">여권 도장</button></div></div>
+  <div class="row" id="stamps"></div>
+  <nav class="tabs" id="tabs" aria-label="보기"></nav>
+</div></section>
+
+<main class="band page" id="page"><div class="wrap grid" id="grid">
+  <aside class="side" id="info"></aside>
+  <div>
+    <div class="tools" role="group" aria-label="필터" id="filters"></div>
+    <div id="view"></div>
+    <form class="add card" id="add" autocomplete="off">
+      <h3>스토리에서 본 장소 추가</h3>
+      <select id="f-trip" name="trip" class="wide" aria-label="연수지"></select>
+      <input id="f-name" name="name" placeholder="장소 이름" required maxlength="60">
+      <input id="f-area" name="area" placeholder="지역 (선택, 지도 검색에 쓰여요)" maxlength="60">
+      <input id="f-note" name="note" class="wide" placeholder="몇 화, 어떤 장면에 나왔는지 (선택)" maxlength="160">
+      <button class="btn wide" type="submit">추가</button>
+    </form>
+  </div>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p id="sync">로그인하지 않으면 체크 기록은 이 브라우저에만 저장됩니다. Google로 로그인하면 계정에 저장돼 어느 기기에서나 이어서 쓸 수 있습니다.</p>
+  <p><button class="btn ghost" type="button" id="exp">기록 내보내기</button> <button class="btn ghost" type="button" id="imp">기록 가져오기</button></p>
+  <p>팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다. 폐업/공사 중인 곳이 있을 수 있기 때문에 참고하여 방문하고자 하시는 경우에는 반드시 확인 후 방문해주시기 바랍니다.</p>
+  <p class="refs"><a href="references.html">참고 자료 →</a></p>
+  <p class="made"><span>제작 및 문의 - <a href="https://x.com/livesonlyoneday" target="_blank" rel="noopener">@livesonlyoneday</a></span> / <span>검토 및 도움 - <a href="https://x.com/18TRIP_036" target="_blank" rel="noopener">@18TRIP_036</a></span></p>
+</div></footer>
+
+<dialog id="dlg"><div id="dlg-body"></div><div class="drow" id="dlg-act"></div></dialog>
+<div class="toast" id="toast" role="status"><span id="toast-t"></span><button type="button" id="toast-undo">되돌리기</button></div>
+
+<script type="module">
+import {FIREBASE_CONFIG,ADMIN_UID} from './config.js';
+if(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&!FIREBASE_CONFIG.apiKey.startsWith('PASTE')){
+  const V='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [{initializeApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app),prov=new A.GoogleAuthProvider();
+  const api={admin:ADMIN_UID||'',name:'',photo:'',
+    signIn:()=>A.signInWithPopup(auth,prov).catch(e=>{if(e&&/popup/.test(e.code||''))return A.signInWithRedirect(auth,prov);throw e}),
+    signOut:()=>A.signOut(auth),
+    onUser:cb=>A.onAuthStateChanged(auth,u=>{api.name=u?(u.displayName||''):'';api.photo=u&&/^https:\/\//.test(u.photoURL||'')?u.photoURL:'';cb(u)}),
+    set:(p,v)=>F.setDoc(F.doc(db,p),v),del:p=>F.deleteDoc(F.doc(db,p)),
+    get:p=>F.getDoc(F.doc(db,p)).then(s=>s.exists()?s.data():null),
+    watch:(p,cb,err)=>F.onSnapshot(F.collection(db,p),s=>cb(s.docs.map(d=>[d.id,d.data()])),e=>err&&err(e))};
+  window.__fb=api;dispatchEvent(new Event('fb-ready'));
+}
+</script>
+<script>
+{
+const CLS=[
+{id:'asa',ko:'아침반',jp:'朝班',unit:'R1ze',members:['西園練牙','大黒可不可','叢雲添','神名雪風','鹿礼光']},
+{id:'hiru',ko:'낮반',jp:'昼班',unit:'Day2',members:['五十竹あく太','衣川季肋','斜木七基','輝矢宗氏','久楽間潮']},
+{id:'yu',ko:'저녁반',jp:'夕班',unit:'Ev3ns',members:['北片來人','畔川幾成','夏焼千弥','木ノ内太緒','百目鬼潜']},
+{id:'yoru',ko:'밤반',jp:'夜班',unit:'L4mps',members:['蜂乃屋凪','白光糖衣','白光琉衣','棗夜鷹','夜半子タろ']},
+{id:'hama',ko:'요코하마·기타',jp:'HAMA',unit:'HAMA',members:[]}];
+const ALLM=CLS.flatMap(c=>c.members.map(m=>[m,c.id]));
+/* place: [id, 한국어, 日本語, 지역, 화수('tour' = 공식 투어 코스만), 메모, 's' = 배경 추정] */
+const RAW=[
+{id:'m1',cls:['asa'],kind:'main',dest:'고베',title:'001『Sun will R1ze!』',date:'메인 스토리 Chapter 1',
+ syn:'아침반 연수 여행지는 KOBE9구. 하버랜드, 난킨마치, 기타노, 롯코산이 차례로 나옵니다.',
+ info:'효고현의 항구 도시. 1868년 개항 때 생긴 외국인 거주지가 기타노 이진칸과 난킨마치로 남아 있습니다. 공식 콜라보 버스 투어(2026년 5~6월, 종료)도 이 코스를 돌았습니다.',
+ places:[
+  ['k1','메리켄 파크','メリケンパーク','주오구 하토바초','A14 お忍びは前途多難','게임 구도는 맞은편 하버랜드 umie ‘빛의 광장’ 쪽에서 잡힙니다.'],
+  ['k2','모자이크 대관람차','モザイク大観覧車','하버랜드 umie','A14~15 11分の空中散歩',''],
+  ['k3','난킨마치 광장','南京町広場','난킨마치','A16 犬猿の歴史','叢雲添 카드 【R1zeオンザステージ】 배경. 정자의 복신상 財財·來來를 만지면 복이 온다고 합니다.'],
+  ['k4','난킨마치 뒷골목','南京町 路地裏','난킨마치 광장 서쪽 도보 1분','A18 暗躍の忍','석상과 자판기는 영업시간에만 나와 있습니다.'],
+  ['k5','기타노 이진칸 거리','北野異人館街','기타노초','A18 暗躍の忍','게임 속 버스는 시티 루프 버스가 모델. 언덕이 가파릅니다.'],
+  ['m1a','로열 프린세스호 (고베 베이 크루즈)','ロイヤルプリンセス号','고베항','A19 1000万ドルの夜景',''],
+  ['k6','롯코 시다레 전망대','自然体感展望台 六甲枝垂れ','롯코산','A20 遺された薔薇園','미하라시 테라스에서 오르막 약 8분, 입장료 있음.'],
+  ['k7','롯코 가든 테라스 미하라시 테라스','見晴らしのテラス','롯코산','A20 遺された薔薇園','大黒可不可 카드 【R1zeオンザステージ】 배경(가와라케 던지기). 시티 루프 버스는 가지 않습니다.']]},
+{id:'m2',cls:['hiru'],kind:'main',dest:'쇼도시마',title:'002『Bitter Sweet Sixteen』',date:'메인 스토리 Chapter 2',
+ syn:'낮반 연수 여행지는 가가와현 쇼도시마.',
+ info:'세토 내해의 섬. 일본 올리브 재배가 처음 자리 잡은 곳입니다. 다카마쓰항에서 도노쇼항까지 페리 약 60분, 섬 안은 차가 편합니다.',
+ places:[
+  ['h1','도노쇼항 (페리)','土庄港','도노쇼정','A08','다카마쓰항과 페리로 연결되는 섬의 관문.'],
+  ['m2a','오토마리 추자에몬 요시노','おとまり忠左衛門 吉野','쇼도시마정','A08 すべては偶然の集積',''],
+  ['m2b','세토노하마 해수욕장','瀬戸の浜海水浴場','쇼도시마정 사카테','A11 未来世紀アフリカ','','s'],
+  ['h4','엔젤 로드','エンジェルロード','도노쇼정','A12 世界から愛が消えたなら','썰물 때만 드러나는 모래길. 간조 시각을 확인하세요.'],
+  ['h3','요괴 미술관','妖怪美術館','도노쇼정','A15 ニアリー・スペース・モンキーズ',''],
+  ['m2c','미로의 마을','迷路のまち','도노쇼정 (사이코지 옆 골목)','A16 シザー・ワーズ',''],
+  ['m2d','호시가조산','星ヶ城山','쇼도시마정','A23 AUGUST SKY',''],
+  ['m2e','도미오카 하치만 신사','富丘八幡神社','도노쇼정','A24 食べて、笑って、打ち上げて','실제 배경은 신사 아래 중학교 옆 운동장이라고 합니다.'],
+  ['h2','올리브 공원','道の駅 小豆島オリーブ公園','쇼도시마정','おもてなしバトル','Chapter2 오모테나시 배틀 메인 스폿. 그리스 풍차가 있습니다.']]},
+{id:'m3',cls:['yu'],kind:'main',dest:'벳푸 · 사루시마',title:'003『Chained up Scarlet』',date:'메인 스토리 Chapter 3',
+ syn:'저녁반이 벳푸에서 연수 여행을 겸한 일정을 보냅니다. 초반(A01~A05)은 가나가와현 사루시마가 배경입니다.',
+ info:'벳푸는 원천 수와 용출량이 일본 최대급인 온천 도시로 ‘지옥 순례’가 유명합니다. 사루시마는 요코스카에서 배로 약 10분 거리의 무인도입니다.',
+ places:[
+  ['m3a','사루시마 전망대 광장','猿島展望台広場','요코스카시','A01 King of the Island','','s'],
+  ['m3b','사루시마 자료 전시실','猿島資料展示室','요코스카시','A03 Before the Storm','','s'],
+  ['m3c','사루시마 해수욕장','猿島海水浴場','요코스카시','A05 Good Luck, Have Fun!','','s'],
+  ['y6','유케무리 전망대','湯けむり展望台','간나와','A12 Ambassador of Hell',''],
+  ['y2','우미 지옥','海地獄','간나와','A12 Ambassador of Hell','코발트색 온천 연못.'],
+  ['y7','벳푸 공원 동문','別府公園 東門','벳푸 시내','A13 Evening Lesson',''],
+  ['y8','벳푸 타워','別府タワー','기타하마','A15 Harbor Song',''],
+  ['y9','기타하마 공원','北浜公園','기타하마','A16 Beau Soir',''],
+  ['y1','지노이케 지옥','血の池地獄','노다','A19 Be in Chaos','붉은 온천 연못.'],
+  ['m3d','효탄 온천','ひょうたん温泉','간나와','A20 Blood Pond Stage','당일 입욕 온천. 정리한 사람은 여탕 노천탕이 모델이라고 봅니다.','s'],
+  ['y5','마타마 해안','真玉海岸','분고타카다시','A21 Sunset Glow','썰물 무늬와 석양이 유명한 해안.'],
+  ['y3','지옥 온천 뮤지엄','地獄温泉ミュージアム','간나와','tour',''],
+  ['y4','간나와 온천 거리','鉄輪温泉','간나와','tour','']]},
+{id:'m4',cls:['yoru'],kind:'main',dest:'하코다테',title:'004『Designs of Happiness』',date:'메인 스토리 Chapter 4',
+ syn:'밤반 일행이 연수 여행지 하코다테로 향합니다.',
+ info:'홋카이도 남쪽 끝의 항구 도시. 1859년 개항했고, 하코다테산 야경과 별 모양 요새 고료카쿠가 있습니다.',
+ places:[
+  ['n1','가네모리 아카렌가 창고','金森赤レンガ倉庫','스에히로초','A16 まいごのあにさま','붉은 벽돌 창고 거리.'],
+  ['n3','럭키 피에로 마리나 스에히로점','ラッキーピエロ マリーナ末広店','스에히로초','A16 まいごのあにさま','게임엔 가게 이름이 안 나오고, 내부를 보고 이 지점으로 짚었습니다.','s'],
+  ['n2','하치만자카','八幡坂','모토마치','A18 灯りの数だけ','바다로 곧게 내려가는 언덕길.'],
+  ['n5','하코다테산 전망대','函館山展望台','하코다테산','A18 灯りの数だけ',''],
+  ['m4a','라비스타 하코다테 베이 스즈미도코로 소라','ラビスタ函館ベイ 涼み処そら','도요카와초','A19 サウナのすすめ','','s'],
+  ['n7','하코다테 자유시장','はこだて自由市場','신카와초','A22 ひみつの交換日記',''],
+  ['m4b','다이몬 요코초','大門横丁','마쓰카제초','A23 大門横丁の夜',''],
+  ['n4','하코다테시 열대식물원','函館市熱帯植物園','유노카와','tour',''],
+  ['n6','고료카쿠 타워','五稜郭タワー','고료카쿠','tour','']]},
+/* 반 이벤트 (区長フィーチャーイベント) */
+{id:'e1',cls:['asa'],kind:'event',dest:'나가노 · 가미코치',title:'お前と往くVoyage',date:'2024.06.25',
+ syn:'雪風의 과보호로 可不可와 사이가 틀어지고, 아버지의 코치 은퇴로 선수로서의 앞날도 고민하게 됩니다.',
+ places:[['e1a','갓파바시','河童橋','마쓰모토시 가미코치','5화',''],['e1b','다시로 습원','田代湿原','가미코치','6화','','s'],['e1c','다이쇼 연못','大正池','가미코치','6화',''],['e1d','마쓰모토성 공원','松本城公園','마쓰모토시','7화',''],['e1e','단마치 공원 (요코하마)','反町公園','요코하마시 가나가와구','10화','']]},
+{id:'e2',cls:['yu'],kind:'event',dest:'돗토리',title:'ココロの砂像',date:'2024.08.14',
+ syn:'幾成는 마음을 빨리 키우고 싶어 조급해하다가, 潜의 조언으로 과감하게 행동합니다.',
+ places:[['e2a','돗토리 사구 회관','鳥取砂丘会館','돗토리시','4화',''],['e2b','돗토리 사구','鳥取砂丘','돗토리시','5화',''],['e2c','돗토리 사구 우마노세','鳥取砂丘 馬の背','돗토리시','6화',''],['e2d','우라도메 해안','浦富海岸','이와미정','7화','']]},
+{id:'e3',cls:['hiru'],kind:'event',dest:'이시카와 · 가나자와',title:'極彩色イマジネヰション',date:'2024.10.07',
+ syn:'자신감을 잃은 季肋을 위해 七基가 곡을 쓰지만, 季肋의 작품을 보고 자기 곡이 부족해 보이기 시작합니다. 가나자와에서 들어온 제안이 계기입니다.',
+ places:[['e3a','가나자와 21세기 미술관','金沢21世紀美術館','가나자와시','2화',''],['e3b','카페 레스토랑 Fusion21','Fusion21','21세기 미술관 안','3화',''],['e3c','히가시 차야가이','ひがし茶屋街','가나자와시','4화',''],['e3d','겐로쿠엔','兼六園','가나자와시','7화','']]},
+{id:'e4',cls:['yoru'],kind:'event',dest:'아오모리',title:'アポトーシスへの誘惑',date:'2024.12.04',
+ syn:'琉衣의 은사를 찾아 떠난 눈 덮인 아오모리 여행에서 糖衣가 아스타로트와의 동화를 자각합니다.',
+ places:[['e4a','미로쿠 요코초','みろく横丁','하치노헤시','1화',''],['e4b','도와다호 겨울 이야기 (호숫가 광장)','十和田湖冬物語','도와다시','3화','2026년에도 열리는 겨울 축제 회장.'],['e4c','오이라세 계류','奥入瀬渓流','도와다시','7화','폭포가 여러 개라 어느 곳인지는 특정하지 못했다고 합니다.']]},
+{id:'e5',cls:['yu'],kind:'event',dest:'와카야마 · 시라하마',title:'ちぃ的PPC。',date:'2025.01.12',
+ syn:'千弥가 떨어져 사는 누나의 결혼을 축하하려 하지만, 엄마와 누나의 관계가 꼬여 있습니다.',
+ places:[['e5a','어드벤처 월드','アドベンチャーワールド','시라하마정','4~5화',''],['e5b','도레도레 시장','とれとれ市場','시라하마','5화',''],['e5c','시라라하마','白良浜','시라하마정','7화',''],['e5d','엔게쓰토','円月島','시라하마정','8화','']]},
+{id:'e6',cls:['yoru'],kind:'event',dest:'야마나시 · 오시노핫카이',title:'静かの海にたゆたう',date:'2025.02.18',
+ syn:'夜鷹가 꿈 실험으로 잃은 기억을 찾으려 하지만 ゆんゆん이 강하게 반대합니다.',
+ places:[['e6a','그랜돔 후지 오시노','グランドーム富士忍野','오시노무라','4화','','s'],['e6b','오시노핫카이','忍野八海','오시노무라','6화',''],['e6c','오이시 공원','大石公園','후지카와구치코정','7화',''],['e6d','데구치이케','出口池','오시노핫카이','9화','']]},
+{id:'e7',cls:['hiru'],kind:'event',dest:'가고시마 · 다네가시마',title:'リセット≠アストロノーツ',date:'2025.04.22',
+ syn:'宗氏가 ‘수수께끼 교신’을 받고, 연수 여행으로 우주의 매력이 빛나는 다네가시마를 찾습니다.',
+ places:[['e7a','나가타니 전망 공원','長谷展望公園','미나미타네정','',''],['e7b','다네가시마 우주 센터','種子島宇宙センター','미나미타네정','',''],['e7c','치쿠라노이와야','千座の岩屋','미나미타네정','','']]},
+{id:'e8',cls:['asa'],kind:'event',dest:'후쿠오카 · 하카타',title:'Glow in the Dirty Rain',date:'2025.07.11',
+ syn:'添이 메인 호스트를 맡은 가운데 부업 같은 일이 들어옵니다.',
+ places:[['e8a','나카스 (나카가와 거리)','中洲','후쿠오카시 하카타구','3화',''],['e8b','다자이후 덴만구','太宰府天満宮','다자이후시','3화','参道에서 礼光가 우메가에모치를 들고 있는 장면.'],['e8c','THEATER 010','シアターゼロテン','하카타구','4화','현재 폐관.'],['e8d','모모치하마','百道浜','사와라구','7화',''],['e8e','후쿠오카 타워','福岡タワー','사와라구','오모테나시 배틀','']]},
+{id:'e9',cls:['hiru'],kind:'event',dest:'후쿠이',title:'ニュー・シネマ・ダイナソーズ',date:'2025.10.09',
+ syn:'あく太가 영화부를 지키려고 영화를 찍게 되고, 季肋이 주연으로 뽑힙니다.',
+ places:[['e9a','후쿠이 현립 공룡 박물관','福井県立恐竜博物館','가쓰야마시','','五十竹あく太 카드 배경.','s'],['e9b','도진보','東尋坊','사카이시','','','s']]},
+{id:'e10',cls:['asa'],kind:'event',dest:'시마네 · 이즈모',title:'痕跡 - 夢幻は宿縁となりて -',date:'2025.12.09',spoil:'区長ノベル 鹿礼光 Season1 스포일러 포함',
+ syn:'礼光가 練牙와 대화를 해 보려던 때 소식이 날아듭니다.',
+ places:[['e10a','이즈모 대사','出雲大社','이즈모시','3화',''],['e10b','이노치누시샤의 무쿠나무','命主社のムクノキ','이즈모시','3화',''],['e10c','마가타마 다리','勾玉橋','마쓰에시 다마쓰쿠리','3화','','s'],['e10d','다마쓰쿠리 온천 족욕탕','玉造温泉足湯 (しあわせ青めのう前)','마쓰에시','카드','鹿礼光 카드 「悠久なる鹿の神話」 배경.','s'],['e10e','이나사 해변','稲佐の浜','이즈모시','카드','西園練牙 카드 「稲佐の浜にて」.']]},
+{id:'e11',cls:['yu'],kind:'event',dest:'시즈오카 · 하마마쓰',title:'神壊のRapszódia',date:'2026.04.28',
+ syn:'위키에 줄거리가 아직 없습니다.',
+ places:[['e11a','벤텐지마 해변 공원','弁天島海浜公園','하마마쓰시','',''],['e11b','하마마쓰 와인 셀러','浜松ワインセラー','덴류구','','안 쓰는 터널을 와인 저장고로 쓰는 곳.'],['e11c','액트 시티 하마마쓰','アクトシティ浜松','하마마쓰시','','']]},
+{id:'e12',cls:['yoru'],kind:'event',dest:'후쿠시마 · 이이노 (UFO의 마을)',title:'LONELY HEART CONTACT',date:'2026.08.12',
+ info:'공식 X에서 밤반 연수지로 발표. 티저 비주얼 배경은 UFO 목격담이 많아 ‘UFO의 마을’로 불리는 이이노정의 UFO 후레아이관이고, 오모테나시 맵에도 UFO가 나옵니다. 이벤트 곡 『ニュースタンダード』(夜半子タろ & 蜂乃屋凪).',
+ syn:'위키에 줄거리가 아직 정리되지 않았습니다.',
+ places:[['e12a','UFO 후레아이관','UFOふれあい館','후쿠시마시 이이노정','',''],['e12b','UFO 콘택트 데크','UFOコンタクトデッキ','이이노정','',''],['e12c','이이노정 상점가','飯野町商店街','이이노정','',''],['e12d','FRUIT FARM KATO','FRUIT FARM KATO','후쿠시마시','',''],['e12e','PEACHMAN CAFE','PEACHMAN CAFE','후쿠시마시','',''],['e12f','교자노 테루이 히가시구치점','餃子の照井 東口店','후쿠시마시','','']]},
+/* 페어 연수 (研修旅行イベント) */
+{id:'p1',cls:['asa','hiru'],kind:'pair',dest:'몽골',title:'遊牧民ジャーニー',date:'2024.08.06',pair:'西園練牙 · 五十竹あく太',
+ syn:'HAMA 투어즈의 성장 지원 프로그램으로 처음 짝지어진 두 사람이 대초원에서 현지 스태프와 떨어져, 밤의 초원에서 돌아갈 길을 찾습니다.',places:[]},
+{id:'p2',cls:['asa','yu'],kind:'pair',dest:'싱가포르',title:'クラスメイツ・リスタート',date:'2024.09.27',pair:'神名雪風 · 北片來人',
+ syn:'옛 동급생 두 사람이 수학여행을 다시 하는 기분으로 현지를 돕니다.',
+ places:[['p2a','레인 보텍스 (주얼 창이)','Rain Vortex','창이 공항','',''],['p2b','멀라이언 공원','マーライオン公園','마리나 베이','',''],['p2c','마리나 베이 샌즈','マリーナベイ・サンズ','마리나 베이','',''],['p2d','원 풀러턴','One Fullerton','마리나 베이','카드','神名雪風 카드 「枕投げの夜に」 배경.','s']]},
+{id:'p3',cls:['yu','asa'],kind:'pair',dest:'에스토니아',title:'TOXIC × NEIGHBOR',date:'2025.01.24',pair:'百目鬼潜 · 叢雲添',
+ syn:'마지못해 함께 간 두 사람이 에스토니아를 돌고, 潜의 행동에 가게 주인이 마음을 엽니다.',
+ places:[['p3a','탈린 피크 거리','Pikk tänav','탈린','2화',''],['p3b','룸무 교도소','Rummu','하르유주 룸무','','']]},
+{id:'p4',cls:['yoru','yu'],kind:'pair',dest:'네덜란드',title:'ギャル友珍道中',date:'2025.03.28',pair:'蜂乃屋凪 · 夏焼千弥',
+ syn:'凪가 千弥에게 갸루식을 배우지만, 여행 막바지에 소중한 것을 잃어버립니다.',
+ places:[['p4a','암스테르담 스히폴 공항','Schiphol','암스테르담','',''],['p4b','큐켄호프 공원','Keukenhof','리서','','']]},
+{id:'p5',cls:['yoru','yu'],kind:'pair',dest:'영국 · 런던',title:'愛と憎悪わ人間味',date:'2025.05.07',pair:'夜半子タろ · 畔川幾成',
+ syn:'子タろ와 幾成가 명탐정 콤비가 되어 현지 사건을 조사합니다.',
+ places:[['p5a','빅 벤 부근','Big Ben','웨스트민스터','',''],['p5b','웨스트민스터 다리','Westminster Bridge','웨스트민스터','카드','夜半子タろ 카드 「天才名探偵・ヨームズ」 배경.'],['p5c','베이커 스트리트','Baker Street','메릴본','','']]},
+{id:'p6',cls:['hiru','asa'],kind:'pair',dest:'핀란드 · 로바니에미',title:'雪解けのギフト',date:'2025.12.20',pair:'斜木七基 · 大黒可不可',
+ syn:'두 사람이 산타클로스 마을을 돌며 여자아이의 인형 찾기를 돕습니다.',
+ places:[['p6a','로바니에미 공항','Rovaniemi Airport','로바니에미','',''],['p6b','산타클로스 마을','Santa Claus Village','로바니에미','',''],['p6c','산타클로스 중앙 우체국','Santa\'s Post Office','산타클로스 마을','','']]},
+{id:'p7',cls:['yu','yoru'],kind:'pair',dest:'미국 · 라스베이거스',title:'ゲーマーズ・デイライト',date:'2026.02.05',pair:'木ノ内太緒 · 白光琉衣',
+ syn:'太緒가 현지 격투 게임 대회 직전에 애용하는 컨트롤러를 잃어버립니다.',
+ places:[['p7a','베스트 웨스턴 플러스 카지노 로열','Best Western Plus Casino Royale','라스베이거스 스트립','','','s'],['p7b','벨라지오','Bellagio','라스베이거스 스트립','','','s']]},
+{id:'p8',cls:['asa','hiru'],kind:'pair',dest:'호주',title:'アニマル・エンカウンターズ',date:'2026.04.18',pair:'鹿礼光 · 輝矢宗氏',
+ info:'연수지가 호주인 것은 영문 팬 위키로 확인했습니다. 스토리에는 이름 없는 ‘야생동물 보호구역’만 나옵니다.',
+ guess:'아래 장소는 팬 성지 정리에 이벤트 표기 없이 올라온 호주 장소(캥거루섬 등)라, 이 이벤트의 배경인지는 확실하지 않습니다.',
+ syn:'宗氏는 礼光에게 털어놓지 못하는 고민을 안고 있습니다. 야생동물 보호구역에서 길 잃은 새끼 캥거루가 宗氏를 따르고, 둘은 평온한 시간을 보낸 뒤 작별합니다.',
+ places:[['p8a','애드미럴스 아치','Admirals Arch','캥거루섬','',''],['p8b','핸슨 베이 야생동물 보호구역','Hanson Bay Wildlife Sanctuary','캥거루섬','','','s'],['p8c','럭키 베이','Lucky Bay','서호주 에스페란스','','','s']]},
+{id:'x1',cls:['hiru','yoru'],kind:'pair',dest:'이집트',title:'Ancient Mysteries',date:'2026.10.02',pair:'衣川季肋 · 白光糖衣',
+ syn:'',
+ places:[['x1a','룩소르 왕가의 계곡','王家の谷','룩소르','2화',''],['x1b','기자 피라미드','Pyramids of Giza','기자','',''],['x1c','칸 엘 칼릴리 시장','Khan el-Khalili','카이로','','']]},
+/* 유닛 키 비주얼 */
+{id:'v2',cls:['hiru'],kind:'kv',dest:'가가와 · 고토히라',title:'Day2 유닛 키 비주얼',date:'',syn:'',places:[['v2a','곤피라 오모테산도','こんぴら表参道','고토히라정','','','s']]},
+{id:'v3',cls:['yu'],kind:'kv',dest:'와카야마 · 유라',title:'Ev3ns 유닛 키 비주얼',date:'',syn:'',places:[['v3a','시라사키 해양공원 전망대','白崎海洋公園展望台','유라정','','','s']]},
+{id:'v4',cls:['yoru'],kind:'kv',dest:'야마가타 · 긴잔 온천',title:'L4mps 유닛 키 비주얼',date:'',syn:'',places:[['v4a','긴잔 온천','銀山温泉','오바나자와시','','정리한 사람은 아오모리 이벤트 장소일 수도 있다고 봅니다.','s']]},
+/* 요코하마·기타 성지 */
+{id:'hm',cls:['hama'],kind:'hama',dest:'요코하마 · 메인 스토리 장면',title:'000~003',date:'',
+ info:'HAMA 투어즈의 본거지 요코하마에서 메인 스토리 프롤로그부터 Chapter 3까지 나온 장소입니다.',syn:'',
+ places:[
+  ['hm1','랜드마크 플라자 · 랜드마크 타워','ランドマークプラザ','미나토미라이','000-A06 エキセントリック青少年',''],
+  ['hm2','중산로','中山路','중구 야마시타초','000-A08 人生最大の賭け','','s'],
+  ['hm3','바샤미치','馬車道','중구','001-A02 覚悟の証','미나토미라이선 5번 출구 앞 조나단 근처에 비슷한 작은 말 동상이 있습니다.'],
+  ['hm4','화이트하우스 모토마치','ホワイトハウス モトマチ','중구 모토마치','001-A03 一輪の薔薇','외관은 다릅니다. 2025년 12월 말 폐점.','s'],
+  ['hm5','HAMA 투어즈 사옥 (쇼와 빌딩)','昭和ビル 海岸通','중구 가이간도리','001-A04 頼もしき？創業社員','','s'],
+  ['hm6','요코하마 은행 아이스 아레나','横浜銀行アイスアリーナ','가나가와구','001-A09 雷の家と雪の家','내부는 다르고 다른 링크가 모델일 수도 있습니다.','s'],
+  ['hm7','요코하마역 남쪽 출구','横浜駅 南口','니시구','001-A10 それぞれの家庭事情',''],
+  ['hm8','요코하마 잉글리시 가든','横浜イングリッシュガーデン','니시구','001-A10 それぞれの家庭事情','지붕에 장미가 덮인 정자. 장미 철은 5월·10월 무렵.','s'],
+  ['hm9','요코하마 공원','横浜公園','중구','001-A12 爆走！お散歩ホリデイ','기린 미끄럼틀과 파란 나선 미끄럼틀이 같습니다.','s'],
+  ['hm10','나마무기 우오가시 거리','生麦魚河岸通り','쓰루미구','001-B20 ようこそHAMA１区',''],
+  ['hm11','요코하마 중화가 조요몬','横浜中華街 朝陽門','중구 야마시타초','001-B22 ようこそHAMA４区',''],
+  ['hm12','랜드마크 타워 스카이 가든','横浜ランドマークタワー スカイガーデン','미나토미라이 69층','001-B23 ようこそHAMA３区','현재 휴관, 2028년 이후 재개 예정.'],
+  ['hm13','요코하마 아카렌가 창고','横浜赤レンガ倉庫','중구 신코','001-B24 青いふるさと','','s'],
+  ['hm14','라이온자 (센겐초)','浅間町 ライオン座','니시구 센겐초','002-A06 貧血殺人カブトガニ～逆襲前夜～','모델 건물은 철거되었습니다.'],
+  ['hm15','조노하나 파크','象の鼻パーク','중구 가이간도리','002-B02 戦慄戦隊ワールド　エグすぎ！',''],
+  ['hm16','akafoo park','akafoo park 上大岡','고난구 가미오오카','002-B12 I\'M ME','','s'],
+  ['hm17','시키노모리 공원','四季の森公園','미도리구','003-B15 Far Away From',''],
+  ['hm18','신요코하마 라멘 박물관','新横浜ラーメン博物館','고호쿠구','003-B23 Do as He Likes','','s'],
+  ['hm19','요코하마 동물원 주라시아','よこはま動物園ズーラシア','아사히구','003-B23 Do as He Likes','분위기는 비슷하지만 똑같은 곳은 못 찾았다고 합니다.','s']]},
+{id:'hc',cls:['hama'],kind:'hama',dest:'요코하마 · 카드 스토리 배경',title:'',date:'',
+ info:'카드 일러스트·카드 스토리의 배경으로 짚어진 요코하마 곳곳입니다. 대부분 게임 안에서 이름이 나오지 않아 팬이 찾아낸 곳입니다.',syn:'',
+ places:[
+  ['hc1','요코하마 베이 브리지 스카이워크','横浜ベイブリッジスカイウォーク','쓰루미구 다이코쿠 부두','카드 「Great Gambit」','大黒可不可. 걸어서는 못 가니 차나 버스로.','s'],
+  ['hc2','쓰루미선 고쿠도역','鶴見線 国道駅','쓰루미구','카드 「望月に一烏」','叢雲添','s'],
+  ['hc3','히가시카나가와역 서쪽 출구','東神奈川駅 西口','가나가와구','카드 「夢で見る氷城」','神名雪風','s'],
+  ['hc4','소테쓰 무빌 · 빅카메라 요코하마 니시구치점','相鉄ムービル','니시구 미나미사이와이','카드 「いちりんのきんいろ」','西園練牙. 2027년 재건축 예정.','s'],
+  ['hc5','요코하마 중화가 젠린몬','横浜中華街 善隣門','중구','카드 「或る時代の覇者」','鹿礼光','s'],
+  ['hc6','간테이뵤 거리','関帝廟通り','중구 야마시타초','카드 「新作は胸中ポクポク友だち味」','夜半子タろ','s'],
+  ['hc7','오하라 터널','大原隧道','미나미구','카드 「空想のあばら」','衣川季肋','s'],
+  ['hc8','가미오오카역','上大岡駅','고난구','카드 「オンリーヒアナウ」','斜木七基','s'],
+  ['hc9','오카무라 덴만구','岡村天満宮','이소고구','카드 「星間無線応答セヨ。」','輝矢宗氏','s'],
+  ['hc10','미쓰이 아웃렛 파크 요코하마 베이사이드','三井アウトレットパーク 横浜ベイサイド','가나자와구','카드 「ピンキッシュ・アフタヌーン」','久楽間潮. 고래 꼬리 모뉴먼트는 철거되었습니다.','s'],
+  ['hc11','신요코하마역 JR 북쪽 출구','新横浜駅 北口','고호쿠구','카드 「夜叉の縄張り」','北片來人','s'],
+  ['hc12','센터키타 잔디 공원','センター北 芝生広場','쓰즈키구','카드 「３６℃のセルロイド」','畔川幾成','s'],
+  ['hc13','다마플라자역 개찰구','たまプラーザ駅','아오바구','카드 「Dazzling Dancing!」','夏焼千弥','s'],
+  ['hc14','필드 애슬레틱 요코하마 쓰쿠시노 코스','フィールドアスレチック横浜つくし野コース','미도리구','카드 「キルデスハッピー」','木ノ内太緒','s'],
+  ['hc15','고도모 자연공원','こども自然公園','아사히구','카드 「退廃の旋律」','百目鬼潜','s'],
+  ['hc16','미쓰사카이역 남쪽 출구','三ツ境駅','세야구','카드 「真夜中は別の顔」','白光糖衣','s'],
+  ['hc17','세야역 남쪽 출구 부근','瀬谷駅 南口','세야구','카드 「奇奇怪怪祓物帳」','白光琉衣. 남쪽 출구로 나와 약국 왼쪽, 주차장과 미용실 사이 골목.','s'],
+  ['hc18','유메가오카역 승강장','ゆめが丘駅','이즈미구','카드 「downpour light」','蜂乃屋凪','s'],
+  ['hc19','가마쿠라 햄 렌가 창고','鎌倉ハム 煉瓦倉庫 戸塚','도쓰카구','카드 「微睡む時の狭間」','棗夜鷹','s'],
+  ['hc20','이이지마 시민의 숲','飯島市民の森','사카에구','카드 「マッド・ラボ・パーティー」','夜半子タろ','s'],
+  ['hc21','해머헤드 데크','ハンマーヘッド','중구 신코','카드 「ナイトクルーズウェイター」','斜木七基','s'],
+  ['hc22','고후쿠지 마쓰바라 상점가','洪福寺松原商店街','호도가야구','카드 「ライツカメラアクション」','五十竹あく太','s']]},
+{id:'ho',cls:['hama'],kind:'hama',dest:'도쿄 · 기타',title:'',date:'',syn:'',
+ places:[
+  ['ho1','도쿄 빅사이트','東京ビッグサイト','고토구 아리아케','う-40α 甘辛苦 新刊あります','斜木七基 카드 「cos/千代田礼人」 배경이기도 합니다.','s'],
+  ['ho2','SHIBUYA109 앞','SHIBUYA109','시부야구','카드 「なりたい自分になっちゃお！」','','s'],
+  ['ho3','야마나카 목장','山中牧場','홋카이도 아카이가와무라','のん活賛歌 3화','다른 이벤트 배경을 다시 쓴 것일 수도 있다고 합니다.','s']]}
+];
+/* 지도 검색 보조어 */
+const MQ={m1:'神戸',m2:'小豆島',m3:'大分',m4:'函館',e1:'長野',e2:'鳥取',e3:'金沢',e4:'青森',e5:'和歌山 白浜',e6:'山梨',e7:'種子島',e8:'福岡',e9:'福井',e10:'島根',e11:'浜松',e12:'福島 飯野',p2:'Singapore',p3:'Estonia',p4:'Netherlands',p5:'London',p6:'Rovaniemi',p7:'Las Vegas',p8:'Australia',x1:'Egypt',v2:'香川 琴平',v3:'和歌山 由良',v4:'山形 尾花沢',hm:'横浜',hc:'横浜',ho:''};
+/* 같은 날 돌 수 있는 곳 */
+const DAYS={
+ m1:[['하버랜드 · 메리켄 파크 · 크루즈',['k1','k2','m1a']],['난킨마치 · 기타노 (시티 루프 버스로 이동)',['k3','k4','k5']],['롯코산 (케이블카 + 산상 버스, 반나절)',['k6','k7']]],
+ m2:[['도노쇼 쪽 (페리 도착항 주변)',['h1','h4','h3','m2c','m2e']],['섬 동쪽 · 산 (차 필요)',['m2a','m2b','m2d','h2']]],
+ m3:[['사루시마 (요코스카에서 배로 약 10분)',['m3a','m3b','m3c']],['간나와 지옥 순례',['y6','y2','m3d','y3','y4','y1']],['벳푸 시내 · 기타하마',['y7','y8','y9']],['분고타카다시 (차 필요, 석양 시간에)',['y5']]],
+ m4:[['베이 에어리어 · 모토마치 (야경은 마지막에)',['n1','n3','n2','m4a','m4b','n5']],['하코다테역 · 고료카쿠 · 유노카와',['n7','n6','n4']]],
+ e1:[['가미코치',['e1a','e1b','e1c']],['마쓰모토 시내',['e1d']],['요코하마',['e1e']]],
+ e4:[['하치노헤',['e4a']],['도와다호 · 오이라세',['e4b','e4c']]],
+ e8:[['하카타 · 나카스',['e8a','e8c']],['다자이후',['e8b']],['모모치하마',['e8d','e8e']]],
+ e10:[['이즈모 대사 주변',['e10a','e10b','e10e']],['다마쓰쿠리 온천 (마쓰에)',['e10c','e10d']]],
+ hm:[['미나토미라이 · 바샤미치 · 간나이',['hm1','hm12','hm3','hm13','hm15','hm5','hm9']],['중화가 · 모토마치',['hm11','hm2','hm4']],['요코하마역 주변',['hm7','hm8','hm14']]]};
+/* 오프라인 행사 (공식 사이트 기준) */
+const EVENTS=[
+{id:'ev01',cat:'cafe',title:'18TRIP × アニメイトカフェスタンド池袋',ko:'첫 애니메이트 카페 콜라보',start:'2024-06-26',end:'2024-07-30',venue:'애니메이트 카페 스탠드 이케부쿠로 4호점 (도쿄)',url:'https://collabo-cafe.com/events/collabo/18trip-animate-cafe-ikebukuro2024/'},
+{id:'ev02',cat:'fan',title:'18TRIP presents "R1zeファンミーティング"',ko:'아침반 R1ze 팬미팅',start:'2024-10-19',end:'2024-10-19',venue:'harevutai (도쿄 이케부쿠로)',note:'小笠原仁, 小林千晃, 中島ヨシキ, 深町寿成, 水中雅章 출연. Side A·B 2회.',url:'https://18trip.jp/event/593/',cls:'asa'},
+{id:'ev03',cat:'fan',title:'18TRIP presents "Ev3nsファンミーティング"',ko:'저녁반 Ev3ns 팬미팅',start:'2024-10-19',end:'2024-10-19',venue:'harevutai (도쿄 이케부쿠로)',note:'石谷春貴, 堀金蒼平, 梅田修一朗, 寺島惇太, 矢田悠祐 출연.',url:'https://18trip.jp/event/606/',cls:'yu'},
+{id:'ev04',cat:'fan',title:'18TRIP presents "Day2ファンミーティング"',ko:'낮반 Day2 팬미팅',start:'2024-11-17',end:'2024-11-17',venue:'harevutai (도쿄 이케부쿠로)',note:'内田修一, 佐藤祐吾, 大塚剛央, 熊谷俊輝, 堂島颯人 출연.',url:'https://18trip.jp/event/595/',cls:'hiru'},
+{id:'ev05',cat:'fan',title:'18TRIP presents "L4mpsファンミーティング"',ko:'밤반 L4mps 팬미팅',start:'2024-11-17',end:'2024-11-17',venue:'harevutai (도쿄 이케부쿠로)',note:'坂田将吾, 榊原優希, 小松昌平, 光富崇雄, 堀江瞬 출연.',url:'https://18trip.jp/event/607/',cls:'yoru'},
+{id:'ev06',cat:'live',title:'18TRIP presents "HAMAツアーズ全体会議"',ko:'HAMA 투어즈 전체회의 (전 반 합동 이벤트)',start:'2025-04-20',end:'2025-04-20',venue:'KT Zepp Yokohama · 전국 영화관 라이브 뷰잉',note:'성우 16명씩 Side A·B 2회. 매진.',url:'https://18trip.jp/event/1032/'},
+{id:'ev07',cat:'local',title:'第44回横浜開港祭『18TRIP』出展',ko:'제44회 요코하마 개항제 부스·디지털 스탬프 랠리',start:'2025-05-31',end:'2025-06-01',venue:'린코 파크 주변 (요코하마)',note:'6/1 캐스트 토크 스테이지(小笠原仁, 小林千晃, 熊谷俊輝, 光富崇雄), 무료.',url:'https://18trip.jp/event/1638/'},
+{id:'ev08',cat:'cafe',title:'18TRIP × アニメイトカフェ 池袋/大阪日本橋',ko:'애니메이트 카페 콜라보 2025',start:'2025-06-06',end:'2025-06-30',venue:'애니메이트 카페 이케부쿠로 · 오사카 닛폰바시',url:'https://collabo-cafe.com/events/collabo/18trip-animate-cafe-ikebukuro-osakanihonbashi2025/'},
+{id:'ev09',cat:'cafe',title:'18TRIP × タワーレコードカフェ',ko:'타워레코드 카페 콜라보',start:'2025-12-25',end:'2026-02-01',venue:'시부야 · 오사카 · 나고야 · 후쿠오카 4곳',url:'https://collabo-cafe.com/events/collabo/18trip-towe-record-cafe-2025-2026/'},
+{id:'ev10',cat:'shop',title:'18TRIP ポップアップストア in HMV',ko:'HMV 팝업 스토어',start:'2026-02-06',end:'2026-02-22',venue:'HMV 7개 점포',url:'https://collabo-cafe.com/events/collabo/18trip-pop-up-store-hmv2026/'},
+{id:'ev11',cat:'local',title:'『18TRIP』×横浜市「YOKOHAMA 区巡りデジタルスタンプラリー #00」',ko:'요코하마시 구 순회 디지털 스탬프 랠리 #00',start:'2026-02-07',end:'2026-02-23',venue:'미나토미라이역, 요코하마역 관광안내소, 이온 덴노초, 큐빅 플라자 신요코하마, 유메가오카 소라토스',note:'관광구장과 함께하는 디지털 스탬프 랠리.',url:'https://18trip.jp/event/2311/'},
+{id:'ev12',cat:'live',title:'HAMAツアーズpresents "おもてなしライブ" -Sparkle-',ko:'첫 라이브 「오모테나시 라이브 -Sparkle-」',start:'2026-02-21',end:'2026-02-22',venue:'파시피코 요코하마 국립대홀',note:'2일 3공연, 성우 20명 출연.',url:'https://18trip.jp/event/1771/'},
+{id:'ev13',cat:'live',title:'公式生放送「HAMAツアーズ広報部 #07 2nd Anniv. SP 出張版」',ko:'2주년 공식 생방송 공개 방송',start:'2026-05-03',end:'2026-05-03',venue:'KT Zepp Yokohama',note:'Side A·B 2회, 유료 동시 송출.',url:'https://18trip.jp/event/2490/'},
+{id:'ev14',cat:'live',title:'劇場版『HAMAツアーズpresents "おもてなしライブ" -Sparkle-』',ko:'오모테나시 라이브 극장판 상영',start:'2026-05-22',end:'2026-06-11',venue:'전국 영화관 70여 곳',note:'5/22·5/23 응원 상영. 일부 극장 등신대 패널 전시.',url:'https://18trip.jp/event/2469/'},
+{id:'ev15',cat:'trip',title:'『18TRIP』×JTB 朝班研修旅行地バスツアー in KOBE',ko:'JTB 콜라보 아침반 고베 버스 투어',start:'2026-05-30',end:'2026-06-13',venue:'신고베역 출발 (난킨마치, 메리켄 파크, 롯코 가든 테라스)',note:'관광구장 보이스 안내, 한정 굿즈.',url:'https://18trip.jp/news/event/2778/',trips:['m1']},
+{id:'ev16',cat:'trip',title:'『18TRIP』×JTB 昼班研修旅行地バスツアー in SHODOSHIMA',ko:'JTB 콜라보 낮반 쇼도시마 버스 투어',start:'2026-05-29',end:'2026-06-14',venue:'다카마쓰항 출발 (올리브 공원, 요괴 미술관, 엔젤 로드)',url:'https://18trip.jp/news/event/2778/',trips:['m2']},
+{id:'ev17',cat:'local',title:'第45回横浜開港祭『18TRIP』出展',ko:'제45회 요코하마 개항제 부스·극장판 야외 응원 상영',start:'2026-06-01',end:'2026-06-02',venue:'린코 파크 주변 (요코하마)',url:'https://18trip.jp/event/3067/'},
+{id:'ev18',cat:'cafe',title:'18TRIP × アニメイトカフェ 池袋/天王寺',ko:'애니메이트 카페 콜라보 2026 (마린 파이리츠)',start:'2026-06-25',end:'2026-07-28',venue:'애니메이트 카페 이케부쿠로 · 덴노지',note:'전 일정 추첨 예약제.',url:'https://nijimen.kusuguru.co.jp/topics/614535'},
+{id:'ev19',cat:'cafe',title:'18TRIP × スイーツパラダイス',ko:'스위츠 파라다이스 콜라보 카페',start:'2026-09-02',end:'2026-09-30',venue:'신주쿠 동쪽 출구, 나고야 파르코, 덴노지 미오, 마치다 모디, 히로시마 파르코',url:'https://collabo-cafe.com/events/collabo/18trip-sweets-paradise-2026/'},
+{id:'ev20',cat:'fan',title:'18TRIP Talk Studio ～エイトーク1stアニバーサリー～',ko:'공식 라디오 공개 녹음',start:'2026-09-11',end:'2026-09-11',venue:'TOKYO FM 홀 (도쿄 고지마치)',note:'小林千晃, 畠中祐 출연.',url:'https://18trip.jp/event/3373/'},
+{id:'ev21',cat:'trip',title:'『18TRIP』×JTB 夜班研修旅行地ツアー in HAKODATE',ko:'JTB 콜라보 밤반 하코다테 1박 2일 투어',start:'2026-09-25',end:'2026-11-01',venue:'하코다테 공항 · 신하코다테호쿠토역 출발',url:'https://18trip.jp/news/event/3319/',trips:['m4']},
+{id:'ev22',cat:'trip',title:'『18TRIP』×JTB 夕班研修旅行地ツアー in BEPPU',ko:'JTB 콜라보 저녁반 벳푸 1박 2일 투어',start:'2026-10-05',end:'2026-10-26',venue:'하카타역 · 후쿠오카 공항 출발',note:'10/25 출발편은 태풍으로 취소.',url:'https://18trip.jp/news/event/3319/',trips:['m3']},
+{id:'ev23',cat:'local',title:'HAMA TRANSIT CHECK-IN to Season2',ko:'메인 스토리 Season2 기념 전시',start:'2026-10-10',end:'2026-10-12',venue:'미나토미라이역 미라이 튜브 (요코하마)',note:'Season1 돌아보기 전시, HAMA·KOBE 구장 등신대 패널.',url:'https://18trip.jp/news/event/3594/'},
+{id:'ev24',cat:'expo',title:'AGF2026『18TRIP』出展',ko:'애니메이트 걸즈 페스티벌 2026 출전',start:'2026-11-07',end:'2026-11-08',venue:'이케부쿠로 선샤인 시티 (Red Area R-19)',url:'https://18trip.jp/news/event/3476/'},
+{id:'ev25',cat:'local',title:'『18TRIP』×横浜市「YOKOHAMA 区巡りデジタルスタンプラリー #01」',ko:'요코하마시 구 순회 디지털 스탬프 랠리 #01',start:'2026-11-10',end:'2026-12-24',venue:'요코하마 10곳 (미나토 박물관, 은행 아이스 아레나, KAAT, 아웃렛 베이사이드 등)',note:'아침반·낮반 관광구장 연동. 스티커·카드 교환.',url:'https://18trip.jp/event/3669/',trips:['hm','hc']},
+{id:'ev26',cat:'cafe',title:'18TRIP × ツリービレッジ ホリデーコラボ',ko:'트리 빌리지 홀리데이 콜라보 (카페·굿즈)',start:'2026-12-01',end:'2027-01-28',venue:'요코하마점 (요코하마 비브레 6층) 12/1~12/24 · 오사카점(HEP FIVE)·하카타점(캐널시티 오퍼) 2027.1/16~1/28',note:'트레이딩 굿즈와 미니캐릭터 스탠드 등. 2,200엔 구매마다 포스트카드(전 20종) 1장. 카페 메뉴는 추후 발표. 온라인 판매 12/1~2027.1/28.',url:'https://collabo-cafe.com/events/collabo/18trip-cafe-tree-village-holiday-2026-2027/'},
+{id:'ev28',cat:'local',title:'八景島 NICE TRIP！ (18TRIP × 横浜・八景島シーパラダイス)',ko:'하케이지마 시파라다이스 콜라보 「八景島 NICE TRIP！」',start:'2026-11-10',end:'2026-12-18',venue:'요코하마·핫케이지마 시파라다이스 (요코하마시 가나자와구)',note:'워크 랠리(완주 시 클리어 프레임 카드), 성우 음성 가이드 투어(神名雪風·久楽間潮·北片來人·夜半子タろ), OMOTENASHI SHOW TIME! (주말·공휴일), 콜라보 메뉴·굿즈, 콜라보 호텔룸, 섬 곳곳 구장 패널. 11/21·22에는 18TRIP 음악 불꽃놀이.',url:'https://atfes.com/contents/nice-trip'},
+{id:'ev29',cat:'fan',title:'「おもてなしスペシャルDay2」',ko:'하케이지마 콜라보 스페셜 이벤트 (Day2 캐스트 출연)',start:'2026-12-06',end:'2026-12-06',venue:'핫케이지마 시파라다이스 아쿠아뮤지엄 4층 라이브 스타디움',note:'内田修一, 佐藤祐吾, 熊谷俊輝, 堂島颯人 출연. 공연 뒤 폐관 후 수족관 관람.',url:'https://atfes.com/contents/1110344',cls:'hiru'},
+{id:'ev27',cat:'trip',title:'JTBコラボ「夕班研修旅行地ツアー in BEPPU」追加催行',ko:'JTB 벳푸 투어 추가 출발편',start:'2027-01-30',end:'2027-02-15',venue:'1/30~31 버스 전용(매진), 2/14~15 숙박 플랜',url:'https://18trip.jp/news/event/3873/',trips:['m3']},
+{id:'ev30',cat:'amuse',title:'「18TRIP」×カラオケまねきねこ コラボキャンペーン',ko:'카라오케 마네키네코 콜라보 1탄 (라이브 의상 미니캐릭터)',start:'2024-10-10',end:'2024-11-24',venue:'전국 카라오케 마네키네코',note:'반별 콜라보 드링크, 한정 굿즈, 노래 캠페인.',url:'https://collabo-cafe.com/events/collabo/18trip-karaoke-manekineko-2024/'},
+{id:'ev31',cat:'amuse',title:'18TRIP×GiGOキャンペーン',ko:'GiGO 게임센터 콜라보 1탄',start:'2024-11-08',end:'2024-12-08',venue:'전국 GiGO 게임센터',note:'대상 크레인 게임 플레이 시 노벨티(박 클리어 책갈피), 한정 경품.',url:'https://nijimen.kusuguru.co.jp/topics/509133'},
+{id:'ev32',cat:'local',title:'#エイトリハーフアニバ祭！ 池袋駅広告',ko:'하프 애니버서리 이케부쿠로역 광고',start:'2024-11-11',end:'2024-11-17',venue:'JR 이케부쿠로역 파노라마 이케부쿠로 A · 도쿄메트로 이케부쿠로 프리미엄 세트',url:'https://dengekionline.com/article/202411/24062'},
+{id:'ev33',cat:'cafe',title:'18TRIP カフェ in TOWER RECORDS CAFE',ko:'첫 타워레코드 카페 콜라보',start:'2024-12-14',end:'2025-01-12',venue:'타워레코드 카페 오모테산도점 · 오사카 스테이션시티점',note:'콜라보 메뉴 주문 시 카세트풍 트레카(전기·후기 각 10종).',url:'https://collabo-cafe.com/events/collabo/18trip-cafe-tower-record-tokyo-osaka2024/'},
+{id:'ev34',cat:'local',title:'18TRIP×JR東日本「HAMAツアーズ全体会議」応援キャンペーン',ko:'JR 요코하마역 전체회의 응원 포스터·패널 전시',start:'2025-04-14',end:'2025-04-20',venue:'JR 요코하마역 (개찰구 안 에큐트 에디션 SOUTH COURT 부근, 개찰구 밖 YOKOHAMA SEEDS)',note:'이름 넣은 응원 포스터 4/14~20, 키비주얼 패널 4/19·20 10:00~19:00.',url:'https://media.jreast.co.jp/articles/3396'},
+{id:'ev35',cat:'amuse',title:'「18TRIP」×まねきねこ 復刻開催',ko:'카라오케 마네키네코 콜라보 1탄 복각',start:'2025-04-17',end:'2025-05-25',venue:'전국 카라오케 마네키네코',note:'새 노벨티와 신규 굿즈 추가.',url:'https://nijimen.kusuguru.co.jp/topics/548596'},
+{id:'ev36',cat:'shop',title:'『18TRIP』1st Anniversary オンリーショップ',ko:'1주년 기념 온리숍',start:'2025-06-07',end:'2025-06-22',venue:'아니메이트 이케부쿠로 본점 5층 새틀라이트 스페이스',note:'패널 전시와 굿즈 판매. 6/7·6/8은 선착 정리권으로 입장.',url:'https://www.animate.co.jp/onlyshop/24378/'},
+{id:'ev37',cat:'local',title:'『18TRIP』× 新横浜ラーメン博物館',ko:'신요코하마 라멘 박물관 콜라보',start:'2025-07-03',end:'2025-08-03',venue:'신요코하마 라멘 박물관',note:'캐릭터 이미지 콜라보 라멘(기간별 교대), 한정 컵라멘 세트, 콜라보 굿즈.',url:'https://www.raumen.co.jp/18trip_rahaku/'},
+{id:'ev38',cat:'amuse',title:'18TRIP×ROUND1 コラボキャンペーン',ko:'라운드원 콜라보 캠페인',start:'2025-07-17',end:'2025-10-19',venue:'전국 라운드원 (기획마다 대상 점포 다름)',note:'콜라보 메뉴·노벨티, 볼링 스코어 화면 연출, 한정 크레인 경품.',url:'https://www.round1.co.jp/collaboration/18trip/index.html'},
+{id:'ev39',cat:'local',title:'18TRIP presents HAMA MEGURI',ko:'1주년 기념 미나토미라이 순례 이벤트',start:'2025-09-13',end:'2025-10-26',venue:'요코하마 미나토미라이 일대 (아카렌가 창고 1호관, 마린타워, 월드포터즈, 요코하마 대세계)',note:'스탬프 랠리, 등신대 패널, 콜라보 푸드, 마린타워 라이트업(9/18·10/18). 굿즈는 아니메이트 요코하마 비브레.',url:'https://18trip-presents-hama-meguri.com/'},
+{id:'ev40',cat:'amuse',title:'18TRIP×GiGOキャンペーン第2弾',ko:'GiGO 게임센터 콜라보 2탄',start:'2025-11-07',end:'2025-12-07',venue:'전국 GiGO 게임센터 · GiGO 타이야키 총본점·이케부쿠로·오사카 도톤보리 본점',note:'크레인 게임 체키풍 카드, 슈마이 타이야키, 콜라보 드링크.',url:'https://animeanime.jp/release/prtimes/20251023/254114.html'},
+{id:'ev41',cat:'amuse',title:'18TRIP × まねきねこ 第2弾',ko:'카라오케 마네키네코 콜라보 2탄 (고양이 귀 미니캐릭터)',start:'2025-11-06',end:'2025-12-21',venue:'전국 카라오케 마네키네코',note:'곡 이미지 드링크 주문 시 코스터, 노래 캠페인.',url:'https://collabo.karaokemanekineko.jp/list/18trip2'},
+{id:'ev42',cat:'local',title:'18TRIP×JR東日本「おもてなしライブ -Sparkle-」応援キャンペーン',ko:'오모라이 응원 포스터 (요코하마 시내 6개 역)',start:'2026-02-16',end:'2026-03-01',venue:'요코하마·사쿠라기초·간나이·이소고·도쓰카·고즈쿠에역',note:'이름 넣은 응원 포스터 총 30장.',url:'https://media.jreast.co.jp/articles/5578'},
+{id:'ev43',cat:'trip',title:'『18TRIP』×JTB 横浜ホテルコラボプラン',ko:'JTB 콜라보 요코하마 호텔 숙박 플랜',start:'2026-02-20',end:'2026-03-15',venue:'요코하마 시내 호텔 4곳',note:'오리지널 굿즈 포함 숙박 플랜. 3/15 체크인까지.',url:'https://x.com/18trip_official/status/1991476724270526519'},
+{id:'ev44',cat:'cafe',title:'18TRIP×タニタ食堂 コラボ弁当',ko:'타니타 식당 콜라보 도시락 (쿠라마 우시오)',start:'2026-05-18',end:'2026-05-29',venue:'타니타 식당 본점 (예약 후 평일 11~14시 수령)',note:'구매 특전 쿠라마 우시오 명함. 예약 5/7~5/27.',url:'https://nijimen.kusuguru.co.jp/topics/614557'},
+{id:'ev45',cat:'local',title:'『18TRIP』× 新横浜ラーメン博物館 第2弾',ko:'신요코하마 라멘 박물관 콜라보 2탄 (차이나풍 의상)',start:'2026-07-10',end:'2026-08-11',venue:'신요코하마 라멘 박물관',note:'콜라보 라멘이 주마다 바뀌어 나옴, 콜라보 굿즈. 7/10~12 굿즈 구매는 사전 추첨제.',url:'https://www.raumen.co.jp/18trip_rahaku2/'},
+{id:'ev46',cat:'local',title:'HAMAツアーズTV presents ご当地PR EXHIBITION! 〜with 18TRIP HAMA MEGURI 2026〜',ko:'HAMA MEGURI 2026 전시회 (도쿄 유라쿠초)',start:'2026-08-15',end:'2026-09-13',venue:'유라쿠초 마루이 8층 이벤트 스페이스',note:'일시 지정 입장권제. 8/19 휴관.',url:'https://eplus.jp/sf/word/0000178617'},
+{id:'ev47',cat:'amuse',title:'18TRIP×カラオケまねきねこ『Best Wishes Snap』',ko:'카라오케 마네키네코 콜라보 3탄 (생일 테마)',start:'2026-10-02',end:'2026-11-15',venue:'전국 카라오케 마네키네코',note:'반별 드링크 5종(각 700엔, 코스터 1장), 노래 캠페인. 통판 11/16~12/6.',url:'https://collabo.karaokemanekineko.jp/list/18trip3'},
+{id:'ev48',cat:'cafe',title:'『18TRIP』2.5-year anniversaryフェア 開催記念Gratte',ko:'2.5주년 페어 그라테 콜라보',start:'2026-11-28',end:'2026-12-20',venue:'아니메이트 그라테 이케부쿠로 본점·아키하바라 ANNEX·요코하마 비브레·나고야·오사카 닛폰바시·오카야마',note:'라테·쿠키. 메뉴 1개당 +500엔으로 트레이딩 아크릴 코스터 구매 가능.',url:'https://www.animate.co.jp/gratte/48428/'},
+{id:'ev49',cat:'shop',title:'『18TRIP』18monthsオンリーショップ',ko:'18개월 기념 온리숍',start:'2025-11-22',end:'2025-12-21',venue:'아니메이트 이케부쿠로 본점 7층 SOUTH',url:'https://www.animate.co.jp/onlyshop/32342/'}];
+const CAT={fan:'팬미팅·토크',live:'라이브·상영',cafe:'콜라보 카페',shop:'팝업·스토어',local:'지역 콜라보·전시',trip:'여행 투어',expo:'행사 출전',amuse:'노래방·게임센터',etc:'기타'};
+const KIND={main:'메인 스토리',event:'반 이벤트',pair:'페어 연수',kv:'키 비주얼',hama:'요코하마·기타',mine:'내가 추가'};
+const COL={asa:'var(--asa)',hiru:'var(--hiru)',yu:'var(--yu)',yoru:'var(--yoru)',hama:'var(--hama)'};
+const TRIPS=RAW.map(t=>({...t,mq:MQ[t.id]||'',places:t.places.map(([id,ko,jp,area,ep,note,f])=>({id,ko,jp,area,ep,note,guess:f==='s',trip:t.id}))}));
+const whoOf=p=>ALLM.filter(([m])=>((p.note||'')+(p.ep||'')).includes(m)).map(([m])=>m);
+const LK='18trip-stampbook-v1';
+let S={visits:{},custom:[]},EXTRA={},FB=null,uid=null,isAdmin=false,PHC={},cur='asa',view='class',filter='all',who=null,evf='up',undo=null;
+try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s){S.visits=s.visits||{};S.custom=s.custom||[]}}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const $=id=>document.getElementById(id);
+const tripsOf=cid=>{
+  const ts=TRIPS.filter(t=>t.cls.includes(cid)).map(t=>({...t,places:t.places.concat(S.custom.filter(p=>p.cls===cid&&p.trip===t.id).map(p=>({...p,mine:true})))}));
+  const loose=S.custom.filter(p=>p.cls===cid&&!ts.some(t=>t.id===p.trip)).map(p=>({...p,mine:true}));
+  if(loose.length)ts.push({id:'mine-'+cid,cls:[cid],kind:'mine',dest:'내가 추가한 장소',title:'',date:'',syn:'',mq:'',places:loose});
+  return ts;
+};
+const uniq=ps=>[...new Map(ps.map(p=>[p.id,p])).values()];
+const allPlaces=cid=>uniq(tripsOf(cid).flatMap(t=>t.places));
+const every=()=>uniq(CLS.flatMap(c=>allPlaces(c.id)).concat(TRIPS.filter(t=>!t.cls.length).flatMap(t=>t.places)));
+const cnt=ps=>ps.filter(p=>S.visits[p.id]).length;
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+const put=(key,val)=>{saveLocal();if(FB&&uid)FB.set('users/'+uid+'/items/'+key,val).catch(()=>{$('sync').textContent='저장에 실패했습니다. 이 브라우저에는 남아 있습니다.'})};
+const drop=key=>{saveLocal();if(FB&&uid)FB.del('users/'+uid+'/items/'+key).catch(()=>{})};
+const mapQ=(p,t)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.mine?[p.ko,p.area].filter(Boolean).join(' '):[p.jp||p.ko,t&&t.mq].filter(Boolean).join(' '));
+const dirQ=(ps,t)=>{const q=ps.map(p=>[p.jp||p.ko,t.mq].filter(Boolean).join(' '));const last=q.pop();return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(last)+(q.length?'&waypoints='+encodeURIComponent(q.join('|')):'')};
+const evList=()=>{const m=new Map(EVENTS.map(e=>[e.id,{...e}]));Object.entries(EXTRA).forEach(([k,v])=>{m.set(k,{...(m.get(k)||{}),...v,id:k,mine:!m.has(k)||m.get(k).mine})});return [...m.values()].filter(e=>!e.hidden&&e.title).sort((a,b)=>(a.start||'').localeCompare(b.start||''))};
+const evState=e=>{const t=today(),end=e.end||e.start;return e.start>t?'soon':(!e.end&&e.start<=t)||end>=t?'now':'past'};
+const ST={now:'진행 중',soon:'예정',past:'종료'};
+const fmt=d=>d?d.slice(0,4)+'.'+d.slice(5,7)+'.'+d.slice(8,10):'';
+
+const STY=['ticket','postage','passport'];
+let sty='ticket';try{const v=localStorage.getItem('18trip-stamp-style');if(STY.includes(v))sty=v}catch(e){}
+const setSty=v=>{if(!STY.includes(v))return false;sty=v;try{localStorage.setItem('18trip-stamp-style',v)}catch(e){}return true};
+const THM=['auto','light','dark'];
+let thm='auto';try{const v=localStorage.getItem('18trip-theme');if(THM.includes(v))thm=v}catch(e){}
+const setThm=v=>{if(!THM.includes(v))return false;thm=v;const r=document.documentElement;if(v==='auto')delete r.dataset.theme;else r.dataset.theme=v;try{if(v==='auto')localStorage.removeItem('18trip-theme');else localStorage.setItem('18trip-theme',v)}catch(e){}return true};
+const savePrefs=()=>{if(FB&&uid)FB.set('users/'+uid+'/items/prefs',{sty,thm}).catch(()=>{})};
+const TILT={asa:'-4deg',hiru:'3deg',yu:'-2deg',yoru:'4deg'};
+const ICON={asa:'M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M5.2 10.2l1.6 1.6M18.8 10.2l-1.6 1.6M2 14h2M20 14h2',
+  hiru:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8',
+  yu:'M3 18h18M7 18a5 5 0 0 1 10 0M12 4v6M9 7.5l3 3 3-3M6 21h12',
+  yoru:'M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5zM17 3.5v3M15.5 5h3'};
+function stampHtml(c){
+  const ps=allPlaces(c.id),n=ps.length,d=cnt(ps),full=n>0&&d===n,tn=tripsOf(c.id).filter(t=>t.kind!=='kv'&&t.kind!=='mine').length;
+  const lab=full?'<span class="done">순례 완료</span>':d+' / '+n,pct=n?Math.round(d/n*100):0;
+  if(sty==='postage')return `<span class="ps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[c.id]}"/></svg><span class="k">${c.ko}</span><span class="s-foot"><span>${c.unit}</span><span>${lab}</span></span></span>`;
+  if(sty==='passport')return `<span class="pp${d?'':' off'}" style="--t:${TILT[c.id]}"><span class="pp-u">${c.unit} · <span class="jp">${c.jp}</span></span><span class="k">${c.ko}</span><span class="pp-l">${lab}</span></span>`;
+  return `<span class="tk-top"><span>${c.unit}</span><span class="jp">${c.jp}</span></span><span class="tk-body"><span class="k">${c.ko}</span><span class="s-bar"><i style="width:${pct}%"></i></span><span class="s-foot"><span>${lab}</span><span>연수지 ${tn}곳</span></span></span>`;
+}
+
+/* 사진: 장소마다 최대 MAXPH장, WebP(안 되는 브라우저는 JPEG)로 줄여서 저장 */
+const MAXPH=2,IMGRE=/^data:image\/(jpeg|webp);base64,/;
+function photoHtml(v){
+  return (v.ph||[]).filter(x=>x&&typeof x==='object'&&/^[\w-]+$/.test(x.id)&&IMGRE.test(x.t)).map(x=>`<button type="button" data-act="photo" data-ph="${x.id}" aria-label="사진 크게 보기"><img src="${x.t}" alt=""></button>`).join('');
+}
+function placeHtml(p,t){
+  const v=S.visits[p.id],id=esc(p.id);
+  const ep=p.mine?'<span class="tag t-guess">내가 추가</span>':p.ep==='tour'?'<span class="tag t-tour">공식 투어 코스</span>':p.ep?`<span class="tag t-ep">${esc(p.ep)}</span>`:'';
+  return `<li class="pl${v?' on':''}" data-id="${id}">
+  <button class="chk" data-act="toggle" aria-pressed="${!!v}" aria-label="${esc(p.ko)} 방문 ${v?'취소':'체크'}">${v?'방문':''}</button>
+  <div><h4>${esc(p.ko)}${p.jp&&p.jp!==p.ko?`<span class="jp">${esc(p.jp)}</span>`:''}</h4>
+  <div>${ep}${p.guess?'<span class="tag t-guess">배경 추정</span>':''}${p.area?`<span class="note">${esc(p.area)}</span>`:''}<a class="map" href="${mapQ(p,t)}" target="_blank" rel="noopener">지도</a></div>
+  ${p.note?`<p>${esc(p.note)}</p>`:''}
+  ${v?`<div class="visit"><label for="d-${id}">방문일</label><input type="date" id="d-${id}" data-act="date" value="${esc(v.d)}"><input type="text" id="m-${id}" data-act="memo" placeholder="메모 (같이 간 사람, 찍은 구도…)" value="${esc(v.m)}" maxlength="200" aria-label="메모"></div>
+  <div class="ph">${photoHtml(v)}${uid?((v.ph||[]).length<MAXPH?`<label class="up">사진 추가 (${(v.ph||[]).length}/${MAXPH})<input type="file" accept="image/*" multiple data-act="upload"></label>`:`<span class="note">사진은 장소마다 ${MAXPH}장까지 올릴 수 있어요</span>`):'<span class="note">로그인하면 사진을 붙일 수 있어요</span>'}</div>`:''}
+  ${p.mine?'<div class="visit"><button class="btn ghost" data-act="del">장소 삭제</button></div>':''}
+  </div></li>`;
+}
+function tripHtml(t,list,skipEmpty){
+  if(skipEmpty&&!list.length)return '';
+  const evs=evList().filter(e=>(e.trips||[]).includes(t.id));
+  let body='';
+  if(!list.length)body='';
+  else if(DAYS[t.id]){
+    const used=new Set();
+    body=DAYS[t.id].map(([label,ids])=>{const ps=ids.map(i=>list.find(p=>p.id===i)).filter(Boolean);ps.forEach(p=>used.add(p.id));if(!ps.length)return '';
+      return `<div class="day"><b>${esc(label)}</b>${ps.length>1?`<a href="${dirQ(ps,t)}" target="_blank" rel="noopener">이 코스 지도로 보기</a>`:''}</div><ul class="places">${ps.map(p=>placeHtml(p,t)).join('')}</ul>`}).join('');
+    const rest=list.filter(p=>!used.has(p.id));
+    if(rest.length)body+=`<div class="day"><b>그 밖의 장소</b></div><ul class="places">${rest.map(p=>placeHtml(p,t)).join('')}</ul>`;
+  }else body=`<ul class="places">${list.map(p=>placeHtml(p,t)).join('')}</ul>`;
+  return `<section class="trip" id="t-${t.id}"><header>
+    <span class="kind k-${t.kind}">${KIND[t.kind]}</span>${t.date?`<span class="note">${esc(t.date)}</span>`:''}
+    <h3>${esc(t.dest)}${t.title?`<span class="jp">${esc(t.title)}</span>`:''}</h3>
+    ${t.pair?`<p class="meta">페어 <span class="jp">${esc(t.pair)}</span></p>`:''}
+    ${t.info?`<p class="meta">${esc(t.info)}</p>`:''}
+    ${t.guess?`<p class="warn">${esc(t.guess)}</p>`:''}
+    ${t.syn?`<details><summary>줄거리 보기${t.spoil?' · '+esc(t.spoil):''}</summary><p>${esc(t.syn)}</p></details>`:''}
+    ${evs.length?`<p class="rel">관련 오프라인 행사: ${evs.map(e=>`<a href="#events" data-ev="${esc(e.id)}">${esc(e.ko||e.title)}</a> (${ST[evState(e)]})`).join(', ')}</p>`:''}
+  </header>${body}</section>`;
+}
+
+function renderHead(){
+  const ev=every();
+  $('total').innerHTML=`${cnt(ev)} / ${ev.length}<small>곳 방문</small>`;
+  $('stamps').innerHTML=CLS.slice(0,4).map(x=>`<button class="stamp" style="--c:${COL[x.id]}" data-cls="${x.id}" aria-current="${view==='class'&&x.id===cur}" aria-label="${x.ko} 장소 ${allPlaces(x.id).length}곳 중 ${cnt(allPlaces(x.id))}곳 방문">${stampHtml(x)}</button>`).join('');
+  $('stamps').dataset.style=sty;
+  document.querySelectorAll('#sty [data-sty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===sty));
+  document.querySelectorAll('#thm [data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===thm));
+  const hp=allPlaces('hama'),now=evList().filter(e=>evState(e)==='now').length,nv=Object.keys(S.visits).length;
+  $('tabs').innerHTML=[['hama',`요코하마·기타 성지 <small>${cnt(hp)}/${hp.length}</small>`],['timeline',`방문 타임라인 <small>${nv}</small>`],['events',`오프라인 행사${now?` <span class="dot" aria-hidden="true"></span><small>진행 중 ${now}</small>`:''}`],['card','순례 카드 만들기']].map(([k,l])=>`<button class="tab" data-tab="${k}" aria-current="${view===k||(k==='hama'&&view==='class'&&cur==='hama')}">${l}</button>`).join('')+'<a class="tab ext" href="nuikatsu.html">누이카츠 제보지 ↗</a><a class="tab ext" href="board.html">건의·후기함 ↗</a>';
+}
+
+function render(){
+  renderHead();
+  const c=CLS.find(x=>x.id===cur)||CLS[0];
+  const solo=view==='timeline'||view==='events';
+  $('grid').classList.toggle('solo',solo);
+  $('add').hidden=solo||view==='chara';
+  $('page').style.setProperty('--c',solo?'var(--ink)':COL[c.id]);$('page').style.borderTopColor=!solo&&c.id==='hama'?'var(--lime)':'';
+  if(view==='timeline')return renderTimeline();
+  if(view==='events')return renderEvents();
+  const ts=tripsOf(c.id),ps=allPlaces(c.id);
+  $('info').innerHTML=`<div class="badge">${c.ko}${c.id!=='hama'?` <span class="jp">${c.jp}</span> · ${c.unit}`:''}</div>
+    <h2>${c.id==='hama'?'요코하마·기타 성지':c.ko+' 연수지'}</h2>
+    <div class="bar" aria-hidden="true"><i style="width:${ps.length?cnt(ps)/ps.length*100:0}%"></i></div>
+    <p class="note">장소 ${ps.length}곳 중 ${cnt(ps)}곳 방문</p>
+    ${c.members.length?`<p class="note" style="margin:10px 0 0">멤버를 누르면 그 캐릭터의 연수지와 카드 배경만 모아 봅니다.</p><div class="members">${c.members.map(m=>`<button class="mem" data-who="${m}" aria-pressed="${who===m}">${m}</button>`).join('')}</div>`:''}
+    <div class="card"><h3>목록</h3><ul class="idx">${ts.map(t=>{const k=cnt(t.places),n=t.places.length;return `<li><a href="#${c.id}" data-go="t-${t.id}" class="${n&&k===n?'full':''}"><b>${esc(t.dest)}</b><small>${KIND[t.kind]}${n?' · '+k+'/'+n:''}</small></a></li>`}).join('')}</ul></div>`;
+  if(view==='chara')return renderChara(c);
+  const F=c.id==='hama'?[['all','전체'],['todo','안 가 본 곳']]:[['all','전체'],['todo','안 가 본 곳'],['main','메인 스토리'],['event','반 이벤트'],['pair','페어 연수']];
+  $('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const shown=ts.filter(t=>filter==='all'||filter==='todo'||t.kind===filter);
+  let html=shown.map(t=>tripHtml(t,filter==='todo'?t.places.filter(p=>!S.visits[p.id]):t.places,filter==='todo')).join('');
+  if(c.id!=='hama'&&filter==='all'){const unk=TRIPS.filter(t=>!t.cls.length);if(unk.length)html+=`<h3 style="margin:36px 0 6px">반을 확인하지 못한 연수지</h3><p class="note" style="margin:0 0 14px">페어가 밝혀지면 해당 반으로 옮기겠습니다. 여기서도 체크는 됩니다.</p>`+unk.map(t=>tripHtml(t,t.places,false)).join('')}
+  $('view').innerHTML=html||`<p class="empty">${filter==='todo'?'여기 장소는 모두 다녀왔어요.':'해당하는 연수지가 없습니다.'}</p>`;
+  const sel=$('f-trip'),keep=sel.value;
+  sel.innerHTML=TRIPS.filter(t=>t.cls.includes(c.id)).map(t=>`<option value="${t.id}">${esc(t.dest)} · ${KIND[t.kind]}</option>`).join('')+'<option value="">기타 (연수지 미정)</option>';
+  if([...sel.options].some(o=>o.value===keep))sel.value=keep;
+}
+
+function renderChara(c){
+  $('filters').innerHTML=`<button class="chip" data-back="1">← ${c.ko} 전체 보기</button>`;
+  const mine=TRIPS.filter(t=>(t.cls.includes(c.id)&&t.kind!=='pair')||(t.kind==='pair'&&(t.pair||'').includes(who)));
+  const cards=TRIPS.flatMap(t=>t.places.map(p=>[p,t])).filter(([p])=>whoOf(p).includes(who));
+  $('view').innerHTML=`<h2 class="jp" style="margin-bottom:6px">${esc(who)}</h2><p class="note" style="margin:0 0 20px">연수지 ${mine.length}곳 · 카드·장면 배경 ${cards.length}곳</p>`+
+    (cards.length?`<section class="trip"><header><span class="kind k-kv">카드·장면 배경</span><h3>${esc(who)}이(가) 직접 나온 배경</h3></header><ul class="places">${cards.map(([p,t])=>placeHtml(p,t)).join('')}</ul></section>`:'')+
+    mine.map(t=>tripHtml({...t,places:t.places},t.places,false)).join('');
+}
+
+function renderTimeline(){
+  $('info').innerHTML='';$('filters').innerHTML='';
+  const idx=new Map();TRIPS.forEach(t=>t.places.forEach(p=>idx.set(p.id,[p,t])));S.custom.forEach(p=>idx.set(p.id,[{...p,mine:true},TRIPS.find(t=>t.id===p.trip)||{dest:'내가 추가',cls:[p.cls],id:''}]));
+  const rows=Object.entries(S.visits).map(([id,v])=>[idx.get(id),v,id]).filter(r=>r[0]).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
+  if(!rows.length){$('view').innerHTML='<h2>방문 타임라인</h2><p class="empty" style="margin-top:16px">아직 방문 기록이 없어요. 장소의 동그라미를 누르면 여기에 날짜순으로 쌓입니다.</p>';return}
+  let last='',h='<h2>방문 타임라인</h2><p class="note">'+rows.length+'곳 방문 · 첫 방문 '+esc(fmt(rows[rows.length-1][1].d)||'날짜 없음')+'</p><ul class="tl">';
+  for(const [[p,t],v,id] of rows){
+    const ym=v.d?v.d.slice(0,4)+'년 '+Number(v.d.slice(5,7))+'월':'날짜 없음';
+    if(ym!==last){h+=`<li><h3>${esc(ym)}</h3></li>`;last=ym}
+    const k=(t.cls&&t.cls[0])||'hama';
+    h+=`<li class="v" style="--k:${COL[k]||'var(--mute)'}"><time>${esc(v.d?v.d.slice(5).replace('-','.'):'—')}</time><div><b>${esc(p.ko)}</b> <span class="jp note">${esc(p.jp||'')}</span><br><span class="note"><span class="who"></span>${esc(t.dest||'')}${t.kind?' · '+KIND[t.kind]:''}</span>${v.m?`<p style="margin:4px 0 0">${esc(v.m)}</p>`:''}<div class="ph" data-tl="${esc(id)}">${photoHtml(v)}</div></div></li>`;
+  }
+  $('view').innerHTML=h+'</ul>';
+}
+
+function renderEvents(){
+  $('info').innerHTML='';
+  const F=[['up','진행 중·예정'],['past','지난 행사'],['all','전체']];
+  $('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-evf="${k}" aria-pressed="${evf===k}">${l}</button>`).join('');
+  const list=evList().filter(e=>evf==='all'||(evf==='past'?evState(e)==='past':evState(e)!=='past'));
+  if(evf==='past')list.reverse();
+  const tr=id=>TRIPS.find(t=>t.id===id);
+  $('view').innerHTML=`<h2>오프라인 행사</h2><p class="note" style="margin:6px 0 28px">팬미팅, 라이브, 콜라보 카페, 여행 투어 같은 실제 행사입니다. 공식 사이트 기준이고, 아래에서 직접 추가·수정할 수 있습니다.</p>`+
+   (list.length?list.map(e=>{const s=evState(e),u=safeUrl(e.url);return `<article class="ev" id="ev-${esc(e.id)}"><div class="when">${esc(fmt(e.start))}${e.end&&e.end!==e.start?`<small>~ ${esc(fmt(e.end))}</small>`:e.end?'':'<small>종료일 미확인</small>'}</div>
+     <div><span class="st st-${s}">${ST[s]}</span><span class="cat">${esc(CAT[e.cat]||e.cat||'')}${e.mine?' · 직접 추가':''}</span>
+     <h4>${esc(e.ko||e.title)}</h4>${e.ko?`<p class="jp note">${esc(e.title)}</p>`:''}
+     ${e.venue?`<p>${esc(e.venue)}</p>`:''}${e.note?`<p class="note">${esc(e.note)}</p>`:''}
+     <p class="rel">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">안내 페이지</a>`:''}${(e.trips||[]).map(tr).filter(Boolean).map(t=>` · <a href="#${t.cls[0]}" data-go2="t-${t.id}">${esc(t.dest)} 성지 보기</a>`).join('')}
+     ${isAdmin?` · <button class="btn ghost" style="min-height:36px;padding:0 10px" data-evedit="${esc(e.id)}">수정</button>`:''}</p></div></article>`}).join(''):`<p class="empty" style="margin-top:16px">${evf==='up'?'지금 진행 중이거나 예정된 행사가 없습니다.':'행사가 없습니다.'}</p>`)+
+   (isAdmin?`<form class="add card" id="evform" autocomplete="off" style="margin-top:24px"><h3>행사 추가·수정</h3>
+     <input type="hidden" name="id"><input name="title" class="wide" placeholder="행사 이름" required maxlength="120">
+     <select name="cat" aria-label="분류">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+     <input name="venue" placeholder="장소" maxlength="120">
+     <label class="note">시작일 <input type="date" name="start" required></label><label class="note">종료일 <input type="date" name="end"></label>
+     <input name="note" class="wide" placeholder="메모 (출연자 등)" maxlength="200"><input name="url" class="wide" placeholder="안내 페이지 주소 (https://…)" maxlength="300">
+     <button class="btn wide" type="submit">저장</button><button class="btn ghost wide" type="button" data-evdel="1" hidden>이 행사 숨기기</button>
+     <p class="note wide" style="margin:0">추가한 행사는 이 페이지를 공유받은 사람에게도 보입니다.</p></form>`:'');
+}
+
+/* ---------- share card ---------- */
+function resolved(v){const e=document.createElement('i');e.style.color=v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c}
+async function makeCard(){
+  try{await Promise.all(['72px "Do Hyeon"','500 34px SUIT'].map(f=>document.fonts.load(f,'가')));await document.fonts.ready}catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const bg=resolved('var(--bg)'),ink=resolved('var(--ink)'),mute=resolved('var(--mute)');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.fillStyle='#c8ff46';g.fillRect(0,0,W,236);g.fillStyle='#15190d';g.font='72px "Do Hyeon"';g.fillText('18TRIP 연수지 스탬프북',72,140);
+  const ev=every(),d=cnt(ev);
+  g.font='500 34px SUIT';g.fillStyle='#3b4626';g.fillText(today().replace(/-/g,'.')+' 기준',72,196);
+  g.fillStyle=ink;g.font='150px "Do Hyeon"';g.fillText(d+' / '+ev.length,72,370);
+  g.font='500 38px SUIT';g.fillStyle=mute;g.fillText('곳 방문',72,430);
+  CLS.slice(0,4).forEach((c,i)=>{
+    const cx=290+(i%2)*500,cy=640+Math.floor(i/2)*360,col=resolved(COL[c.id]),ps=allPlaces(c.id),k=cnt(ps),n=ps.length;
+    g.strokeStyle=col;g.lineWidth=6;g.beginPath();g.arc(cx,cy,120,0,7);g.stroke();
+    g.globalAlpha=.18;g.lineWidth=20;g.beginPath();g.arc(cx,cy,98,0,7);g.stroke();g.globalAlpha=1;
+    g.lineCap='round';g.beginPath();g.arc(cx,cy,98,-Math.PI/2,-Math.PI/2+2*Math.PI*(n?k/n:0));if(k)g.stroke();
+    g.fillStyle=col;g.textAlign='center';g.font='30px "Do Hyeon"';g.fillText(c.unit,cx,cy-40);g.font='54px "Do Hyeon"';g.fillText(c.ko,cx,cy+18);g.font='34px "Do Hyeon"';g.fillText(k+' / '+n,cx,cy+62);
+    const done=tripsOf(c.id).filter(t=>t.places.length&&t.places.some(p=>S.visits[p.id])).length;
+    g.fillStyle=ink;g.font='500 30px SUIT';g.fillText(k===n&&n?'순례 완료':'다녀온 연수지 '+done+'곳',cx,cy+170);g.textAlign='left';
+  });
+  const hp=allPlaces('hama');g.fillStyle=ink;g.font='500 34px SUIT';g.fillText('요코하마·기타 성지 '+cnt(hp)+' / '+hp.length,72,1290);
+  return cv;
+}
+function shareText(){const ev=every();return `18TRIP 연수지 순례 ${cnt(ev)}/${ev.length}곳 방문! `+CLS.slice(0,4).map(c=>{const p=allPlaces(c.id);return c.unit+' '+cnt(p)+'/'+p.length}).join(' · ')+' #エイトリ #18TRIP'}
+async function openCard(){
+  const cv=await makeCard(),url=cv.toDataURL('image/png');
+  openDlg(`<h3>순례 카드</h3><p class="note">X나 SNS에 올릴 수 있는 이미지입니다.</p><img src="${url}" alt="순례 기록 요약 카드">`,
+   `<a class="btn" href="${url}" download="18trip-stampbook.png">이미지 저장</a><button class="btn ghost" data-copy="1">문구 복사</button><a class="btn ghost" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">X에 올리기</a><button class="btn ghost" data-close="1">닫기</button>`);
+  $('dlg').dataset.png=url;
+}
+function openDlg(body,act){$('dlg-body').innerHTML=body;$('dlg-act').innerHTML=act;try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}}
+$('dlg').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(e.target===$('dlg')||(b&&b.dataset.close)){$('dlg').close();return}
+  if(!b)return;
+  if(b.dataset.copy){try{await navigator.clipboard.writeText(shareText());toast('문구를 복사했습니다.',null)}catch(err){toast('복사하지 못했습니다.',null)}}
+  if(b.dataset.phdel){const [pid,ph]=b.dataset.phdel.split('|');const v=S.visits[pid];if(v){v.ph=(v.ph||[]).filter(x=>x.id!==ph);put('v_'+pid,v);if(FB&&uid)FB.del('users/'+uid+'/photos/'+ph).catch(()=>{});delete PHC[ph];$('dlg').close();render();toast('사진을 지웠습니다.',null)}}
+});
+
+/* ---------- events ---------- */
+function toast(msg,fn){undo=fn;$('toast-t').textContent=msg;$('toast-undo').style.display=fn?'':'none';$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
+$('toast-undo').addEventListener('click',()=>{if(undo)undo();undo=null;$('toast').classList.remove('show')});
+const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+function go(h){
+  if(h==='timeline'||h==='events'){view=h}
+  else{view='class';who=null;cur=CLS.some(c=>c.id===h)?h:'asa'}
+  filter='all';render();
+}
+$('sty').addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(!b)return;setSty(b.dataset.sty);savePrefs();renderHead()});
+$('thm').addEventListener('click',e=>{const b=e.target.closest('[data-thm]');if(!b)return;setThm(b.dataset.thm);savePrefs();renderHead()});
+$('stamps').addEventListener('click',e=>{const b=e.target.closest('.stamp');if(!b)return;if(location.hash.slice(1)===b.dataset.cls)go(b.dataset.cls);else location.hash=b.dataset.cls;$('page').scrollIntoView({behavior:smooth()})});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b||!b.dataset.tab)return;const k=b.dataset.tab;if(k==='card'){openCard();return}if(location.hash.slice(1)===k)go(k);else location.hash=k;$('page').scrollIntoView({behavior:smooth()})});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('info').addEventListener('click',e=>{
+  const m=e.target.closest('[data-who]');if(m){who=who===m.dataset.who?null:m.dataset.who;view=who?'chara':'class';render();$('view').scrollIntoView({behavior:smooth()});return}
+  const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();if(view!=='class'||filter!=='all'){view='class';who=null;filter='all';render()}const t=$(a.dataset.go);if(t)t.scrollIntoView({behavior:smooth()});
+});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.back){view='class';who=null;render();return}if(b.dataset.evf){evf=b.dataset.evf;render();return}filter=b.dataset.f;render()});
+async function shrink(f,max,q){const bmp=await createImageBitmap(f),sc=Math.min(1,max/Math.max(bmp.width,bmp.height)),cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);let u=cv.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/jpeg',q);return u}
+async function upload(input,id){
+  const v=S.visits[id];if(!v||!FB||!uid)return;const left=MAXPH-(v.ph||[]).length,picked=[...input.files];input.value='';
+  if(left<=0){toast(`사진은 장소마다 ${MAXPH}장까지 올릴 수 있어요.`,null);return}
+  const files=picked.slice(0,left);if(!files.length)return;
+  toast('사진을 올리는 중…',null);
+  for(const f of files){
+    try{
+      let full=await shrink(f,640,.7);if(full.length>900000)full=await shrink(f,480,.6);
+      const th=await shrink(f,160,.7),pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await FB.set('users/'+uid+'/photos/'+pid,{full,place:id,at:Date.now()});PHC[pid]=full;
+      v.ph=(v.ph||[]).concat({id:pid,t:th});
+    }catch(err){toast('사진을 올리지 못했습니다.',null)}
+  }
+  put('v_'+id,v);render();toast(picked.length>files.length?`사진은 장소마다 ${MAXPH}장까지라 ${files.length}장만 저장했습니다.`:'사진을 저장했습니다.',null);
+}
+$('view').addEventListener('click',e=>{
+  const ev=e.target.closest('[data-ev]');if(ev){e.preventDefault();location.hash='events';setTimeout(()=>{const x=$('ev-'+ev.dataset.ev);if(x)x.scrollIntoView({behavior:smooth()})},50);return}
+  const g2=e.target.closest('[data-go2]');if(g2){e.preventDefault();const cls=g2.getAttribute('href').slice(1);location.hash=cls;setTimeout(()=>{const x=$(g2.dataset.go2);if(x)x.scrollIntoView({behavior:smooth()})},50);return}
+  const ed=e.target.closest('[data-evedit]');if(ed){const x=evList().find(z=>z.id===ed.dataset.evedit),f=$('evform');if(!x||!f)return;['id','title','cat','venue','start','end','note','url'].forEach(k=>{if(f[k])f[k].value=k==='title'?(x.ko||x.title):(x[k]||'')});f.querySelector('[data-evdel]').hidden=false;f.scrollIntoView({behavior:smooth()});return}
+  const dl=e.target.closest('[data-evdel]');if(dl){const f=$('evform'),id=f.id.value;if(!id||!FB)return;FB.set('events/'+id,{hidden:true}).then(()=>{document.activeElement&&document.activeElement.blur();if(view==='events')render()}).then(()=>toast('행사를 숨겼습니다.',()=>FB.del('events/'+id).catch(()=>{}))).catch(()=>toast('행사를 고칠 권한이 없습니다.',null));return}
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'&&b.dataset.act!=='upload')return;
+  const li=b.closest('.pl'),id=li?li.dataset.id:'';
+  if(b.dataset.act==='photo'){const pid=li?li.dataset.id:b.closest('[data-tl]').dataset.tl,ph=b.dataset.ph;openDlg(`<img id="bigph" src="${b.querySelector('img').src}" alt="방문 사진">`,`${uid?`<button class="btn ghost" data-phdel="${esc(pid)}|${ph}">사진 지우기</button>`:''}<button class="btn" data-close="1">닫기</button>`);
+    (PHC[ph]?Promise.resolve(PHC[ph]):FB&&uid?FB.get('users/'+uid+'/photos/'+ph).then(x=>x&&x.full):Promise.resolve(null)).then(full=>{if(full&&IMGRE.test(full)){PHC[ph]=full;const im=$('bigph');if(im)im.src=full}}).catch(()=>{});return}
+  if(b.dataset.act==='toggle'){
+    const old=S.visits[id];
+    if(old){delete S.visits[id];drop('v_'+id);render();toast('방문 체크를 지웠습니다.',()=>{S.visits[id]=old;put('v_'+id,old);render()})}
+    else{S.visits[id]={d:today(),m:'',ph:[]};put('v_'+id,S.visits[id]);render();document.querySelectorAll(`.pl[data-id="${CSS.escape(id)}"]`).forEach(x=>x.classList.add('pop'))}
+  }else if(b.dataset.act==='del'){
+    const i=S.custom.findIndex(p=>p.id===id);if(i<0)return;const p=S.custom[i],v=S.visits[id];
+    S.custom.splice(i,1);delete S.visits[id];drop('c_'+id);if(v)drop('v_'+id);render();
+    toast(`‘${p.ko}’을(를) 삭제했습니다.`,()=>{S.custom.push(p);put('c_'+id,p);if(v){S.visits[id]=v;put('v_'+id,v)}render()});
+  }
+});
+$('view').addEventListener('change',e=>{
+  const t=e.target;if(!t.dataset.act)return;const li=t.closest('.pl');if(!li)return;const id=li.dataset.id,v=S.visits[id];if(!v)return;
+  if(t.dataset.act==='upload'){upload(t,id);return}
+  if(t.dataset.act==='date')v.d=t.value;else v.m=t.value.slice(0,200);
+  put('v_'+id,v);
+});
+$('view').addEventListener('submit',e=>{
+  if(!e.target.matches('#evform'))return;e.preventDefault();const f=e.target;
+  const id=f.id.value||'u'+Date.now().toString(36),base=EVENTS.find(x=>x.id===id);
+  const doc={title:f.title.value.trim(),ko:base?f.title.value.trim():'',cat:f.cat.value,venue:f.venue.value.trim(),start:f.start.value,end:f.end.value,note:f.note.value.trim(),url:safeUrl(f.url.value.trim())};
+  if(base)doc.title=base.title;
+  FB.set('events/'+id,doc).then(()=>{toast('행사를 저장했습니다.',null);f.reset();f.id.value='';document.activeElement&&document.activeElement.blur();if(view==='events')render()}).catch(()=>toast('행사를 고칠 권한이 없습니다.',null));
+});
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,ko=f.name.value.trim();if(!ko)return;
+  const p={id:'u'+Date.now().toString(36),cls:cur,trip:f.trip.value,ko,jp:'',area:f.area.value.trim(),note:f.note.value.trim()};
+  S.custom.push(p);put('c_'+p.id,p);f.name.value='';f.area.value='';f.note.value='';filter='all';render();toast(`‘${ko}’을(를) 추가했습니다.`,null);
+});
+
+go(location.hash.slice(1));
+
+function acct(){
+  const a=$('acct');if(!FB){a.innerHTML='';return}
+  a.innerHTML=uid?`${FB.photo?`<img src="${esc(FB.photo)}" alt="" referrerpolicy="no-referrer">`:''}<span>${esc(FB.name||'로그인됨')}</span><button class="btn ghost" type="button" data-auth="out">로그아웃</button>`:`<button class="btn" type="button" data-auth="in" style="--c:var(--ink)">Google로 로그인</button>`;
+}
+$('acct').addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b||!FB)return;(b.dataset.auth==='in'?FB.signIn():FB.signOut()).catch(err=>toast('로그인하지 못했습니다: '+(err&&err.code||''),null))});
+let unsub=null;
+function attach(api){
+  FB=api;acct();
+  FB.watch('events',docs=>{const m={};docs.forEach(([id,x])=>{m[id]={title:String(x.title||''),ko:String(x.ko||''),cat:String(x.cat||''),venue:String(x.venue||''),start:String(x.start||''),end:String(x.end||''),note:String(x.note||''),url:safeUrl(x.url),hidden:!!x.hidden}});EXTRA=m;if(view==='events'&&!(document.activeElement&&document.activeElement.closest('#evform')))render();else renderHead()});
+  FB.onUser(u=>{
+    if(unsub){unsub();unsub=null}
+    uid=u?u.uid:null;isAdmin=!!(u&&FB.admin&&u.uid===FB.admin);acct();
+    if(!uid){$('sync').textContent='로그인하지 않으면 체크 기록은 이 브라우저에만 저장됩니다. Google로 로그인하면 계정에 저장돼 어느 기기에서나 이어서 쓸 수 있습니다.';render();return}
+    let first=true;
+    unsub=FB.watch('users/'+uid+'/items',docs=>{
+      if(first&&!docs.some(([id])=>id!=='prefs')&&(Object.keys(S.visits).length||S.custom.length)){
+        first=false;Object.entries(S.visits).forEach(([k,v])=>FB.set('users/'+uid+'/items/v_'+k,{d:v.d||'',m:v.m||'',ph:(v.ph||[]).filter(x=>x&&typeof x==='object')}).catch(()=>{}));S.custom.forEach(p=>FB.set('users/'+uid+'/items/c_'+p.id,p).catch(()=>{}));savePrefs();
+        toast('이 브라우저의 기록을 계정으로 옮겼습니다.',null);return;
+      }
+      first=false;const v={},cu=[];
+      docs.forEach(([id,x])=>{if(id.startsWith('v_'))v[id.slice(2)]={d:String(x.d||''),m:String(x.m||''),ph:Array.isArray(x.ph)?x.ph.filter(p=>p&&typeof p==='object').slice(0,30):[]};else if(id.startsWith('c_'))cu.push({id:id.slice(2),cls:String(x.cls||''),trip:String(x.trip||''),ko:String(x.ko||''),jp:'',area:String(x.area||''),note:String(x.note||'')})});
+      const pf=docs.find(([id])=>id==='prefs');
+      if(pf){setSty(String(pf[1].sty||''));if(pf[1].thm)setThm(String(pf[1].thm))}else savePrefs();
+      S.visits=v;S.custom=cu;saveLocal();
+      $('sync').textContent=`로그인됨 (${FB.name||'내 계정'}). 체크 기록과 사진은 계정에 저장되고 나만 볼 수 있습니다.${isAdmin?' 관리자 계정이라 오프라인 행사를 추가·수정할 수 있습니다.':' 계정 ID: '+uid}`;
+      if(!document.activeElement||!document.activeElement.closest('.visit,#add,#evform'))render();
+    },err=>{$('sync').textContent='계정 기록을 불러오지 못했습니다 ('+(err&&err.code||'오류')+'). 이 브라우저에만 저장합니다.'});
+  });
+}
+if(window.__fb)attach(window.__fb);else addEventListener('fb-ready',()=>attach(window.__fb),{once:true});
+/* 내보내기·가져오기 */
+$('exp').addEventListener('click',()=>{const txt=JSON.stringify({v:1,visits:Object.fromEntries(Object.entries(S.visits).map(([k,x])=>[k,{d:x.d,m:x.m}])),custom:S.custom});openDlg(`<h3>기록 내보내기</h3><p class="note">아래 글을 복사해 두었다가 다른 곳의 ‘기록 가져오기’에 붙여 넣으세요. 사진은 포함되지 않습니다.</p><textarea id="iotxt" rows="8" style="width:100%;padding:10px" readonly>${esc(txt)}</textarea>`,`<button class="btn" data-copyio="1">복사</button><button class="btn ghost" data-close="1">닫기</button>`)});
+$('imp').addEventListener('click',()=>openDlg(`<h3>기록 가져오기</h3><p class="note">내보내기로 복사한 글을 붙여 넣으세요. 이미 있는 체크는 그대로 두고 없는 것만 더합니다.</p><textarea id="iotxt" rows="8" style="width:100%;padding:10px"></textarea>`,`<button class="btn" data-doimp="1">가져오기</button><button class="btn ghost" data-close="1">닫기</button>`));
+$('dlg-act').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.copyio){try{await navigator.clipboard.writeText($('iotxt').value);toast('복사했습니다.',null)}catch(err){$('iotxt').select()}}
+  if(b.dataset.doimp){
+    let d;try{d=JSON.parse($('iotxt').value)}catch(err){toast('형식이 맞지 않습니다.',null);return}
+    let n=0;Object.entries(d.visits||{}).forEach(([k,x])=>{if(!S.visits[k]&&/^[\w-]+$/.test(k)){S.visits[k]={d:String(x.d||''),m:String(x.m||'').slice(0,200),ph:[]};put('v_'+k,S.visits[k]);n++}});
+    (d.custom||[]).forEach(p=>{if(p&&/^[\w-]+$/.test(p.id)&&!S.custom.some(c=>c.id===p.id)){const c={id:p.id,cls:String(p.cls||''),trip:String(p.trip||''),ko:String(p.ko||'').slice(0,60),jp:'',area:String(p.area||'').slice(0,60),note:String(p.note||'').slice(0,160)};S.custom.push(c);put('c_'+c.id,c);n++}});
+    $('dlg').close();render();toast(n+'건을 가져왔습니다.',null);
+  }
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+/* 누이카츠 제보지·건의함 공통 스타일 (스탬프북과 같은 색·글꼴) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131f);--ink:light-dark(#191c24,#eef0f7);--mute:light-dark(#5b6170,#a6acbd);--line:light-dark(#e3e5ec,#2a2f42);--asa:light-dark(#1f6fd6,#5aa9ff);--hiru:light-dark(#8a7000,#ffdc3c);--yu:light-dark(#d2361a,#ff6a45);--yoru:light-dark(#6147b0,#a690f5);--hama:light-dark(#557a00,#c8ff46);--lime:#c8ff46;--lime-ink:#15190d;--on:light-dark(#fff,#10131f);--sea:light-dark(#eaf3fb,#152036);--land:light-dark(#f3f5ec,#232a3c);--landline:light-dark(#b9bfae,#3b4560)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 SUIT,"Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Do Hyeon",SUIT,sans-serif;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,44px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:21px}
+a{color:inherit}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{background:var(--lime);--ink:var(--lime-ink);--mute:#3b4626;color:var(--ink)}
+.top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px}
+.top p{margin:8px 0 0;color:var(--mute);max-width:64ch}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:500;margin-bottom:6px}
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.note{font-size:14px;color:var(--mute)}
+.btn{font:500 15px SUIT,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.danger{background:transparent;color:var(--yu);border-color:color-mix(in srgb,var(--yu) 50%,var(--line))}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button{font:500 15px SUIT,sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+input,select,textarea{font:16px SUIT,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.f b{color:var(--ink);font-weight:500}
+.count{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.count.over{color:var(--yu);font-weight:700}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(560px,calc(100% - 24px));width:100%;background:var(--bg);color:var(--ink);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgb(0 0 0 / .55)}
+dialog form{display:grid;gap:14px}
+.drow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{opacity:1}
+.empty{padding:20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:6px;white-space:nowrap}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.uid == "A5pe5u3eeye6sy9LnzuZ0qMKVOc2"; }
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+
+    // 각자의 체크 기록·메모·사진: 본인만 읽고 쓸 수 있음
+    match /users/{uid}/{rest=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // 오프라인 행사: 누구나 읽기, 관리자만 쓰기
+    match /events/{id} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == "A5pe5u3eeye6sy9LnzuZ0qMKVOc2";
+    }
+
+    // 누이카츠 추천 장소: 누구나 읽기, 로그인하면 쓰기, 수정은 본인만, 삭제는 본인과 관리자
+    function nuiValid(d) {
+      return d.keys().hasOnly(['country', 'region', 'name', 'area', 'note', 'nick', 'uid', 'hasPhoto', 'at', 'edited'])
+        && d.country in ['jp', 'kr'] && str(d.region, 1, 30) && str(d.name, 1, 60)
+        && str(d.area, 0, 100) && str(d.note, 0, 300) && str(d.nick, 0, 20) && d.hasPhoto is bool;
+    }
+    match /nuikatsu/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && nuiValid(request.resource.data) && request.resource.data.at == request.time
+        && !('edited' in request.resource.data);
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid && request.resource.data.at == resource.data.at
+        && nuiValid(request.resource.data) && request.resource.data.edited == request.time;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+    // 누이카츠 사진(제보 1건당 1장, 제보와 같은 ID)
+    function photoValid(d) {
+      return d.keys().hasOnly(['img', 'uid']) && d.uid == request.auth.uid
+        && d.img is string && d.img.size() <= 350000;
+    }
+    match /nuikatsu_photo/{id} {
+      allow read: if true;
+      allow create: if signedIn() && photoValid(request.resource.data)
+        && get(/databases/$(database)/documents/nuikatsu/$(id)).data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && photoValid(request.resource.data);
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // 건의·후기함: 누구나 읽기, 로그인하면 쓰기(180자), 수정은 본인만, 삭제는 본인과 관리자
+    function fbValid(d) {
+      return d.keys().hasOnly(['kind', 'text', 'nick', 'lon', 'lat', 'uid', 'at', 'edited'])
+        && d.kind in ['idea', 'review'] && str(d.text, 1, 180) && str(d.nick, 0, 20)
+        && d.lon is number && d.lon >= -180 && d.lon <= 180
+        && d.lat is number && d.lat >= -60 && d.lat <= 85;
+    }
+    match /feedback/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && fbValid(request.resource.data) && request.resource.data.at == request.time
+        && !('edited' in request.resource.data);
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid && request.resource.data.at == resource.data.at
+        && request.resource.data.lon == resource.data.lon && request.resource.data.lat == resource.data.lat
+        && fbValid(request.resource.data) && request.resource.data.edited == request.time;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+  }
+}
