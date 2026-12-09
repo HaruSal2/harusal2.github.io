@@ -1,4 +1,4 @@
-// 누이카츠 추천 장소 제보지: 일본·한국 지역별 제보 수 지도와 타임라인, 사진 1장, 따봉. 이스터에그(외계 모드)는 alien.js
+// 누이카츠 추천 장소: 일본·한국 지역별 제보 수 지도와 타임라인, 사진 1장, 따봉. 이스터에그(외계 모드)는 alien.js
 import {$,esc} from '../../core/dom.js';
 import {connect} from '../../core/firebase.js';
 import {fmtDate} from '../../core/format.js';
@@ -70,7 +70,7 @@ function postHtml(p){
 function drawList(){
   const all=(S.posts[S.country]||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
   const shown=S.sel?all.filter(p=>p.region===S.sel):all.slice(0,12);
-  $('sideTitle').textContent=S.sel?`${rname(S.country,S.sel)} · 제보 ${shown.length}곳`:`${NAME[S.country]} 최근 제보`;
+  $('sideTitle').textContent=S.sel?`${rname(S.country,S.sel)} · 제보 ${shown.length}곳`:'타임라인';
   $('allBtn').hidden=!S.sel;
   if(S.err[S.country]){$('tl').innerHTML=`<li class="empty">${esc(S.err[S.country])}</li>`;return}
   if(!S.posts[S.country]){$('tl').innerHTML='<li class="empty">불러오는 중…</li>';return}
@@ -122,7 +122,7 @@ F.photo.addEventListener('change',()=>{const f=F.photo.files[0];$('phPrev').inne
 function openForm(p){
   if(!S.uid){toast('Google로 로그인하면 제보할 수 있어요.');$('acct').querySelector('button')?.focus();return}
   S.editing=p||null;F.reset();$('phPrev').innerHTML='';
-  $('formTitle').textContent=p?'제보 수정하기':'장소 제보하기';$('saveBtn').textContent=p?'수정하기':'올리기';
+  $('formTitle').textContent=p?'제보 수정하기':'장소 추천하기';$('saveBtn').textContent=p?'수정하기':'올리기';
   const c=p?p.country:S.country;setCountryOpts(c==='pcb');F.country.value=c;fillRegions(c,p?p.region:S.sel||'');
   $('formTitle').textContent=c==='pcb'?(p?'외계 여행지 제보 고치기':'외계 여행지 제보하기'):$('formTitle').textContent;
   F.name.value=p?p.name:'';F.area.value=p?p.area||'':'';F.note.value=p?p.note||'':'';F.nick.value=p?p.nick||'':getNick();

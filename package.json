@@ -1,7 +1,7 @@
 {
   "name": "18trip-stampbook",
   "private": true,
-  "description": "18TRIP 연수지 스탬프북 (빌드 없는 정적 사이트). 이 파일은 코드 검사 도구용",
+  "description": "18TRIP 스탬프북 (빌드 없는 정적 사이트). 이 파일은 코드 검사 도구용",
   "type": "module",
   "scripts": {
     "lint": "eslint js"

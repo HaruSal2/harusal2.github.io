@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>누이카츠 추천 장소 제보지 · 18TRIP 연수지 스탬프북</title>
+<title>누이카츠 추천 장소 · 18TRIP 스탬프북</title>
 <script>try{const t=localStorage.getItem('18trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+JP:wght@400;700&display=swap">
@@ -30,7 +30,7 @@
 <header class="band top"><div class="wrap">
   <div>
     <a class="back" href="./">← 스탬프북으로</a>
-    <h1>누이카츠 추천 장소 제보지</h1>
+    <h1>누이카츠 추천 장소</h1>
     <p>누이와 함께 가기 좋은 곳을 자유롭게 제보해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요. 지도에서 지역을 누르면 그 지역 제보가 시간순으로 보여요.</p>
   </div>
   <div class="acct" id="acct"></div>
@@ -39,7 +39,7 @@
 <main class="band"><div class="wrap">
   <div class="bar">
     <button class="btn" type="button" id="homeBtn">🌏 지구로 돌아가기</button><button class="btn ghost" type="button" id="langBtn">한국어로 바꾸기</button><div class="seg" role="group" aria-label="나라" id="country"><button type="button" data-c="jp" aria-pressed="true">일본</button><button type="button" data-c="kr" aria-pressed="false">한국</button></div>
-    <button class="btn" type="button" id="newBtn">＋ 장소 제보하기</button>
+    <button class="btn" type="button" id="newBtn">＋ 장소 추천하기</button>
   </div>
   <p class="note sum" id="sum">불러오는 중…</p>
   <div class="layout">
@@ -49,20 +49,20 @@
       <div class="chips" id="chips" role="group" aria-label="제보가 있는 지역"></div>
     </section>
     <section aria-live="polite">
-      <div class="side-head"><h2 id="sideTitle">최근 제보</h2><button class="btn ghost sm" type="button" id="allBtn" hidden>전체 최근 제보 보기</button></div>
+      <div class="side-head"><h2 id="sideTitle">타임라인</h2><button class="btn ghost sm" type="button" id="allBtn" hidden>전체 최근 제보 보기</button></div>
       <ol class="tl" id="tl"></ol>
     </section>
   </div>
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p>제보는 누구나 볼 수 있어요. 수정은 쓴 사람만, 삭제는 쓴 사람과 관리자만 할 수 있어요. 영업시간이나 촬영 가능 여부는 가기 전에 꼭 확인해 주세요.</p>
+  <p>추천은 누구나 볼 수 있어요. 수정은 쓴 사람만, 삭제는 쓴 사람과 관리자만 할 수 있어요. 영업시간이나 촬영 가능 여부는 가기 전에 꼭 확인해 주세요.</p>
   <p><a href="spots.html">연수지 제보함 →</a> · <a href="board.html">건의·후기함 →</a> · <a href="references.html">참고 자료 →</a></p>
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="formTitle">
   <form id="form" novalidate>
-    <h2 id="formTitle">장소 제보하기</h2>
+    <h2 id="formTitle">장소 추천하기</h2>
     <label class="f"><b>나라</b><select name="country"><option value="jp">일본</option><option value="kr">한국</option></select></label>
     <label class="f"><b>지역</b><select name="region" required></select></label>
     <label class="f"><b>장소 이름</b><input name="name" maxlength="60" required autocomplete="off"></label>

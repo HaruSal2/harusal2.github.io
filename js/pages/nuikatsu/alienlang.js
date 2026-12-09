@@ -25,8 +25,8 @@ const EN={...PLACE,
   '연수지 제보함 →':'Trip spot reports →','건의·후기함 →':'Suggestions & reviews →','참고 자료 →':'References →',
   'Google로 로그인':'Sign in with Google','로그인됨':'Signed in','관리자로 로그인됨':'Signed in as admin','로그아웃':'Sign out','연결 중…':'Connecting…',
   /* 지도·목록 */
-  '🌏 지구로 돌아가기':'🌏 Back to Earth','＋ 외계 여행지 제보하기':'＋ Report an alien travel spot','＋ 장소 제보하기':'＋ Report a spot',
-  '불러오는 중…':'Loading…','제보 수':'Reports','최근 제보':'Latest reports','전체 최근 제보 보기':'See all latest reports',
+  '🌏 지구로 돌아가기':'🌏 Back to Earth','＋ 외계 여행지 제보하기':'＋ Report an alien travel spot','＋ 장소 추천하기':'＋ Recommend a spot',
+  '불러오는 중…':'Loading…','제보 수':'Reports','타임라인':'Timeline','전체 최근 제보 보기':'See all latest reports',
   '아직 지구인의 제보가 없어요. 첫 외계 여행지를 알려 주세요!':'No reports from Earthlings yet. Tell us about the first alien travel spot!',
   '아직 제보가 없어요. 첫 제보를 남겨 주세요!':'No reports yet. Be the first to leave one!',
   '방금':'Just now','수정됨':'Edited','익명 주임':'Anonymous Chief','수정':'Edit','삭제':'Delete',
@@ -34,7 +34,7 @@ const EN={...PLACE,
   '따봉':'Thumbs-up','따봉 취소':'Take back thumbs-up','로그인하면 따봉을 누를 수 있어요':'Sign in to give a thumbs-up',
   /* 제보 폼 */
   '외계 여행지 제보하기':'Report an alien travel spot','외계 여행지 제보 고치기':'Edit your alien travel spot',
-  '장소 제보하기':'Report a spot','제보 수정하기':'Edit your report',
+  '장소 추천하기':'Recommend a spot','제보 수정하기':'Edit your report',
   '나라':'Country','지역':'Region','장소 이름':'Place name','주소·찾아가는 법':'Address · how to get there','(선택)':'(optional)',
   '추천 포인트':"Why it's great",'사진 1장':'1 photo','올린 사진 지우기':'Remove the uploaded photo','닉네임':'Nickname',
   '(선택, 비우면 ‘익명 주임’)':'(optional; ‘Anonymous Chief’ if left blank)',
@@ -59,7 +59,6 @@ const P=s=>PLACE[s]??U(s);
 const many=(n,w)=>`${n} ${w}${+n===1?'':'s'}`;
 const RULES=[
   [/^(.+) 제보 (\d+)곳 · (\d+)개 지역$/,(c,n,m)=>`${P(c)}: ${many(n,'report')} in ${many(m,'region')}`],
-  [/^(.+) 최근 제보$/,c=>`Latest reports from ${P(c)}`],
   [/^(.+) · 제보 (\d+)곳$/,(r,n)=>`${P(r)} · ${many(n,'report')}`],
   [/^아직 (.+) 제보가 없어요\. 첫 제보를 남겨 주세요!$/,r=>`No reports for ${P(r)} yet. Be the first to leave one!`],
   [/^‘(.+)’ 제보를 지울까요\? 되돌릴 수 없어요\.$/,x=>`Delete the report ‘${U(x)}’? This can't be undone.`],
