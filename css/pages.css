@@ -17,7 +17,7 @@ a{color:inherit}
 .top .btn:not(.ghost){background:#fff;border-color:#fff}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
-.btn.danger{background:transparent;color:var(--yu);border-color:color-mix(in srgb,var(--yu) 50%,var(--line))}
+.btn.danger{background:transparent;color:var(--yu-t);border-color:color-mix(in srgb,var(--yu-t) 50%,var(--line))}
 .btn:disabled{opacity:.5;cursor:default}
 .seg{display:inline-flex;gap:6px;flex-wrap:wrap}
 .seg button{font:500 15px SUIT,sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -27,7 +27,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 label.f b{color:var(--ink);font-weight:500}
 .count{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
-.count.over{color:var(--yu);font-weight:700}
+.count.over{color:var(--yu-t);font-weight:700}
 dialog{border:0;border-radius:18px;padding:22px;max-width:min(560px,calc(100% - 24px));width:100%;background:var(--bg);color:var(--ink);max-height:calc(100dvh - 24px)}
 dialog::backdrop{background:rgb(0 0 0 / .55)}
 dialog form{display:grid;gap:14px}

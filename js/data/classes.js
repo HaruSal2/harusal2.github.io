@@ -6,4 +6,9 @@ export const CLS=[
 {id:'yu',ko:'저녁반',jp:'夕班',unit:'Ev3ns',members:['北片來人','畔川幾成','夏焼千弥','木ノ内太緒','百目鬼潜']},
 {id:'yoru',ko:'밤반',jp:'夜班',unit:'L4mps',members:['蜂乃屋凪','白光糖衣','白光琉衣','棗夜鷹','夜半子タろ']},
 {id:'hama',ko:'요코하마·기타',jp:'HAMA',unit:'HAMA',members:[]}];
+/* 반 색 (base.css 토큰). COL: 칠하는 색, CT: 그 색으로 쓰는 글자·선, CO: 칠한 색 위 글자 */
 export const COL={asa:'var(--asa)',hiru:'var(--hiru)',yu:'var(--yu)',yoru:'var(--yoru)',hama:'var(--hama)'};
+export const CT={asa:'var(--asa-t)',hiru:'var(--hiru-t)',yu:'var(--yu-t)',yoru:'var(--yoru-t)',hama:'var(--hama)'};
+export const CO={asa:'var(--asa-on)',hiru:'var(--hiru-on)',yu:'var(--yu-on)',yoru:'var(--yoru-on)',hama:'var(--on)'};
+/* 요소 style 에 넣는 세 색 한 벌 */
+export const clsVars=id=>`--c:${COL[id]};--ct:${CT[id]};--co:${CO[id]}`;

@@ -1,6 +1,6 @@
 // 화면 그리기. 상태(st)를 보고 HTML 을 만들어 넣기만 하고, 이벤트 연결은 main.js 에서
 import {$,esc,safeUrl} from '../../core/dom.js';
-import {CLS,COL} from '../../data/classes.js';
+import {CLS,CO,COL,CT,clsVars} from '../../data/classes.js';
 import {CAT} from '../../data/events.js';
 import {DAYS,KIND} from '../../data/trips.js';
 import {ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,tripsOf,whoOf} from './model.js';
@@ -51,7 +51,7 @@ export function tripHtml(t,list,skipEmpty){
 export function renderHead(){
   const ev=every();
   $('total').innerHTML=`${cnt(ev)} / ${ev.length}<small>곳 방문</small>`;
-  $('stamps').innerHTML=CLS.slice(0,4).map(x=>`<button class="stamp" style="--c:${COL[x.id]}" data-cls="${x.id}" aria-current="${st.view==='class'&&x.id===st.cur}" aria-label="${x.ko} 장소 ${allPlaces(x.id).length}곳 중 ${cnt(allPlaces(x.id))}곳 방문">${stampHtml(x)}</button>`).join('');
+  $('stamps').innerHTML=CLS.slice(0,4).map(x=>`<button class="stamp" style="${clsVars(x.id)}" data-cls="${x.id}" aria-current="${st.view==='class'&&x.id===st.cur}" aria-label="${x.ko} 장소 ${allPlaces(x.id).length}곳 중 ${cnt(allPlaces(x.id))}곳 방문">${stampHtml(x)}</button>`).join('');
   $('stamps').dataset.style=st.sty;
   document.querySelectorAll('#sty [data-sty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===st.sty));
   document.querySelectorAll('#thm [data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===st.thm));
@@ -65,7 +65,7 @@ export function render(){
   const solo=st.view==='timeline'||st.view==='events';
   $('grid').classList.toggle('solo',solo);$('page').classList.toggle('solo',solo);
   $('add').hidden=solo||st.view==='chara';
-  $('page').style.setProperty('--c',solo?'var(--ink)':COL[c.id]);$('page').style.borderTopColor=!solo&&c.id==='hama'?'var(--lime)':'';
+  const pg=$('page').style;pg.setProperty('--c',solo?'var(--ink)':COL[c.id]);pg.setProperty('--ct',solo?'var(--ink)':CT[c.id]);pg.setProperty('--co',solo?'var(--on)':CO[c.id]);$('page').style.borderTopColor=!solo&&c.id==='hama'?'var(--lime)':'';
   if(st.view==='timeline')return renderTimeline();
   if(st.view==='events')return renderEvents();
   const ts=tripsOf(c.id),ps=allPlaces(c.id);

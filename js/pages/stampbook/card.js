@@ -1,6 +1,6 @@
 // 순례 카드: 캔버스에 요약 이미지를 그리고, 공유 창을 띄움
 import {$} from '../../core/dom.js';
-import {CLS,COL} from '../../data/classes.js';
+import {CLS,COL,CO,CT} from '../../data/classes.js';
 import {allPlaces,cnt,every,today,tripsOf} from './model.js';
 import {ICON,TILT} from './stamps.js';
 import {STY,st} from './state.js';
@@ -18,17 +18,17 @@ export function cardLab(g,x,y,full,txt,align,col,font){
 }
 /* 도장 모양별 카드 그림 (Strategy). 화면 쪽 짝은 stamps.js 의 STAMP_HTML */
 const STAMP_DRAW={
-  postage(g,c,{x,y,w,h,bgc,full,col,ink,tint,soft,lab,cx}){
+  postage(g,c,{x,y,w,h,bgc,full,col,ct,ink,tint,soft,lab,cx}){
     const p=14,step=28;g.fillStyle=col;g.fillRect(x,y,w,h);g.fillStyle=bgc;
     for(let i=x;i<=x+w;i+=step){g.beginPath();g.arc(i,y,9,0,7);g.arc(i,y+h,9,0,7);g.fill()}
     for(let j=y;j<=y+h;j+=step){g.beginPath();g.arc(x,j,9,0,7);g.arc(x+w,j,9,0,7);g.fill()}
     g.fillStyle=tint;g.fillRect(x+p,y+p,w-2*p,h-2*p);g.strokeStyle=soft;g.lineWidth=2;g.strokeRect(x+p,y+p,w-2*p,h-2*p);
-    g.save();g.translate(cx-54,y+34);g.scale(4.5,4.5);g.strokeStyle=col;g.lineWidth=1.6;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(ICON[c.id]));g.restore();
+    g.save();g.translate(cx-54,y+34);g.scale(4.5,4.5);g.strokeStyle=ct;g.lineWidth=1.6;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(ICON[c.id]));g.restore();
     g.fillStyle=ink;g.textAlign='center';g.font='76px "Do Hyeon"';g.fillText(c.ko,cx,y+h-92);
-    g.font='700 28px SUIT';g.fillStyle=col;g.textAlign='left';g.fillText(c.unit,x+p+20,y+h-p-24);
-    cardLab(g,x+w-p-20,y+h-p-24,full,lab,'right',col,'700 28px SUIT');
+    g.font='700 28px SUIT';g.fillStyle=ct;g.textAlign='left';g.fillText(c.unit,x+p+20,y+h-p-24);
+    cardLab(g,x+w-p-20,y+h-p-24,full,lab,'right',ct,'700 28px SUIT');
   },
-  passport(g,c,{y,w,h,k,full,col,lab,cx}){
+  passport(g,c,{y,w,h,k,full,ct:col,lab,cx}){   // 여권 도장은 잉크라 글자용 진한 색(ct)으로
     const deg=parseFloat(TILT[c.id])||0,bw=w-60,bh=h-70;
     g.translate(cx,y+h/2);g.rotate(deg*Math.PI/180);if(!k)g.globalAlpha=.65;
     g.strokeStyle=col;g.lineWidth=6;rr(g,-bw/2,-bh/2,bw,bh,24);g.stroke();g.lineWidth=2;rr(g,-bw/2-10,-bh/2-10,bw+20,bh+20,32);g.stroke();
@@ -38,7 +38,7 @@ const STAMP_DRAW={
     g.textAlign='center';g.font='92px "Do Hyeon"';g.fillText(c.ko,0,40);
     cardLab(g,0,bh/2-34,full,lab,'center',col,'700 32px SUIT');
   },
-  ticket(g,c,{x,y,w,h,bgc,n,k,full,tn,col,ink,mute,on,tint,soft,trk,lab}){
+  ticket(g,c,{x,y,w,h,bgc,n,k,full,tn,col,ink,mute,co:on,tint,soft,trk,lab}){
     const top=84,r=28,body=y+top;
     g.fillStyle=tint;rr(g,x,y,w,h,r);g.fill();
     g.save();rr(g,x,y,w,h,r);g.clip();g.fillStyle=col;g.fillRect(x,y,w,top);g.restore();
@@ -53,11 +53,11 @@ const STAMP_DRAW={
 };
 export function drawStamp(g,style,c,x,y,w,h,bgc){
   const ps=allPlaces(c.id),n=ps.length,k=cnt(ps),full=n>0&&k===n,tn=tripsOf(c.id).filter(t=>t.kind!=='kv'&&t.kind!=='mine'&&t.kind!=='spot').length;
-  const col=resolved(COL[c.id]),ink=resolved('var(--ink)'),mute=resolved('var(--mute)'),on=resolved('var(--on)');
+  const col=resolved(COL[c.id]),ct=resolved(CT[c.id]),co=resolved(CO[c.id]),ink=resolved('var(--ink)'),mute=resolved('var(--mute)');
   const tint=resolved(`color-mix(in srgb,${COL[c.id]} 9%,var(--bg))`),soft=resolved(`color-mix(in srgb,${COL[c.id]} 45%,var(--bg))`),trk=resolved(`color-mix(in srgb,${COL[c.id]} 20%,var(--bg))`);
   const lab=k+' / '+n,cx=x+w/2;
   g.save();
-  (STAMP_DRAW[style]||STAMP_DRAW.ticket)(g,c,{x,y,w,h,bgc,n,k,full,tn,col,ink,mute,on,tint,soft,trk,lab,cx});
+  (STAMP_DRAW[style]||STAMP_DRAW.ticket)(g,c,{x,y,w,h,bgc,n,k,full,tn,col,ct,co,ink,mute,tint,soft,trk,lab,cx});
   g.restore();
 }
 /* 카드 위쪽 요약: 왼쪽 원형 게이지에 달성률, 오른쪽에 '지금까지 찍은 도장 N / 전체곳' */
