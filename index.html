@@ -112,6 +112,9 @@ a.tab{text-decoration:none}
 .idx .full small{color:var(--c);font-weight:700}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 28px}
 .chip{font:500 15px SUIT,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.evtools{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 320px;justify-content:flex-end}
+.evtools input{flex:1 1 180px;max-width:300px}
+.evtools select{flex:0 0 auto}
 .chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
 :is(.chip,.btn,.tab,.mem,input,select,textarea,.chk,summary,a):focus-visible{outline:3px solid var(--c,var(--ink));outline-offset:2px}
 .trip{margin-bottom:40px;scroll-margin-top:12px}
@@ -182,6 +185,7 @@ input,select,textarea{font:16px SUIT,sans-serif;color:var(--ink);background:var(
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(560px,calc(100% - 24px));width:100%;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0 / .55)}
 dialog img{max-width:100%;border-radius:12px;display:block;margin:0 auto}
+.card-sty{margin:12px 0}
 .drow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 .toast.show{display:flex}
@@ -515,7 +519,8 @@ const COL={asa:'var(--asa)',hiru:'var(--hiru)',yu:'var(--yu)',yoru:'var(--yoru)'
 const TRIPS=RAW.map(t=>({...t,mq:MQ[t.id]||'',places:t.places.map(([id,ko,jp,area,ep,note,f])=>({id,ko,jp,area,ep,note,guess:f==='s',trip:t.id}))}));
 const whoOf=p=>ALLM.filter(([m])=>((p.note||'')+(p.ep||'')).includes(m)).map(([m])=>m);
 const LK='18trip-stampbook-v1';
-let S={visits:{},custom:[]},EXTRA={},FB=null,uid=null,isAdmin=false,PHC={},cur='asa',view='class',filter='all',who=null,evf='up',undo=null;
+let S={visits:{},custom:[]},EXTRA={},FB=null,uid=null,isAdmin=false,PHC={},cur='asa',view='class',filter='all',who=null,evf='up',evq='',evsort=null,undo=null;
+const normQ=v=>String(v||'').toLowerCase().normalize('NFKC').replace(/\s+/g,'');
 try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s){S.visits=s.visits||{};S.custom=s.custom||[]}}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
@@ -668,9 +673,14 @@ function renderTimeline(){
 function renderEvents(){
   $('info').innerHTML='';
   const F=[['up','진행 중·예정'],['past','지난 행사'],['all','전체']];
-  $('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-evf="${k}" aria-pressed="${evf===k}">${l}</button>`).join('');
-  const list=evList().filter(e=>evf==='all'||(evf==='past'?evState(e)==='past':evState(e)!=='past'));
-  if(evf==='past')list.reverse();
+  if(!$('evq'))$('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-evf="${k}" aria-pressed="${evf===k}">${l}</button>`).join('')+
+    `<span class="evtools"><input type="search" id="evq" placeholder="행사명으로 검색" aria-label="행사명으로 검색" autocomplete="off" value="${esc(evq)}"><select id="evsort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option></select></span>`;
+  document.querySelectorAll('#filters [data-evf]').forEach(b=>b.setAttribute('aria-pressed',evf===b.dataset.evf));
+  const order=evsort||(evf==='up'?'old':'new');$('evsort').value=order;
+  const q=normQ(evq),hit=e=>!q||normQ((e.ko||'')+' '+(e.title||'')).includes(q);
+  const pool=evList().filter(hit),list=pool.filter(e=>evf==='all'||(evf==='past'?evState(e)==='past':evState(e)!=='past'));
+  if(order==='new')list.reverse();
+  const elsewhere=q&&!list.length&&pool.length&&evf!=='all'?pool.length:0;
   const tr=id=>TRIPS.find(t=>t.id===id);
   $('view').innerHTML=`<h2>오프라인 행사</h2><p class="note" style="margin:6px 0 28px">팬미팅, 라이브, 콜라보 카페, 여행 투어 같은 실제 행사입니다. 공식 사이트 기준이고, 아래에서 직접 추가·수정할 수 있습니다.</p>`+
    (list.length?list.map(e=>{const s=evState(e),u=safeUrl(e.url);return `<article class="ev" id="ev-${esc(e.id)}"><div class="when">${esc(fmt(e.start))}${e.end&&e.end!==e.start?`<small>~ ${esc(fmt(e.end))}</small>`:e.end?'':'<small>종료일 미확인</small>'}</div>
@@ -678,7 +688,7 @@ function renderEvents(){
      <h4>${esc(e.ko||e.title)}</h4>${e.ko?`<p class="jp note">${esc(e.title)}</p>`:''}
      ${e.venue?`<p>${esc(e.venue)}</p>`:''}${e.note?`<p class="note">${esc(e.note)}</p>`:''}
      <p class="rel">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">안내 페이지</a>`:''}${(e.trips||[]).map(tr).filter(Boolean).map(t=>` · <a href="#${t.cls[0]}" data-go2="t-${t.id}">${esc(t.dest)} 성지 보기</a>`).join('')}
-     ${isAdmin?` · <button class="btn ghost" style="min-height:36px;padding:0 10px" data-evedit="${esc(e.id)}">수정</button>`:''}</p></div></article>`}).join(''):`<p class="empty" style="margin-top:16px">${evf==='up'?'지금 진행 중이거나 예정된 행사가 없습니다.':'행사가 없습니다.'}</p>`)+
+     ${isAdmin?` · <button class="btn ghost" style="min-height:36px;padding:0 10px" data-evedit="${esc(e.id)}">수정</button>`:''}</p></div></article>`}).join(''):`<p class="empty" style="margin-top:16px">${q?`‘${esc(evq.trim())}’에 맞는 행사가 없습니다.${elsewhere?` <button class="btn ghost" style="min-height:36px;padding:0 10px" data-evall="1">전체에서 ${elsewhere}건 보기</button>`:''}`:evf==='up'?'지금 진행 중이거나 예정된 행사가 없습니다.':'행사가 없습니다.'}</p>`)+
    (isAdmin?`<form class="add card" id="evform" autocomplete="off" style="margin-top:24px"><h3>행사 추가·수정</h3>
      <input type="hidden" name="id"><input name="title" class="wide" placeholder="행사 이름" required maxlength="120">
      <select name="cat" aria-label="분류">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
@@ -691,8 +701,54 @@ function renderEvents(){
 
 /* ---------- share card ---------- */
 function resolved(v){const e=document.createElement('i');e.style.color=v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c}
-async function makeCard(){
-  try{await Promise.all(['72px "Do Hyeon"','500 34px SUIT'].map(f=>document.fonts.load(f,'가')));await document.fonts.ready}catch(e){}
+/* 순례 카드의 도장: 화면의 도장 3종(승차권·우표·여권 도장)과 같은 모양으로 그림 */
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function cardLab(g,x,y,full,txt,align,col,font){
+  g.textAlign=align;g.font=font;
+  if(!full){g.fillStyle=col;g.fillText(txt,x,y);return}
+  const t='순례 완료',w=g.measureText(t).width+32,lx=align==='left'?x:align==='right'?x-w:x-w/2;
+  g.fillStyle='#c8ff46';rr(g,lx,y-34,w,46,23);g.fill();g.fillStyle='#15190d';g.textAlign='left';g.fillText(t,lx+16,y);
+}
+function drawStamp(g,style,c,x,y,w,h,bgc){
+  const ps=allPlaces(c.id),n=ps.length,k=cnt(ps),full=n>0&&k===n,tn=tripsOf(c.id).filter(t=>t.kind!=='kv'&&t.kind!=='mine').length;
+  const col=resolved(COL[c.id]),ink=resolved('var(--ink)'),mute=resolved('var(--mute)'),on=resolved('var(--on)');
+  const tint=resolved(`color-mix(in srgb,${COL[c.id]} 9%,var(--bg))`),soft=resolved(`color-mix(in srgb,${COL[c.id]} 45%,var(--bg))`),trk=resolved(`color-mix(in srgb,${COL[c.id]} 20%,var(--bg))`);
+  const lab=k+' / '+n,cx=x+w/2;
+  g.save();
+  if(style==='postage'){
+    const p=14,step=28;g.fillStyle=col;g.fillRect(x,y,w,h);g.fillStyle=bgc;
+    for(let i=x;i<=x+w;i+=step){g.beginPath();g.arc(i,y,9,0,7);g.arc(i,y+h,9,0,7);g.fill()}
+    for(let j=y;j<=y+h;j+=step){g.beginPath();g.arc(x,j,9,0,7);g.arc(x+w,j,9,0,7);g.fill()}
+    g.fillStyle=tint;g.fillRect(x+p,y+p,w-2*p,h-2*p);g.strokeStyle=soft;g.lineWidth=2;g.strokeRect(x+p,y+p,w-2*p,h-2*p);
+    g.save();g.translate(cx-54,y+34);g.scale(4.5,4.5);g.strokeStyle=col;g.lineWidth=1.6;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(ICON[c.id]));g.restore();
+    g.fillStyle=ink;g.textAlign='center';g.font='76px "Do Hyeon"';g.fillText(c.ko,cx,y+h-92);
+    g.font='700 28px SUIT';g.fillStyle=col;g.textAlign='left';g.fillText(c.unit,x+p+20,y+h-p-24);
+    cardLab(g,x+w-p-20,y+h-p-24,full,lab,'right',col,'700 28px SUIT');
+  }else if(style==='passport'){
+    const deg=parseFloat(TILT[c.id])||0,bw=w-60,bh=h-70;
+    g.translate(cx,y+h/2);g.rotate(deg*Math.PI/180);if(!k)g.globalAlpha=.65;
+    g.strokeStyle=col;g.lineWidth=6;rr(g,-bw/2,-bh/2,bw,bh,24);g.stroke();g.lineWidth=2;rr(g,-bw/2-10,-bh/2-10,bw+20,bh+20,32);g.stroke();
+    g.fillStyle=col;g.textAlign='center';g.font='700 28px SUIT';const ut=c.unit+' · ';const jw=(g.font='700 28px "Noto Sans JP"',g.measureText(c.jp).width);g.font='700 28px SUIT';const uw=g.measureText(ut).width;
+    g.textAlign='left';g.fillText(ut,-(uw+jw)/2,-bh/2+56);g.font='700 28px "Noto Sans JP"';g.fillText(c.jp,-(uw+jw)/2+uw,-bh/2+56);
+    g.setLineDash([6,6]);g.lineWidth=2;g.beginPath();g.moveTo(-bw/2+30,-bh/2+76);g.lineTo(bw/2-30,-bh/2+76);g.stroke();g.setLineDash([]);
+    g.textAlign='center';g.font='92px "Do Hyeon"';g.fillText(c.ko,0,40);
+    cardLab(g,0,bh/2-34,full,lab,'center',col,'700 32px SUIT');
+  }else{
+    const top=84,r=28,body=y+top;
+    g.fillStyle=tint;rr(g,x,y,w,h,r);g.fill();
+    g.save();rr(g,x,y,w,h,r);g.clip();g.fillStyle=col;g.fillRect(x,y,w,top);g.restore();
+    g.fillStyle=on;g.font='700 30px SUIT';g.textAlign='left';g.fillText(c.unit,x+28,y+54);g.font='700 30px "Noto Sans JP"';g.textAlign='right';g.fillText(c.jp,x+w-28,y+54);
+    g.strokeStyle=soft;g.lineWidth=3;g.setLineDash([12,8]);g.beginPath();g.moveTo(x+22,body);g.lineTo(x+w-22,body);g.stroke();g.setLineDash([]);
+    g.fillStyle=bgc;g.beginPath();g.arc(x,body,16,0,7);g.arc(x+w,body,16,0,7);g.fill();
+    g.fillStyle=ink;g.textAlign='left';g.font='88px "Do Hyeon"';g.fillText(c.ko,x+28,body+116);
+    const by=body+152,bwid=w-56;g.fillStyle=trk;rr(g,x+28,by,bwid,12,6);g.fill();if(k){g.fillStyle=col;rr(g,x+28,by,Math.max(12,bwid*k/n),12,6);g.fill()}
+    cardLab(g,x+28,by+58,full,lab,'left',mute,'500 28px SUIT');
+    g.fillStyle=mute;g.font='500 28px SUIT';g.textAlign='right';g.fillText('연수지 '+tn+'곳',x+w-28,by+58);
+  }
+  g.restore();
+}
+async function makeCard(style){
+  try{await Promise.all(['72px "Do Hyeon"','500 34px SUIT','700 28px SUIT','700 28px "Noto Sans JP"'].map(f=>document.fonts.load(f,'가朝')));await document.fonts.ready}catch(e){}
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const bg=resolved('var(--bg)'),ink=resolved('var(--ink)'),mute=resolved('var(--mute)');
   g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -701,29 +757,31 @@ async function makeCard(){
   g.font='500 34px SUIT';g.fillStyle='#3b4626';g.fillText(today().replace(/-/g,'.')+' 기준',72,196);
   g.fillStyle=ink;g.font='150px "Do Hyeon"';g.fillText(d+' / '+ev.length,72,370);
   g.font='500 38px SUIT';g.fillStyle=mute;g.fillText('곳 방문',72,430);
-  CLS.slice(0,4).forEach((c,i)=>{
-    const cx=290+(i%2)*500,cy=640+Math.floor(i/2)*360,col=resolved(COL[c.id]),ps=allPlaces(c.id),k=cnt(ps),n=ps.length;
-    g.strokeStyle=col;g.lineWidth=6;g.beginPath();g.arc(cx,cy,120,0,7);g.stroke();
-    g.globalAlpha=.18;g.lineWidth=20;g.beginPath();g.arc(cx,cy,98,0,7);g.stroke();g.globalAlpha=1;
-    g.lineCap='round';g.beginPath();g.arc(cx,cy,98,-Math.PI/2,-Math.PI/2+2*Math.PI*(n?k/n:0));if(k)g.stroke();
-    g.fillStyle=col;g.textAlign='center';g.font='30px "Do Hyeon"';g.fillText(c.unit,cx,cy-40);g.font='54px "Do Hyeon"';g.fillText(c.ko,cx,cy+18);g.font='34px "Do Hyeon"';g.fillText(k+' / '+n,cx,cy+62);
-    const done=tripsOf(c.id).filter(t=>t.places.length&&t.places.some(p=>S.visits[p.id])).length;
-    g.fillStyle=ink;g.font='500 30px SUIT';g.fillText(k===n&&n?'순례 완료':'다녀온 연수지 '+done+'곳',cx,cy+170);g.textAlign='left';
-  });
-  const hp=allPlaces('hama');g.fillStyle=ink;g.font='500 34px SUIT';g.fillText('요코하마·기타 성지 '+cnt(hp)+' / '+hp.length,72,1290);
+  CLS.slice(0,4).forEach((c,i)=>drawStamp(g,STY.includes(style)?style:'ticket',c,72+(i%2)*496,488+Math.floor(i/2)*376,440,330,bg));
+  const hp=allPlaces('hama');g.textAlign='left';g.fillStyle=ink;g.font='500 34px SUIT';g.fillText('요코하마·기타 성지 '+cnt(hp)+' / '+hp.length,72,1290);
   return cv;
 }
 function shareText(){const ev=every();return `18TRIP 연수지 순례 ${cnt(ev)}/${ev.length}곳 방문! `+CLS.slice(0,4).map(c=>{const p=allPlaces(c.id);return c.unit+' '+cnt(p)+'/'+p.length}).join(' · ')+' #エイトリ #18TRIP'}
+const CSTY=[['ticket','승차권'],['postage','우표'],['passport','여권 도장']];
+let cardSty=null;
 async function openCard(){
-  const cv=await makeCard(),url=cv.toDataURL('image/png');
-  openDlg(`<h3>순례 카드</h3><p class="note">X나 SNS에 올릴 수 있는 이미지입니다.</p><img src="${url}" alt="순례 기록 요약 카드">`,
-   `<a class="btn" href="${url}" download="18trip-stampbook.png">이미지 저장</a><button class="btn ghost" data-copy="1">문구 복사</button><a class="btn ghost" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">X에 올리기</a><button class="btn ghost" data-close="1">닫기</button>`);
+  if(!cardSty){try{cardSty=localStorage.getItem('18trip-card-style')}catch(e){}if(!STY.includes(cardSty))cardSty=sty}
+  const cv=await makeCard(cardSty),url=cv.toDataURL('image/png');
+  openDlg(`<h3>순례 카드</h3><p class="note">X나 SNS에 올릴 수 있는 이미지입니다. 도장 모양을 골라서 저장할 수 있어요.</p><div class="sty card-sty" role="group" aria-label="카드 도장 모양">도장 모양${CSTY.map(([k,l])=>`<button type="button" data-csty="${k}" aria-pressed="${k===cardSty}">${l}</button>`).join('')}</div><img id="cardImg" src="${url}" alt="순례 기록 요약 카드">`,
+   `<a class="btn" id="cardDl" href="${url}" download="18trip-stampbook.png">이미지 저장</a><button class="btn ghost" data-copy="1">문구 복사</button><a class="btn ghost" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">X에 올리기</a><button class="btn ghost" data-close="1">닫기</button>`);
   $('dlg').dataset.png=url;
+}
+async function setCardSty(v){
+  if(!STY.includes(v)||v===cardSty)return;cardSty=v;try{localStorage.setItem('18trip-card-style',v)}catch(e){}
+  document.querySelectorAll('[data-csty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.csty===v));
+  const cv=await makeCard(v),url=cv.toDataURL('image/png');if(cardSty!==v)return;
+  const im=$('cardImg'),dl=$('cardDl');if(im)im.src=url;if(dl)dl.href=url;$('dlg').dataset.png=url;
 }
 function openDlg(body,act){$('dlg-body').innerHTML=body;$('dlg-act').innerHTML=act;try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}}
 $('dlg').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(e.target===$('dlg')||(b&&b.dataset.close)){$('dlg').close();return}
   if(!b)return;
+  if(b.dataset.csty){setCardSty(b.dataset.csty);return}
   if(b.dataset.copy){try{await navigator.clipboard.writeText(shareText());toast('문구를 복사했습니다.',null)}catch(err){toast('복사하지 못했습니다.',null)}}
   if(b.dataset.phdel){const [pid,ph]=b.dataset.phdel.split('|');const v=S.visits[pid];if(v){v.ph=(v.ph||[]).filter(x=>x.id!==ph);put('v_'+pid,v);if(FB&&uid)FB.del('users/'+uid+'/photos/'+ph).catch(()=>{});delete PHC[ph];$('dlg').close();render();toast('사진을 지웠습니다.',null)}}
 });
@@ -746,6 +804,8 @@ $('info').addEventListener('click',e=>{
   const m=e.target.closest('[data-who]');if(m){who=who===m.dataset.who?null:m.dataset.who;view=who?'chara':'class';render();$('view').scrollIntoView({behavior:smooth()});return}
   const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();if(view!=='class'||filter!=='all'){view='class';who=null;filter='all';render()}const t=$(a.dataset.go);if(t)t.scrollIntoView({behavior:smooth()});
 });
+$('filters').addEventListener('input',e=>{if(e.target.id==='evq'){evq=e.target.value;renderEvents()}});
+$('filters').addEventListener('change',e=>{if(e.target.id==='evsort'){evsort=e.target.value;renderEvents()}});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.back){view='class';who=null;render();return}if(b.dataset.evf){evf=b.dataset.evf;render();return}filter=b.dataset.f;render()});
 async function shrink(f,max,q){const bmp=await createImageBitmap(f),sc=Math.min(1,max/Math.max(bmp.width,bmp.height)),cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);let u=cv.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/jpeg',q);return u}
 async function upload(input,id){
@@ -764,6 +824,7 @@ async function upload(input,id){
   put('v_'+id,v);render();toast(picked.length>files.length?`사진은 장소마다 ${MAXPH}장까지라 ${files.length}장만 저장했습니다.`:'사진을 저장했습니다.',null);
 }
 $('view').addEventListener('click',e=>{
+  if(e.target.closest('[data-evall]')){evf='all';render();return}
   const ev=e.target.closest('[data-ev]');if(ev){e.preventDefault();location.hash='events';setTimeout(()=>{const x=$('ev-'+ev.dataset.ev);if(x)x.scrollIntoView({behavior:smooth()})},50);return}
   const g2=e.target.closest('[data-go2]');if(g2){e.preventDefault();const cls=g2.getAttribute('href').slice(1);location.hash=cls;setTimeout(()=>{const x=$(g2.dataset.go2);if(x)x.scrollIntoView({behavior:smooth()})},50);return}
   const ed=e.target.closest('[data-evedit]');if(ed){const x=evList().find(z=>z.id===ed.dataset.evedit),f=$('evform');if(!x||!f)return;['id','title','cat','venue','start','end','note','url'].forEach(k=>{if(f[k])f[k].value=k==='title'?(x.ko||x.title):(x[k]||'')});f.querySelector('[data-evdel]').hidden=false;f.scrollIntoView({behavior:smooth()});return}

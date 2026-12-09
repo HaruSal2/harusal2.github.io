@@ -16,10 +16,11 @@
 .mapbox{position:sticky;top:12px;background:var(--sea);border-radius:18px;padding:14px}
 .mapbox svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 140px)}
 .rg{fill:var(--land);stroke:var(--landline);stroke-width:.8;stroke-linejoin:round;cursor:pointer;transition:fill .2s}
-.rg[data-n="1"]{fill:color-mix(in srgb,var(--acc) 45%,var(--land))}
-.rg[data-n="2"]{fill:color-mix(in srgb,var(--acc) 62%,var(--land))}
-.rg[data-n="3"]{fill:color-mix(in srgb,var(--acc) 78%,var(--land))}
-.rg[data-n="4"]{fill:color-mix(in srgb,var(--acc) 92%,var(--land))}
+.rg[data-n="1"]{fill:color-mix(in srgb,var(--acc) 35%,var(--land))}
+.rg[data-n="2"]{fill:color-mix(in srgb,var(--acc) 60%,var(--land))}
+.rg[data-n="3"]{fill:color-mix(in srgb,var(--acc) 85%,var(--land))}
+.rg[data-n="4"]{fill:var(--acc)}
+.rg[data-n="3"],.rg[data-n="4"]{stroke:color-mix(in srgb,var(--lime-ink) 35%,var(--acc))}
 .rg:hover{stroke:var(--ink);stroke-width:1.4}
 .rg[aria-pressed=true]{stroke:var(--ink);stroke-width:2.2}
 .rg:focus-visible{outline:none;stroke:var(--ink);stroke-width:2.6}
@@ -39,7 +40,7 @@
 .post .when small{display:block;font-size:12px;color:var(--mute)}
 .post h3{margin:6px 0 2px}
 .post p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.rgn{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--ink)}
+.rgn{background:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--ink)}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:10px!important;font-size:14px;color:var(--mute)}
 .meta a{color:var(--ink);font-weight:500}
 .ph{display:block;margin-top:10px;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden;width:min(260px,100%);aspect-ratio:4/3;background:var(--line)}
@@ -107,13 +108,13 @@
 import {$,esc,IMGRE,fmtDate,getNick,setNick,shrink,toast,connect,accountUI,errMsg} from './common.js';
 import {JP,KR} from './maps-jk.js';
 
-const MAP={jp:JP,kr:KR},ACC={jp:'var(--yu)',kr:'var(--asa)'},NAME={jp:'일본',kr:'한국'};
+const MAP={jp:JP,kr:KR},ACC={jp:'var(--lime)',kr:'var(--lime)'},NAME={jp:'일본',kr:'한국'};
 const RN={};for(const c of ['jp','kr'])for(const r of MAP[c].regions)RN[c+':'+r.id]=r.ko;
 const rname=(c,r)=>RN[c+':'+r]||r;
 const S={uid:null,country:location.hash.slice(1)==='kr'?'kr':'jp',sel:null,posts:{},err:{},editing:null};
 const PH=new Map();let api=null;
 const drawAcct=accountUI($('acct'),null,S);drawAcct();
-document.querySelectorAll('.legend i[class]').forEach((el,i)=>el.style.background=`color-mix(in srgb,${ACC[S.country]} ${[45,62,78,92][i]}%,var(--land))`);
+document.querySelectorAll('.legend i[class]').forEach((el,i)=>el.style.background=`color-mix(in srgb,${ACC[S.country]} ${[35,60,85,100][i]}%,var(--land))`);
 
 const level=n=>n<=0?0:n===1?1:n<=3?2:n<=6?3:4;
 const mine=p=>S.uid&&p.uid===S.uid;
@@ -122,15 +123,30 @@ const mapUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComp
 
 function counts(){const m={};for(const p of S.posts[S.country]||[])m[p.region]=(m[p.region]||0)+1;return m}
 
+/* 이웃 지역 숫자 배지가 겹치면 큰 수부터 자리를 잡고 나머지는 비켜 세움 */
+function badges(list,n,R){
+  const placed=[],D=R*2.15;
+  for(const r of list.slice().sort((a,b)=>n[b.id]-n[a.id])){
+    let [x,y]=r.c;
+    for(let t=0;t<12;t++){
+      const hit=placed.find(([,px,py])=>Math.hypot(x-px,y-py)<D);if(!hit)break;
+      let vx=x-hit[1],vy=y-hit[2],d=Math.hypot(vx,vy);if(d<.01){vx=1;vy=.4;d=Math.hypot(vx,vy)}
+      x=hit[1]+vx/d*D;y=hit[2]+vy/d*D;
+    }
+    placed.push([r,x,y]);
+  }
+  return placed.reverse();
+}
+
 function drawMap(){
   const m=MAP[S.country],n=counts(),svg=$('map');
-  svg.setAttribute('viewBox',m.viewBox);svg.style.setProperty('--acc',ACC[S.country]);
+  svg.setAttribute('viewBox',m.viewBox);document.body.style.setProperty('--acc',ACC[S.country]);
   const [,, w]=m.viewBox.split(' ').map(Number),R=w/46;
   svg.innerHTML=m.regions.map(r=>{const k=n[r.id]||0;return `<path class="rg" d="${r.d}" data-r="${r.id}" data-n="${level(k)}" tabindex="0" role="button" aria-pressed="${S.sel===r.id}" aria-label="${esc(r.ko)}, 제보 ${k}곳"><title>${esc(r.ko)} · 제보 ${k}곳</title></path>`}).join('')+
-    m.regions.filter(r=>n[r.id]).map(r=>`<g class="bd" transform="translate(${r.c[0]} ${r.c[1]})"><circle r="${R}"/><text dy="${R*.36}" style="font-size:${R*1.15}px">${n[r.id]>99?'99+':n[r.id]}</text></g>`).join('');
+    badges(m.regions.filter(r=>n[r.id]),n,R).map(([r,x,y])=>`<g class="bd" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${R}"/><text dy="${R*.36}" style="font-size:${R*1.15}px">${n[r.id]>99?'99+':n[r.id]}</text></g>`).join('');
   const list=m.regions.filter(r=>n[r.id]).sort((a,b)=>n[b.id]-n[a.id]);
   $('chips').innerHTML=list.length?list.map(r=>`<button type="button" data-r="${r.id}" aria-pressed="${S.sel===r.id}">${esc(r.ko)}<small>${n[r.id]}</small></button>`).join(''):'';
-  document.querySelectorAll('.legend i[class]').forEach((el,i)=>el.style.background=`color-mix(in srgb,${ACC[S.country]} ${[45,62,78,92][i]}%,var(--land))`);
+  document.querySelectorAll('.legend i[class]').forEach((el,i)=>el.style.background=`color-mix(in srgb,${ACC[S.country]} ${[35,60,85,100][i]}%,var(--land))`);
 }
 
 function postHtml(p){
