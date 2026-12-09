@@ -41,11 +41,10 @@
 .chk input{width:auto;min-height:0}
 .need{margin-top:6px}
 /* ---------- 고기만두 (이스터에그 입구) ---------- */
-.bun{cursor:pointer;opacity:.62;transition:opacity .2s}
+.bun{cursor:pointer;opacity:.88;transition:opacity .2s}
 .bun:hover,.bun:focus-visible{opacity:1;outline:none}
-.bun .bun-b{fill:#fffaf2;stroke:#e6d3b8;stroke-width:.9}
-.bun .bun-p{fill:none;stroke:#e0c9a8;stroke-width:.9;stroke-linecap:round}
-.bun .bun-m{fill:#ff32c8}
+.bun .bun-b{fill:#eac48c;stroke:#a8743a;stroke-width:.9}
+.bun .bun-p{fill:none;stroke:#a8743a;stroke-width:.9;stroke-linecap:round}
 .bun .bun-bite{fill:var(--sea)}
 .bun .bun-s{fill:none;stroke:#fff;stroke-width:.9;stroke-linecap:round;opacity:.0;animation:steam 2.6s ease-in-out infinite}
 .bun .bun-s+.bun-s{animation-delay:1.3s}

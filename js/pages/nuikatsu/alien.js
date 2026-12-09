@@ -38,7 +38,7 @@ export function setupAlien({S,F,render,load,drawMap}){
     return `<g class="bun" transform="translate(${BUN.x} ${BUN.y}) scale(${BUN.s})" tabindex="0" role="button" aria-label="바다에 떠 있는 고기만두"><title>…고기만두?</title>
       <path class="bun-s" d="M-3,-13c-2,-2 2,-4 0,-6"/><path class="bun-s" d="M3,-12c-2,-2 2,-4 0,-6"/>
       <path class="bun-b" d="M-11,4C-11,-4 -6,-9 0,-9C6,-9 11,-4 11,4C11,7 7,8 0,8C-7,8 -11,7 -11,4Z"/>
-      <path class="bun-p" d="M0,-9L-3.5,-3.5M0,-9L3.5,-3.5M0,-9L0,-2.5M0,-9L-6.5,-2M0,-9L6.5,-2"/><circle class="bun-m" cx="0" cy="2.6" r="1.6"/>${bites}</g>`;
+      <path class="bun-p" d="M0,-9L-3.5,-3.5M0,-9L3.5,-3.5M0,-9L0,-2.5M0,-9L-6.5,-2M0,-9L6.5,-2"/>${bites}</g>`;
   }
   function bite(){
     if(S.alien)return;
