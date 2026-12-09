@@ -1,4 +1,6 @@
 /* 스탬프북(index.html) 전용 스타일 */
+/* 첫 화면 그리기 전 (index.html 머리 스크립트 · main.js 참고) */
+.booting #stamps,.booting #tabs,.booting #page{visibility:hidden}
 /* VOICE everyday fan hobby: a travel stamp book, warm and clear
    IDEA a passport-style stamp book; each class is one rubber stamp that fills as you visit
    PICTURE four large stamps in unit colours across the top, rings filling with visits

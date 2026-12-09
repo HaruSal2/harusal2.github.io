@@ -76,7 +76,8 @@ $('add').addEventListener('submit',e=>{
 });
 
 go(location.hash.slice(1));
+document.documentElement.classList.remove('booting');
 $('acct').addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b||!st.FB)return;(b.dataset.auth==='in'?st.FB.signIn():st.FB.signOut()).catch(err=>toast('로그인하지 못했습니다: '+(err&&err.code||''),null))});
 /* Firebase 붙이기. 테스트에서는 window.__fb 에 가짜를 미리 넣어 둔다 */
 if(window.__fb)attach(window.__fb);
-else connectStampbook().then(api=>{if(api){window.__fb=api;attach(api)}});
+else connectStampbook().then(api=>{if(api){window.__fb=api;attach(api)}}).catch(()=>{/* 연결 실패: 로그인 없이 이 브라우저 저장만으로 계속 */});
