@@ -237,7 +237,6 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 
 <footer class="band"><div class="wrap">
   <p id="sync">로그인하지 않으면 체크 기록은 이 브라우저에만 저장됩니다. Google로 로그인하면 계정에 저장돼 어느 기기에서나 이어서 쓸 수 있습니다.</p>
-  <p><button class="btn ghost" type="button" id="exp">기록 내보내기</button> <button class="btn ghost" type="button" id="imp">기록 가져오기</button></p>
   <p>팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다. 폐업/공사 중인 곳이 있을 수 있기 때문에 참고하여 방문하고자 하시는 경우에는 반드시 확인 후 방문해주시기 바랍니다.</p>
   <p class="refs"><a href="references.html">참고 자료 →</a></p>
   <p class="made"><span>제작 및 문의 - <a href="https://x.com/livesonlyoneday" target="_blank" rel="noopener">@livesonlyoneday</a></span> / <span>검토 및 도움 - <a href="https://x.com/18TRIP_036" target="_blank" rel="noopener">@18TRIP_036</a></span></p>
@@ -899,19 +898,6 @@ function attach(api){
   });
 }
 if(window.__fb)attach(window.__fb);else addEventListener('fb-ready',()=>attach(window.__fb),{once:true});
-/* 내보내기·가져오기 */
-$('exp').addEventListener('click',()=>{const txt=JSON.stringify({v:1,visits:Object.fromEntries(Object.entries(S.visits).map(([k,x])=>[k,{d:x.d,m:x.m}])),custom:S.custom});openDlg(`<h3>기록 내보내기</h3><p class="note">아래 글을 복사해 두었다가 다른 곳의 ‘기록 가져오기’에 붙여 넣으세요. 사진은 포함되지 않습니다.</p><textarea id="iotxt" rows="8" style="width:100%;padding:10px" readonly>${esc(txt)}</textarea>`,`<button class="btn" data-copyio="1">복사</button><button class="btn ghost" data-close="1">닫기</button>`)});
-$('imp').addEventListener('click',()=>openDlg(`<h3>기록 가져오기</h3><p class="note">내보내기로 복사한 글을 붙여 넣으세요. 이미 있는 체크는 그대로 두고 없는 것만 더합니다.</p><textarea id="iotxt" rows="8" style="width:100%;padding:10px"></textarea>`,`<button class="btn" data-doimp="1">가져오기</button><button class="btn ghost" data-close="1">닫기</button>`));
-$('dlg-act').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.copyio){try{await navigator.clipboard.writeText($('iotxt').value);toast('복사했습니다.',null)}catch(err){$('iotxt').select()}}
-  if(b.dataset.doimp){
-    let d;try{d=JSON.parse($('iotxt').value)}catch(err){toast('형식이 맞지 않습니다.',null);return}
-    let n=0;Object.entries(d.visits||{}).forEach(([k,x])=>{if(!S.visits[k]&&/^[\w-]+$/.test(k)){S.visits[k]={d:String(x.d||''),m:String(x.m||'').slice(0,200),ph:[]};put('v_'+k,S.visits[k]);n++}});
-    (d.custom||[]).forEach(p=>{if(p&&/^[\w-]+$/.test(p.id)&&!S.custom.some(c=>c.id===p.id)){const c={id:p.id,cls:String(p.cls||''),trip:String(p.trip||''),ko:String(p.ko||'').slice(0,60),jp:'',area:String(p.area||'').slice(0,60),note:String(p.note||'').slice(0,160)};S.custom.push(c);put('c_'+c.id,c);n++}});
-    $('dlg').close();render();toast(n+'건을 가져왔습니다.',null);
-  }
-});
 }
 </script>
 </body>
