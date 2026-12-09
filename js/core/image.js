@@ -4,3 +4,6 @@ export async function shrink(f,max,q){
   cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
   let u=cv.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/jpeg',q);return u;
 }
+
+/* 서버에서 받은 사진이 정말 base64 이미지 데이터인지 끝까지 확인 */
+export const IMGRE=/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/;

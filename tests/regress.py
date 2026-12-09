@@ -20,6 +20,8 @@ NOW = int(T0.timestamp() * 1000)
 DAY = 86400000
 FAKE_SUB = os.path.join(ROOT, 'tests/fakes/fake-sub.js')
 FAKE_MAIN = os.path.join(ROOT, 'tests/fakes/fake-main.js')
+FAKE_SDK = os.path.join(ROOT, 'tests/fakes/sdk')
+ADMIN_UID = 'A5pe5u3eeye6sy9LnzuZ0qMKVOc2'   # config.js 의 관리자
 
 SNAP_JS = """(()=>{const b=document.body.cloneNode(true);b.querySelectorAll('script').forEach(s=>s.remove());
  return {title:document.title,body:document.body.className,theme:document.documentElement.dataset.theme||'',hash:location.hash,
@@ -42,6 +44,12 @@ STYLE_JS = """(P)=>{const out=[];const one=(el,ps)=>{const c=getComputedStyle(el
 
 
 # ---------- 공통 준비 ----------
+async def sdk_route(r):
+    # 진짜 gstatic Firebase 대신 tests/fakes/sdk 의 가짜 SDK 를 내준다 (사이트의 실제 연결 코드가 그대로 돈다)
+    name = r.request.url.rsplit('/', 1)[1]
+    await r.fulfill(path=os.path.join(FAKE_SDK, name), headers={'content-type': 'text/javascript', 'access-control-allow-origin': '*'})
+
+
 async def route(r):
     u = r.request.url
     try:
@@ -70,13 +78,15 @@ class Run:
     def __init__(self, browser, out):
         self.b, self.out = browser, out
 
-    async def page(self, name, path, *, vw=(1280, 900), scheme='light', ls=None, fake=None, uid=None, seed=None, mainseed=None, motion='reduce'):
+    async def page(self, name, path, *, vw=(1280, 900), scheme='light', ls=None, fake=None, uid=None, seed=None, mainseed=None, motion='reduce', sdkseed=None):
         ctx = await self.b.new_context(viewport={'width': vw[0], 'height': vw[1]}, color_scheme=scheme, reduced_motion=motion,
                                        timezone_id='Asia/Seoul', locale='ko-KR')
         await ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=BASE[:-1])
         pg = await ctx.new_page()
         await pg.clock.set_fixed_time(T0)
         await pg.route('**/*', route)
+        if sdkseed is not None:
+            await pg.route('**/firebasejs/10.12.2/*', sdk_route)
         pg.errs = []
         pg.on('pageerror', lambda e: pg.errs.append(str(e)))
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
@@ -89,6 +99,8 @@ class Run:
             init += f"localStorage.setItem('fakeSeed',{json.dumps(json.dumps(seed))});"
         if mainseed is not None:
             init += f"localStorage.setItem('fakeMainSeed',{json.dumps(json.dumps(mainseed))});"
+        if sdkseed is not None:
+            init += f"localStorage.setItem('fakeSdkSeed',{json.dumps(json.dumps(sdkseed))});"
         # 첫 로드에만 초기화 (새로고침 장면에서 상태가 남도록)
         await pg.add_init_script("if(!sessionStorage.getItem('__init')){sessionStorage.setItem('__init','1');" + init + "}")
         if fake == 'sub':
@@ -529,6 +541,90 @@ async def s_fail(R):
         await pg.wait_for_timeout(200)
         await R.snap(pg, 'like-fail', full=False)
         await R.close(pg)
+
+
+def sdk_seed():
+    d = {}
+    for col, docs in SUB_SEED.items():
+        for k, v in docs.items():
+            d[col + '/' + k] = v
+    for k, v in MAIN_SEED.items():
+        d[k] = v
+    for k, v in LOGGED_ITEMS.items():
+        d[k] = v
+    return d
+
+
+async def s_sdk_main(R):
+    # 진짜 Firebase 연결 코드(가짜 SDK) — 스탬프북: 계정 기록 불러오기, 체크·설정 저장, 행사 수정
+    pg = await R.page('sdk-main', 'index.html', uid='u1', sdkseed=sdk_seed())
+    await pg.wait_for_timeout(500)
+    await R.snap(pg, 'logged')
+    await tap(pg, '.pl:not(.on) .chk')
+    await tap(pg, '#sty [data-sty=passport]')
+    await R.snap(pg, 'saved', full=False)
+    await tap(pg, '#acct [data-auth]')
+    await R.snap(pg, 'signout', full=False)
+    await R.close(pg)
+    pg = await R.page('sdk-main-admin', 'index.html#events', uid=ADMIN_UID, sdkseed=sdk_seed())
+    await pg.wait_for_timeout(500)
+    await tap(pg, '[data-evedit]')
+    await pg.locator('#evform [name=note]').fill('SDK 수정')
+    await tap(pg, '#evform button[type=submit]')
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'event-saved')
+    await R.close(pg)
+    pg = await R.page('sdk-main-guest', 'index.html', sdkseed=sdk_seed())
+    await pg.wait_for_timeout(500)
+    await R.snap(pg, 'guest')
+    await tap(pg, '#acct [data-auth]')
+    await R.snap(pg, 'signin', full=False)
+    await R.close(pg)
+
+
+async def s_sdk_sub(R):
+    # 진짜 Firebase 연결 코드(가짜 SDK) — 건의함·제보함·누이카츠
+    pg = await R.page('sdk-board', 'board.html', uid='u1', sdkseed=sdk_seed())
+    await pg.wait_for_timeout(500)
+    await R.snap(pg, 'list')
+    bb = await pg.locator('#map').bounding_box()
+    await pg.mouse.click(bb['x'] + bb['width'] * 0.53, bb['y'] + bb['height'] * 0.25)
+    await pg.locator('#form [name=text]').fill('SDK 메모')
+    await tap(pg, '#saveBtn')
+    await pg.wait_for_timeout(300)
+    await tap(pg, '#list [data-like=f3]')
+    await pg.wait_for_timeout(200)
+    await tap(pg, '[data-open=f2]')
+    await tap(pg, '#viewAct [data-edit]')
+    await pg.locator('#form [name=text]').fill('SDK 수정')
+    await tap(pg, '#saveBtn')
+    await pg.wait_for_timeout(300)
+    await tap(pg, '[data-open=f2]')
+    await tap(pg, '#viewAct [data-del]')
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'crud')
+    await R.close(pg)
+    pg = await R.page('sdk-spots', 'spots.html', uid=ADMIN_UID, sdkseed=sdk_seed())
+    await pg.wait_for_timeout(500)
+    await tap(pg, '#list [data-ok=h1]')
+    await pg.wait_for_timeout(200)
+    await tap(pg, '#list [data-like=y1]')
+    await pg.wait_for_timeout(200)
+    await R.snap(pg, 'admin')
+    await R.close(pg)
+    pg = await R.page('sdk-nui', 'nuikatsu.html', uid='u1', sdkseed=sdk_seed())
+    await pg.wait_for_timeout(500)
+    await tap(pg, '#chips [data-r=tokyo]')
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'tokyo')
+    await tap(pg, '#newBtn')
+    await pg.locator('#form [name=region]').select_option('kyoto')
+    await pg.locator('#form [name=name]').fill('SDK 장소')
+    await pg.locator('#form [name=photo]').set_input_files(os.path.join(ROOT, 'tests', 'fixtures', 'photo.png'))
+    await tap(pg, '#saveBtn')
+    await pg.wait_for_timeout(1000)
+    await R.snap(pg, 'posted')
+    await R.close(pg)
 
 
 async def s_refs(R):

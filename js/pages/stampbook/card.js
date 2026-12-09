@@ -16,13 +16,9 @@ export function cardLab(g,x,y,full,txt,align,col,font){
   const t='순례 완료',w=g.measureText(t).width+32,lx=align==='left'?x:align==='right'?x-w:x-w/2;
   g.fillStyle='#c8ff46';rr(g,lx,y-34,w,46,23);g.fill();g.fillStyle='#15190d';g.textAlign='left';g.fillText(t,lx+16,y);
 }
-export function drawStamp(g,style,c,x,y,w,h,bgc){
-  const ps=allPlaces(c.id),n=ps.length,k=cnt(ps),full=n>0&&k===n,tn=tripsOf(c.id).filter(t=>t.kind!=='kv'&&t.kind!=='mine'&&t.kind!=='spot').length;
-  const col=resolved(COL[c.id]),ink=resolved('var(--ink)'),mute=resolved('var(--mute)'),on=resolved('var(--on)');
-  const tint=resolved(`color-mix(in srgb,${COL[c.id]} 9%,var(--bg))`),soft=resolved(`color-mix(in srgb,${COL[c.id]} 45%,var(--bg))`),trk=resolved(`color-mix(in srgb,${COL[c.id]} 20%,var(--bg))`);
-  const lab=k+' / '+n,cx=x+w/2;
-  g.save();
-  if(style==='postage'){
+/* 도장 모양별 카드 그림 (Strategy). 화면 쪽 짝은 stamps.js 의 STAMP_HTML */
+const STAMP_DRAW={
+  postage(g,c,{x,y,w,h,bgc,full,col,ink,tint,soft,lab,cx}){
     const p=14,step=28;g.fillStyle=col;g.fillRect(x,y,w,h);g.fillStyle=bgc;
     for(let i=x;i<=x+w;i+=step){g.beginPath();g.arc(i,y,9,0,7);g.arc(i,y+h,9,0,7);g.fill()}
     for(let j=y;j<=y+h;j+=step){g.beginPath();g.arc(x,j,9,0,7);g.arc(x+w,j,9,0,7);g.fill()}
@@ -31,7 +27,8 @@ export function drawStamp(g,style,c,x,y,w,h,bgc){
     g.fillStyle=ink;g.textAlign='center';g.font='76px "Do Hyeon"';g.fillText(c.ko,cx,y+h-92);
     g.font='700 28px SUIT';g.fillStyle=col;g.textAlign='left';g.fillText(c.unit,x+p+20,y+h-p-24);
     cardLab(g,x+w-p-20,y+h-p-24,full,lab,'right',col,'700 28px SUIT');
-  }else if(style==='passport'){
+  },
+  passport(g,c,{y,w,h,k,full,col,lab,cx}){
     const deg=parseFloat(TILT[c.id])||0,bw=w-60,bh=h-70;
     g.translate(cx,y+h/2);g.rotate(deg*Math.PI/180);if(!k)g.globalAlpha=.65;
     g.strokeStyle=col;g.lineWidth=6;rr(g,-bw/2,-bh/2,bw,bh,24);g.stroke();g.lineWidth=2;rr(g,-bw/2-10,-bh/2-10,bw+20,bh+20,32);g.stroke();
@@ -40,7 +37,8 @@ export function drawStamp(g,style,c,x,y,w,h,bgc){
     g.setLineDash([6,6]);g.lineWidth=2;g.beginPath();g.moveTo(-bw/2+30,-bh/2+76);g.lineTo(bw/2-30,-bh/2+76);g.stroke();g.setLineDash([]);
     g.textAlign='center';g.font='92px "Do Hyeon"';g.fillText(c.ko,0,40);
     cardLab(g,0,bh/2-34,full,lab,'center',col,'700 32px SUIT');
-  }else{
+  },
+  ticket(g,c,{x,y,w,h,bgc,n,k,full,tn,col,ink,mute,on,tint,soft,trk,lab}){
     const top=84,r=28,body=y+top;
     g.fillStyle=tint;rr(g,x,y,w,h,r);g.fill();
     g.save();rr(g,x,y,w,h,r);g.clip();g.fillStyle=col;g.fillRect(x,y,w,top);g.restore();
@@ -51,7 +49,15 @@ export function drawStamp(g,style,c,x,y,w,h,bgc){
     const by=body+152,bwid=w-56;g.fillStyle=trk;rr(g,x+28,by,bwid,12,6);g.fill();if(k){g.fillStyle=col;rr(g,x+28,by,Math.max(12,bwid*k/n),12,6);g.fill()}
     cardLab(g,x+28,by+58,full,lab,'left',mute,'500 28px SUIT');
     g.fillStyle=mute;g.font='500 28px SUIT';g.textAlign='right';g.fillText('연수지 '+tn+'곳',x+w-28,by+58);
-  }
+  },
+};
+export function drawStamp(g,style,c,x,y,w,h,bgc){
+  const ps=allPlaces(c.id),n=ps.length,k=cnt(ps),full=n>0&&k===n,tn=tripsOf(c.id).filter(t=>t.kind!=='kv'&&t.kind!=='mine'&&t.kind!=='spot').length;
+  const col=resolved(COL[c.id]),ink=resolved('var(--ink)'),mute=resolved('var(--mute)'),on=resolved('var(--on)');
+  const tint=resolved(`color-mix(in srgb,${COL[c.id]} 9%,var(--bg))`),soft=resolved(`color-mix(in srgb,${COL[c.id]} 45%,var(--bg))`),trk=resolved(`color-mix(in srgb,${COL[c.id]} 20%,var(--bg))`);
+  const lab=k+' / '+n,cx=x+w/2;
+  g.save();
+  (STAMP_DRAW[style]||STAMP_DRAW.ticket)(g,c,{x,y,w,h,bgc,n,k,full,tn,col,ink,mute,on,tint,soft,trk,lab,cx});
   g.restore();
 }
 export async function makeCard(style){

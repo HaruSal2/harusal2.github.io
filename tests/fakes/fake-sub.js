@@ -1,4 +1,4 @@
-// 서브 페이지(누이카츠·건의함·제보함)용 가짜 Firebase. common.js connect() 대신 window.__fbTest 로 끼워짐
+// 서브 페이지(누이카츠·건의함·제보함)용 가짜 Firebase. js/core/firebase.js 의 connect() 가 window.__fbTest 를 먼저 씀
 // localStorage 'fakeSeed' = {컬렉션: {id: 문서}}, 'fakeUid' = 로그인 uid, 'fakeFail' = 따봉 저장 실패 흉내
 (()=>{
   const seed = JSON.parse(localStorage.getItem('fakeSeed') || '{}');

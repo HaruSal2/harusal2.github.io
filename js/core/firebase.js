@@ -28,3 +28,31 @@ export async function connectStampbook(){
     watch:(p,cb,err)=>F.onSnapshot(F.collection(db,p),s=>cb(s.docs.map(d=>[d.id,d.data()])),e=>err&&err(e))};
   return api;
 }
+
+/* 연수지 제보함·누이카츠 제보지·건의함용. 시각(at, edited)은 밀리초 숫자로 바꿔서 돌려준다 */
+export async function connect(){
+  if(window.__fbTest)return window.__fbTest;
+  if(!FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey)throw new Error('no-config');
+  const {A,F,auth,db,prov}=await sdk();
+  const ms=v=>v&&typeof v.toMillis==='function'?v.toMillis():v;
+  const norm=d=>{const x={id:d.id,...d.data()};for(const k of ['at','edited'])x[k]=ms(x[k]);return x};
+  return {
+    admin:ADMIN_UID||'',
+    onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid}:null)),
+    signIn:()=>A.signInWithPopup(auth,prov).catch(e=>{if(e&&/popup/.test(e.code||''))return A.signInWithRedirect(auth,prov);throw e}),
+    signOut:()=>A.signOut(auth),
+    list:async(col,opt={})=>{
+      const parts=[];if(opt.where)parts.push(F.where(opt.where[0],'==',opt.where[1]));if(opt.order)parts.push(F.orderBy(opt.order,'desc'));if(opt.limit)parts.push(F.limit(opt.limit));
+      const s=await F.getDocs(F.query(F.collection(db,col),...parts));return s.docs.map(norm);
+    },
+    get:async(col,id)=>{const s=await F.getDoc(F.doc(db,col,id));return s.exists()?norm(s):null},
+    add:async(col,data)=>{const r=await F.addDoc(F.collection(db,col),{...data,at:F.serverTimestamp()});return r.id},
+    update:(col,id,data)=>F.updateDoc(F.doc(db,col,id),{...data,edited:F.serverTimestamp()}),
+    set:(col,id,data)=>F.setDoc(F.doc(db,col,id),data),
+    del:(col,id)=>F.deleteDoc(F.doc(db,col,id)),
+    /* 따봉: 내 uid만 likers 배열에 넣고 빼기 */
+    like:(col,id,on)=>{const u=auth.currentUser;if(!u)return Promise.reject({code:'unauthenticated'});return F.updateDoc(F.doc(db,col,id),{likers:on?F.arrayUnion(u.uid):F.arrayRemove(u.uid)})},
+    /* 관리자 승인처럼 수정 시각 없이 몇 칸만 바꾸기 */
+    patch:(col,id,data)=>F.updateDoc(F.doc(db,col,id),data),
+  };
+}
