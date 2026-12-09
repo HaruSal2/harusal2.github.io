@@ -3,8 +3,9 @@
 // render.js 가 renderPair() 를 부르고, main.js 가 initPair()·pairClick()·pairChange() 를 연결한다.
 import {$,esc} from '../../core/dom.js';
 import {getNick,setNick} from '../../core/ui.js';
-import {COL} from '../../data/classes.js';
-import {fmt,normQ,today,visitRows} from './model.js';
+import {CLS,COL,clsVars} from '../../data/classes.js';
+import {KIND} from '../../data/trips.js';
+import {fmt,normQ,today,tripsOf,visitRows} from './model.js';
 import {MAXM,MEMO_MAX,NAME_MAX,NICK_MAX,P,closeRoom,codeOk,createRoom,deleteRoom,ecode,editRoom,findRoom,joinRoom,kick,leaveRoom,loadRooms,newPlaceId,nickOf,normCode,onPairChange,openRoom,pairRows,pendingJoin,placeIndex,remembered,renameMe,setDate,setMemo,setMirror,showCode,stamp,takePendingJoin,unstamp} from './pair.js';
 import {st} from './state.js';
 import {openImage} from './tlimage.js';
@@ -38,7 +39,8 @@ export function initPair({render,renderHead}){
   });
   $('view').addEventListener('focusout',()=>{if(!dirty)return;setTimeout(()=>{if(dirty&&!typing()){dirty=false;rerender()}},0)});
   $('dlg').addEventListener('click',dlgClick);
-  $('dlg').addEventListener('input',e=>{if(e.target.name==='q'&&e.target.closest('#pqPick'))$('pqList').innerHTML=pickList(e.target.value)});
+  /* 장소 찾기: 글자를 치면 반 고르기는 풀고 검색 결과로 */
+  $('dlg').addEventListener('input',e=>{if(e.target.name!=='q'||!e.target.closest('#pqPick'))return;if(e.target.value.trim())setPickCls('');$('pqList').innerHTML=pickList(e.target.value)});
   $('dlg').addEventListener('submit',dlgSubmit);
 }
 /* 같은 버튼을 두 번 눌러 두 번 저장되지 않게. 오류는 토스트로 알리고, 됐는지(true/false)를 돌려준다 */
@@ -177,21 +179,28 @@ async function askJoin(c){
 }
 
 /* ---------- 창: 장소 찍기 ---------- */
-let justIn=new Set();   // 방금 찍어서 아직 타임라인에 안 들어온 곳 (목록에 '찍음' 표시용)
+let justIn=new Set(),pickCls='';   // 방금 찍어서 아직 타임라인에 안 들어온 곳('찍음' 표시용), 반별로 보는 중인 반
+function setPickCls(c){pickCls=c;document.querySelectorAll('#pqPick [data-pc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pc===c))}
+/* 목록: 검색어가 있으면 검색 결과, 반을 골랐으면 그 반의 연수지별 장소, 아니면 내 스탬프북에서 최근에 찍은 곳 */
 function pickList(q){
   const r=P.room;if(!r)return '';
   const mine=new Set(P.items.filter(x=>x.by.includes(st.uid)).map(x=>x.id).concat([...justIn]));
-  const idx=placeIndex(),n=normQ(q);
+  const idx=placeIndex(),by=new Map(idx.map(p=>[p.id,p])),n=normQ(q);
+  /* 오른쪽 작은 글씨: 반별 목록에선 연수지가 머리에 있으니 지역, 나머지는 연수지 */
+  const row=(p,sub)=>{const on=mine.has(p.id);return `<li><button type="button" data-pick="${esc(p.id)}"${on?' disabled':''}>${dot(p.cls)}<b>${esc(p.ko)}</b> <span class="note">${esc(sub??p.dest)}</span>${on?' <small>찍음</small>':''}</button></li>`};
+  if(!n&&pickCls)return tripsOf(pickCls).map(t=>{const ps=t.places.map(p=>by.get(p.id)).filter(Boolean);
+    return ps.length?`<li class="pick-h pick-trip">${esc(t.dest)}${KIND[t.kind]?' · '+KIND[t.kind]:''}</li>`+ps.map(p=>row(p,p.area)).join(''):''}).join('')||'<li class="note pick-h">이 반에는 장소가 없어요.</li>';
   let list,head='';
   if(n)list=idx.filter(p=>normQ(p.ko+' '+p.jp+' '+p.dest+' '+p.area).includes(n)).slice(0,40);
-  else{const by=new Map(idx.map(p=>[p.id,p]));list=visitRows().map(([,,id])=>by.get(id)).filter(Boolean).slice(0,15);head=list.length?'<li class="note pick-h">내 스탬프북에서 최근에 찍은 곳</li>':''}
-  if(!list.length)return `<li class="note pick-h">${n?'맞는 장소가 없어요. 아래에서 직접 적어 찍을 수 있어요.':'장소 이름이나 연수지 이름으로 찾아보세요.'}</li>`;
-  return head+list.map(p=>{const on=mine.has(p.id);return `<li><button type="button" data-pick="${esc(p.id)}"${on?' disabled':''}>${dot(p.cls)}<b>${esc(p.ko)}</b> <span class="note">${esc(p.dest)}</span>${on?' <small>찍음</small>':''}</button></li>`}).join('');
+  else{list=visitRows().map(([,,id])=>by.get(id)).filter(Boolean).slice(0,15);head=list.length?'<li class="note pick-h">내 스탬프북에서 최근에 찍은 곳 · 반을 누르면 반별 목록</li>':''}
+  if(!list.length)return `<li class="note pick-h">${n?'맞는 장소가 없어요. 아래에서 직접 적어 찍을 수 있어요.':'반을 누르거나 장소·연수지 이름으로 찾아보세요.'}</li>`;
+  return head+list.map(p=>row(p)).join('');
 }
 function askPick(){
-  justIn=new Set();
+  justIn=new Set();pickCls='';
   openDlg(`<h3>장소 찍기</h3><form id="pqPick" class="pform" autocomplete="off">
     <label>날짜<input type="date" name="d" value="${esc(defaultDay(P.room))}"></label>
+    <div class="pick-cls" role="group" aria-label="반별로 보기">${CLS.map(c=>`<button type="button" class="chip" data-pc="${c.id}" style="${clsVars(c.id)}" aria-pressed="false">${esc(c.ko)}</button>`).join('')}</div>
     <input type="search" name="q" placeholder="장소·연수지 이름으로 찾기" aria-label="장소 찾기" autofocus>
     <ul class="pick" id="pqList">${pickList('')}</ul>
     <details><summary>목록에 없는 장소 직접 적기</summary><div class="pform" style="margin-top:8px">
@@ -258,6 +267,9 @@ function askSettings(){
 
 /* ---------- 창 안의 버튼·폼 ---------- */
 function dlgClick(e){
+  /* 반 버튼: 누르면 그 반 목록, 한 번 더 누르면 처음(최근 찍은 곳)으로. 검색어는 비운다 */
+  const pc=e.target.closest('[data-pc]');
+  if(pc&&$('pqPick')){setPickCls(pickCls===pc.dataset.pc?'':pc.dataset.pc);$('pqPick').q.value='';const l=$('pqList');l.innerHTML=pickList('');l.scrollTop=0;return}
   const pk=e.target.closest('[data-pick]');
   if(pk&&$('pqPick')){const pl=placeIndex().find(p=>p.id===pk.dataset.pick);if(pl)stampPick(pl,$('pqPick').d.value);return}
   const kb=e.target.closest('[data-kick]');

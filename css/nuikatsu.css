@@ -43,8 +43,8 @@
 /* ---------- 고기만두 (이스터에그 입구) ---------- */
 .bun{cursor:pointer;opacity:.88;transition:opacity .2s}
 .bun:hover,.bun:focus-visible{opacity:1;outline:none}
-.bun .bun-b{fill:#eac48c;stroke:#a8743a;stroke-width:.9}
-.bun .bun-p{fill:none;stroke:#a8743a;stroke-width:.9;stroke-linecap:round}
+.bun .bun-b{fill:#f8e4c2;stroke:#d2ad78;stroke-width:.9}
+.bun .bun-p{fill:none;stroke:#d2ad78;stroke-width:.9;stroke-linecap:round}
 .bun .bun-bite{fill:var(--sea)}
 .bun .bun-s{fill:none;stroke:#fff;stroke-width:.9;stroke-linecap:round;opacity:.0;animation:steam 2.6s ease-in-out infinite}
 .bun .bun-s+.bun-s{animation-delay:1.3s}
