@@ -1,4 +1,4 @@
-// 누이카츠 추천 장소: 일본·한국 지역별 제보 수 지도와 타임라인, 사진 1장, 따봉. 이스터에그(외계 모드)는 alien.js
+// 누이카츠 추천 장소: 일본·한국 지역별 추천 수 지도와 타임라인, 사진 1장, 따봉. 이스터에그(외계 모드)는 alien.js
 import {$,esc} from '../../core/dom.js';
 import {connect} from '../../core/firebase.js';
 import {fmtDate} from '../../core/format.js';
@@ -44,7 +44,7 @@ function drawMap(){
   const m=MAP[S.country],n=counts(),svg=$('map');
   svg.setAttribute('viewBox',m.viewBox);document.body.style.setProperty('--acc',ACC[S.country]);
   const [,, w]=m.viewBox.split(' ').map(Number),R=w/46;
-  svg.innerHTML=(m.deco||'')+m.regions.map(r=>{const k=n[r.id]||0;return `<path class="rg" d="${r.d}"${r.b?` style="--base:${r.b}"`:''} data-r="${r.id}" data-n="${level(k)}" tabindex="0" role="button" aria-pressed="${S.sel===r.id}" aria-label="${esc(r.ko)}, 제보 ${k}곳"><title>${esc(r.ko)} · 제보 ${k}곳</title></path>`}).join('')+(m.over||'')+
+  svg.innerHTML=(m.deco||'')+m.regions.map(r=>{const k=n[r.id]||0;return `<path class="rg" d="${r.d}"${r.b?` style="--base:${r.b}"`:''} data-r="${r.id}" data-n="${level(k)}" tabindex="0" role="button" aria-pressed="${S.sel===r.id}" aria-label="${esc(r.ko)}, 추천 ${k}곳"><title>${esc(r.ko)} · 추천 ${k}곳</title></path>`}).join('')+(m.over||'')+
     badges(m.regions.filter(r=>n[r.id]),n,R).map(([r,x,y])=>{const t=n[r.id]>99?'99+':String(n[r.id]),ph=R*1.2,pw=R*(.75+.55*t.length),px=R*.55,py=-R*1.35;
       return `<g class="bd" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path class="bp" d="${S.country==='pcb'?UFO:PLANE}" transform="${S.country==='pcb'?'':'rotate(45) '}scale(${(R/9.5).toFixed(3)})"/><rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="${(ph/2).toFixed(1)}"/><text x="${(px+pw/2).toFixed(1)}" y="${(py+ph*.72).toFixed(1)}" style="font-size:${(R*.95).toFixed(1)}px">${t}</text></g>`}).join('')+(S.country==='jp'?bunSvg():'');
   const list=m.regions.filter(r=>n[r.id]).sort((a,b)=>n[b.id]-n[a.id]);
@@ -70,11 +70,11 @@ function postHtml(p){
 function drawList(){
   const all=(S.posts[S.country]||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
   const shown=S.sel?all.filter(p=>p.region===S.sel):all.slice(0,12);
-  $('sideTitle').textContent=S.sel?`${rname(S.country,S.sel)} · 제보 ${shown.length}곳`:'타임라인';
+  $('sideTitle').textContent=S.sel?`${rname(S.country,S.sel)} · 추천 ${shown.length}곳`:'타임라인';
   $('allBtn').hidden=!S.sel;
   if(S.err[S.country]){$('tl').innerHTML=`<li class="empty">${esc(S.err[S.country])}</li>`;return}
   if(!S.posts[S.country]){$('tl').innerHTML='<li class="empty">불러오는 중…</li>';return}
-  $('tl').innerHTML=shown.length?shown.map(postHtml).join(''):`<li class="empty">${S.sel?`아직 ${esc(rname(S.country,S.sel))} 제보가 없어요. 첫 제보를 남겨 주세요!`:S.country==='pcb'?'아직 지구인의 제보가 없어요. 첫 외계 여행지를 알려 주세요!':'아직 제보가 없어요. 첫 제보를 남겨 주세요!'}</li>`;
+  $('tl').innerHTML=shown.length?shown.map(postHtml).join(''):`<li class="empty">${S.sel?`아직 ${esc(rname(S.country,S.sel))} 추천이 없어요. 첫 추천을 남겨 주세요!`:S.country==='pcb'?'아직 지구인의 제보가 없어요. 첫 외계 여행지를 알려 주세요!':'아직 추천이 없어요. 첫 추천을 남겨 주세요!'}</li>`;
   loadPhotos(shown.filter(p=>p.hasPhoto));
 }
 
@@ -90,14 +90,14 @@ async function loadPhotos(list){
 function render(){
   document.querySelectorAll('#country button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.country));
   const all=S.posts[S.country];
-  $('sum').textContent=S.err[S.country]?'':all?`${NAME[S.country]} 제보 ${all.length}곳 · ${Object.keys(counts()).length}개 지역`:'불러오는 중…';
+  $('sum').textContent=S.err[S.country]?'':all?`${NAME[S.country]} 추천 ${all.length}곳 · ${Object.keys(counts()).length}개 지역`:'불러오는 중…';
   drawMap();drawList();
 }
 
 async function load(c){
   if(S.posts[c]||!api)return;
   try{S.posts[c]=await api.list('nuikatsu',{where:['country',c]});delete S.err[c]}
-  catch(e){S.err[c]=/permission/.test(e&&e.code||'')?'아직 제보지를 준비하고 있어요. (보안 규칙 적용 전)':'제보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'}
+  catch(e){S.err[c]=/permission/.test(e&&e.code||'')?'아직 추천 장소를 준비하고 있어요. (보안 규칙 적용 전)':'추천을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'}
   if(c===S.country)render();
 }
 
@@ -109,7 +109,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(
 $('allBtn').addEventListener('click',()=>{S.sel=null;render()});
 $('country').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===S.country)return;S.country=b.dataset.c;S.sel=null;history.replaceState(null,'','#'+S.country);render();load(S.country)});
 
-/* ---------- 제보 폼 ---------- */
+/* ---------- 추천 폼 ---------- */
 const F=$('form'),dlg=$('dlg');
 
 /* 이스터에그(외계 모드)는 alien.js. 지도 그리기·폼에서 쓰는 함수만 받아 온다 */
@@ -120,9 +120,9 @@ F.country.addEventListener('change',()=>fillRegions(F.country.value));
 F.note.addEventListener('input',()=>{document.querySelector('[data-count=note]').textContent=`${F.note.value.length} / 300`});
 F.photo.addEventListener('change',()=>{const f=F.photo.files[0];$('phPrev').innerHTML=f?`<img alt="고른 사진 미리보기" src="${URL.createObjectURL(f)}">`:''});
 function openForm(p){
-  if(!S.uid){toast('Google로 로그인하면 제보할 수 있어요.');$('acct').querySelector('button')?.focus();return}
+  if(!S.uid){toast('Google로 로그인하면 추천할 수 있어요.');$('acct').querySelector('button')?.focus();return}
   S.editing=p||null;F.reset();$('phPrev').innerHTML='';
-  $('formTitle').textContent=p?'제보 수정하기':'장소 추천하기';$('saveBtn').textContent=p?'수정하기':'올리기';
+  $('formTitle').textContent=p?'추천 수정하기':'장소 추천하기';$('saveBtn').textContent=p?'수정하기':'올리기';
   const c=p?p.country:S.country;setCountryOpts(c==='pcb');F.country.value=c;fillRegions(c,p?p.region:S.sel||'');
   $('formTitle').textContent=c==='pcb'?(p?'외계 여행지 제보 고치기':'외계 여행지 제보하기'):$('formTitle').textContent;
   F.name.value=p?p.name:'';F.area.value=p?p.area||'':'';F.note.value=p?p.note||'':'';F.nick.value=p?p.nick||'':getNick();
@@ -158,9 +158,9 @@ F.addEventListener('submit',async e=>{
     }else{
       const id=await api.add('nuikatsu',{...d,uid:S.uid,hasPhoto:!!img});
       let hasPhoto=!!img;
-      if(img){try{await api.set('nuikatsu_photo',id,{img,uid:S.uid});PH.set(id,img)}catch(err){hasPhoto=false;await api.update('nuikatsu',id,{hasPhoto:false}).catch(()=>{});toast('제보는 올렸지만 사진은 올리지 못했어요.')}}
+      if(img){try{await api.set('nuikatsu_photo',id,{img,uid:S.uid});PH.set(id,img)}catch(err){hasPhoto=false;await api.update('nuikatsu',id,{hasPhoto:false}).catch(()=>{});toast('추천은 올렸지만 사진은 올리지 못했어요.')}}
       if(S.posts[d.country])S.posts[d.country].push({id,...d,uid:S.uid,hasPhoto,at:Date.now()});
-      if(hasPhoto||!img)toast('제보했어요. 고마워요!');
+      if(hasPhoto||!img)toast('추천했어요. 고마워요!');
     }
     setNick(d.nick);dlg.close();
     S.country=d.country;S.sel=d.region;history.replaceState(null,'','#'+S.country);render();load(S.country);
@@ -175,7 +175,7 @@ $('tl').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]');if(ed){const p=all.find(x=>x.id===ed.dataset.edit);if(p&&mine(p))openForm(p);return}
   const dl=e.target.closest('[data-del]');if(dl){
     const p=all.find(x=>x.id===dl.dataset.del);if(!p||!canDel(p))return;
-    if(!confirm(say(`‘${p.name}’ 제보를 지울까요? 되돌릴 수 없어요.`)))return;
+    if(!confirm(say(`‘${p.name}’ 추천을 지울까요? 되돌릴 수 없어요.`)))return;
     try{if(p.hasPhoto)await api.del('nuikatsu_photo',p.id).catch(()=>{});await api.del('nuikatsu',p.id);
       S.posts[p.country]=S.posts[p.country].filter(x=>x.id!==p.id);PH.delete(p.id);render();toast('지웠어요.')}
     catch(err){toast(errMsg(err))}
@@ -188,4 +188,4 @@ try{
   const draw=accountUI($('acct'),api,S);draw();
   api.onUser(u=>{S.uid=u?u.uid:null;draw();render()});
   load(S.country);
-}catch(e){S.err[S.country]='제보지에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';render()}
+}catch(e){S.err[S.country]='추천 장소에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';render()}

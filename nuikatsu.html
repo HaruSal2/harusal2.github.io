@@ -5,17 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>누이카츠 추천 장소 · 18TRIP 스탬프북</title>
 <!-- 링크 미리보기(썸네일) -->
-<meta name="description" content="누이와 함께 가기 좋은 곳을 자유롭게 제보해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요.">
+<meta name="description" content="누이와 함께 가기 좋은 곳을 자유롭게 추천해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="18TRIP 스탬프북">
 <meta property="og:title" content="누이카츠 추천 장소 · 18TRIP 스탬프북">
-<meta property="og:description" content="누이와 함께 가기 좋은 곳을 자유롭게 제보해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요.">
+<meta property="og:description" content="누이와 함께 가기 좋은 곳을 자유롭게 추천해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요.">
 <meta property="og:url" content="https://harusal2.github.io/nuikatsu.html">
 <meta property="og:image" content="https://harusal2.github.io/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="형광 연두 하늘에서 흰 비행기가 구름 사이를 날아가는 18TRIP 스탬프북 그림">
 <meta name="twitter:card" content="summary_large_image">
+<!-- 탭 아이콘 (형광 연두 비행기) -->
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{const t=localStorage.getItem('18trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+JP:wght@400;700&display=swap">
@@ -43,7 +47,7 @@
   <div>
     <a class="back" href="./">← 스탬프북으로</a>
     <h1>누이카츠 추천 장소</h1>
-    <p>누이와 함께 가기 좋은 곳을 자유롭게 제보해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요. 지도에서 지역을 누르면 그 지역 제보가 시간순으로 보여요.</p>
+    <p>누이와 함께 가기 좋은 곳을 자유롭게 추천해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요. 지도에서 지역을 누르면 그 지역 추천이 시간순으로 보여요.</p>
   </div>
   <div class="acct" id="acct"></div>
 </div></header>
@@ -55,13 +59,13 @@
   </div>
   <p class="note sum" id="sum">불러오는 중…</p>
   <div class="layout">
-    <section class="mapbox" aria-label="지역별 제보 수 지도">
+    <section class="mapbox" aria-label="지역별 추천 수 지도">
       <svg id="map" role="group" aria-label="지역 지도"></svg>
-      <div class="legend" aria-hidden="true">제보 수 <i style="background:var(--land)"></i>0 <i class="l1"></i>1 <i class="l2"></i>2~3 <i class="l3"></i>4~6 <i class="l4"></i>7+</div>
-      <div class="chips" id="chips" role="group" aria-label="제보가 있는 지역"></div>
+      <div class="legend" aria-hidden="true">추천 수 <i style="background:var(--land)"></i>0 <i class="l1"></i>1 <i class="l2"></i>2~3 <i class="l3"></i>4~6 <i class="l4"></i>7+</div>
+      <div class="chips" id="chips" role="group" aria-label="추천이 있는 지역"></div>
     </section>
     <section aria-live="polite">
-      <div class="side-head"><h2 id="sideTitle">타임라인</h2><button class="btn ghost sm" type="button" id="allBtn" hidden>전체 최근 제보 보기</button></div>
+      <div class="side-head"><h2 id="sideTitle">타임라인</h2><button class="btn ghost sm" type="button" id="allBtn" hidden>전체 최근 추천 보기</button></div>
       <ol class="tl" id="tl"></ol>
     </section>
   </div>
@@ -87,7 +91,7 @@
   </form>
 </dialog>
 <div id="warp" aria-live="assertive"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="beam" d="M46,58L74,58L96,120L24,120Z"/><g class="ufo"><path d="M44,44C44,30 76,30 76,44Z" fill="#c9f7ff" opacity=".9"/><path d="M24,50C24,42 96,42 96,50C96,58 24,58 24,50Z" fill="#ff32c8"/><circle cx="40" cy="50" r="2.4" fill="#fff"/><circle cx="60" cy="52" r="2.4" fill="#fff"/><circle cx="80" cy="50" r="2.4" fill="#fff"/></g></svg><p id="warpMsg" style="margin:0"></p></div>
-<dialog id="photoDlg" aria-label="사진 크게 보기"><img id="bigImg" alt="제보 사진"><div class="drow" style="margin-top:12px"><button class="btn ghost" type="button" data-close>닫기</button></div></dialog>
+<dialog id="photoDlg" aria-label="사진 크게 보기"><img id="bigImg" alt="추천 사진"><div class="drow" style="margin-top:12px"><button class="btn ghost" type="button" data-close>닫기</button></div></dialog>
 
 <script type="module" src="js/pages/nuikatsu/main.js"></script>
 </body>

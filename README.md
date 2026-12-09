@@ -9,7 +9,7 @@
 - 누이카츠 추천 장소(`nuikatsu.html`): 일본·한국 지역별 제보 수 지도, 지역별 타임라인, 사진 1장
 - 건의·후기함(`board.html`): 세계 지도에 비행기를 띄워 180자 메모 남기기
 - 연수지 제보함(`spots.html`): 세계 지도(일본·한국 확대)에 장소를 찍어 제보, 관리자가 승인하면 스탬프북 해당 반 목록에 ‘제보로 추가된 장소’로 들어감
-- 누이카츠 제보지·건의함·연수지 제보함에 따봉(로그인한 사람만)
+- 누이카츠 추천 장소·건의함·연수지 제보함에 따봉(로그인한 사람만)
 
 `firestore.rules`는 Firebase 콘솔 > Firestore > 규칙에 넣는 보안 규칙입니다. 규칙 파일이 바뀌면 콘솔에 다시 게시해야 동작합니다.
 
@@ -24,6 +24,7 @@ index.html  nuikatsu.html  board.html  spots.html  references.html   페이지(�
 config.js                     Firebase 설정값과 관리자 계정 ID
 firestore.rules               Firestore 보안 규칙
 og.jpg                        링크 보낼 때 뜨는 썸네일 (1200×630, 각 페이지 head 의 og:image)
+favicon.svg  favicon-32.png  apple-touch-icon.png   탭 아이콘(형광 연두 비행기), 홈 화면 아이콘
 
 css/
   base.css                    모든 페이지 공통: 색 토큰(라이트/다크), 기본 글꼴
@@ -56,7 +57,7 @@ js/
       stamps.js  card.js      도장 디자인(화면), 순례 카드(캔버스)
       tlimage.js              방문 타임라인 이미지 내보내기(캔버스)
       ui.js  sync.js          창·토스트, 계정 동기화·사진 올리기
-    nuikatsu/main.js  nuikatsu/alien.js  nuikatsu/alienlang.js   누이카츠 제보지, 이스터에그, 외계어
+    nuikatsu/main.js  nuikatsu/alien.js  nuikatsu/alienlang.js   누이카츠 추천 장소, 이스터에그, 외계어
     board.js  spots.js        건의·후기함, 연수지 제보함
 
 tests/                        회귀 테스트 (사이트에는 쓰이지 않음)

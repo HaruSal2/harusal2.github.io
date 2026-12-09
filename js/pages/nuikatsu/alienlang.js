@@ -18,23 +18,23 @@ const EN={...PLACE,
   /* 머리·바닥 (alien.js 의 ALIEN 문구 포함) */
   '외계별 여행지 제보지 · 프록시마 켄타우리 b':'Alien Travel Spot Reports · Proxima Centauri b',
   '외계별 여행지 제보지':'Alien Travel Spot Reports',
-  '삐리. 여기는 프록시마 켄타우리 b, 지구에서 4.24광년. 한쪽은 늘 낮이고 한쪽은 늘 밤이에요. 1년이 11.2일이라 생일이 자주 와요. 누이와 함께 가 보고 싶은 외계 여행지를 제보해 주세요.':
-    'Beep. This is Proxima Centauri b, 4.24 light-years from Earth. One side is always day and the other is always night. A year here is just 11.2 days, so birthdays come around a lot. Tell us about alien travel spots you want to visit with your nui.',
+  '삐리. 여기는 네타로의 고향 프록시마 켄타우리 b, 지구에서 4.24광년. 한쪽은 늘 낮이고 한쪽은 늘 밤이에요. 1년이 11.2일이라 생일이 자주 와요.':
+    "Beep. This is Proxima Centauri b, Netaro's hometown, 4.24 light-years from Earth. One side is always day and the other is always night. A year here is just 11.2 days, so birthdays come around a lot.",
   '외계 제보도 누구나 볼 수 있어요. 새로고침하거나 페이지를 나가면 지구로 돌아가요.':"Alien reports are open to everyone too. Refresh or leave this page and you'll be back on Earth.",
   '← 스탬프북으로':'← Back to the stamp book',
   '연수지 제보함 →':'Trip spot reports →','건의·후기함 →':'Suggestions & reviews →','참고 자료 →':'References →',
   'Google로 로그인':'Sign in with Google','로그인됨':'Signed in','관리자로 로그인됨':'Signed in as admin','로그아웃':'Sign out','연결 중…':'Connecting…',
   /* 지도·목록 */
   '🌏 지구로 돌아가기':'🌏 Back to Earth','＋ 외계 여행지 제보하기':'＋ Report an alien travel spot','＋ 장소 추천하기':'＋ Recommend a spot',
-  '불러오는 중…':'Loading…','제보 수':'Reports','타임라인':'Timeline','전체 최근 제보 보기':'See all latest reports',
+  '불러오는 중…':'Loading…','추천 수':'Spots','타임라인':'Timeline','전체 최근 추천 보기':'See all latest spots',
   '아직 지구인의 제보가 없어요. 첫 외계 여행지를 알려 주세요!':'No reports from Earthlings yet. Tell us about the first alien travel spot!',
-  '아직 제보가 없어요. 첫 제보를 남겨 주세요!':'No reports yet. Be the first to leave one!',
+  '아직 추천이 없어요. 첫 추천을 남겨 주세요!':'No spots yet. Be the first to share one!',
   '방금':'Just now','수정됨':'Edited','익명 주임':'Anonymous Chief','수정':'Edit','삭제':'Delete',
   '좌표: 지구에서 4.24광년':'Coordinates: 4.24 light-years from Earth',
   '따봉':'Thumbs-up','따봉 취소':'Take back thumbs-up','로그인하면 따봉을 누를 수 있어요':'Sign in to give a thumbs-up',
   /* 제보 폼 */
   '외계 여행지 제보하기':'Report an alien travel spot','외계 여행지 제보 고치기':'Edit your alien travel spot',
-  '장소 추천하기':'Recommend a spot','제보 수정하기':'Edit your report',
+  '장소 추천하기':'Recommend a spot','추천 수정하기':'Edit your spot',
   '나라':'Country','지역':'Region','장소 이름':'Place name','주소·찾아가는 법':'Address · how to get there','(선택)':'(optional)',
   '추천 포인트':"Why it's great",'사진 1장':'1 photo','올린 사진 지우기':'Remove the uploaded photo','닉네임':'Nickname',
   '(선택, 비우면 ‘익명 주임’)':'(optional; ‘Anonymous Chief’ if left blank)',
@@ -42,26 +42,26 @@ const EN={...PLACE,
   '취소':'Cancel','올리기':'Post','수정하기':'Save','지역을 골라 주세요':'Choose a region','닫기':'Close',
   /* 알림 */
   '프록시마 켄타우리 b에 도착했어요.':'Arrived at Proxima Centauri b.',
-  'Google로 로그인하면 제보할 수 있어요.':'Sign in with Google to post a report.',
+  'Google로 로그인하면 추천할 수 있어요.':'Sign in with Google to share a spot.',
   'Google로 로그인하면 따봉을 누를 수 있어요.':'Sign in with Google to give a thumbs-up.',
   '지역을 골라 주세요.':'Please choose a region.','장소 이름을 적어 주세요.':'Please write the place name.',
-  '사진을 줄이는 중…':'Shrinking the photo…','수정했어요.':'Edited.','지웠어요.':'Deleted.','제보했어요. 고마워요!':'Reported. Thank you!',
-  '제보는 올렸지만 사진은 올리지 못했어요.':"The report is up, but the photo didn't make it.",
+  '사진을 줄이는 중…':'Shrinking the photo…','수정했어요.':'Edited.','지웠어요.':'Deleted.','추천했어요. 고마워요!':'Shared. Thank you!',
+  '추천은 올렸지만 사진은 올리지 못했어요.':"The report is up, but the photo didn't make it.",
   '사진이 너무 커요. 다른 사진을 골라 주세요.':'That photo is too big. Please pick another one.',
   '권한이 없어 처리하지 못했습니다. (보안 규칙 확인 필요)':"No permission, so that didn't go through. (Check the security rules)",
-  '아직 제보지를 준비하고 있어요. (보안 규칙 적용 전)':'The report board is still being set up. (Security rules not applied yet)',
-  '제보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.':"Couldn't load the reports. Please try again in a moment.",
-  '제보지에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.':"Couldn't connect to the report board. Please try again in a moment.",
+  '아직 추천 장소를 준비하고 있어요. (보안 규칙 적용 전)':'The spot board is still being set up. (Security rules not applied yet)',
+  '추천을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.':"Couldn't load the spots. Please try again in a moment.",
+  '추천 장소에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.':"Couldn't connect to the spot board. Please try again in a moment.",
 };
 /* 숫자나 이름이 끼는 문구. U(x): 사람이 쓴 글·오류 코드(뒤집지 않음), P(x): 지역·나라 이름 */
 const U=s=>'\u0001'+String(s).replace(/[\u0001\u0002]/g,'')+'\u0002';
 const P=s=>PLACE[s]??U(s);
 const many=(n,w)=>`${n} ${w}${+n===1?'':'s'}`;
 const RULES=[
-  [/^(.+) 제보 (\d+)곳 · (\d+)개 지역$/,(c,n,m)=>`${P(c)}: ${many(n,'report')} in ${many(m,'region')}`],
-  [/^(.+) · 제보 (\d+)곳$/,(r,n)=>`${P(r)} · ${many(n,'report')}`],
-  [/^아직 (.+) 제보가 없어요\. 첫 제보를 남겨 주세요!$/,r=>`No reports for ${P(r)} yet. Be the first to leave one!`],
-  [/^‘(.+)’ 제보를 지울까요\? 되돌릴 수 없어요\.$/,x=>`Delete the report ‘${U(x)}’? This can't be undone.`],
+  [/^(.+) 추천 (\d+)곳 · (\d+)개 지역$/,(c,n,m)=>`${P(c)}: ${many(n,'spot')} in ${many(m,'region')}`],
+  [/^(.+) · 추천 (\d+)곳$/,(r,n)=>`${P(r)} · ${many(n,'spot')}`],
+  [/^아직 (.+) 추천이 없어요\. 첫 추천을 남겨 주세요!$/,r=>`No spots in ${P(r)} yet. Be the first to share one!`],
+  [/^‘(.+)’ 추천을 지울까요\? 되돌릴 수 없어요\.$/,x=>`Delete the spot ‘${U(x)}’? This can't be undone.`],
   [/^처리하지 못했습니다(?: \((.+)\))?\.$/,c=>`That didn't go through${c?` (${U(c)})`:''}.`],
   [/^로그인하지 못했습니다: (.*)$/,c=>`Couldn't sign in: ${U(c)}`],
 ];
