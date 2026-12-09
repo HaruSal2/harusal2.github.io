@@ -17,8 +17,8 @@
 .grid{stroke:color-mix(in srgb,var(--landline) 45%,transparent);stroke-width:.5;stroke-dasharray:2 4;fill:none}
 .pl{cursor:pointer}
 .pl .hit{fill:transparent}
-.pl path{fill:var(--lime);stroke:var(--lime-ink);stroke-width:1.3;stroke-linejoin:round;transition:transform .15s}
-.pl.mine path{stroke-width:2.2}
+.pl path{fill:var(--plane);stroke:var(--bg);stroke-width:1.3;stroke-linejoin:round;paint-order:stroke;transition:transform .15s}
+.pl.mine path{stroke:var(--ink);stroke-width:1.6}
 .pl:hover path,.pl:focus-visible path{transform:scale(1.35)}
 .pl:focus-visible{outline:none}
 .pl:focus-visible .hit{stroke:var(--ink);stroke-width:2}
@@ -62,7 +62,7 @@
     <p class="note" id="sum" style="margin:0">불러오는 중…</p>
   </div>
   <div class="mapwrap" id="mapwrap"><svg id="map" aria-label="세계 지도. 누르면 그 자리에 비행기를 띄울 수 있어요"></svg></div>
-  <p class="note hint"><span class="key"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path fill="var(--lime)" stroke="var(--lime-ink)" stroke-width="1.3"/></svg>건의·후기 비행기</span><span id="loginHint"></span></p>
+  <p class="note hint"><span class="key"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path fill="var(--plane)"/></svg>건의·후기 비행기</span><span id="loginHint"></span></p>
 
   <section class="cols" aria-labelledby="listTitle">
     <h2 id="listTitle">최근 메모</h2>
@@ -88,10 +88,9 @@
 <dialog id="view" aria-labelledby="viewTitle"><div id="viewBody"></div><div class="drow" id="viewAct" style="margin-top:16px"></div></dialog>
 
 <script type="module">
-import {$,esc,fmtDate,getNick,setNick,toast,connect,accountUI,errMsg} from './common.js';
+import {$,esc,fmtDate,getNick,setNick,toast,connect,accountUI,errMsg,PLANE} from './common.js';
 import {WORLD} from './maps-world.js';
 
-const PLANE='M0,-10C1.2,-10 1.8,-8.6 1.8,-6.8L1.8,-3L9.8,1.6L9.8,3.8L1.8,1.4L1.8,5L4.4,7L4.4,8.8L0,7.6L-4.4,8.8L-4.4,7L-1.8,5L-1.8,1.4L-9.8,3.8L-9.8,1.6L-1.8,-3L-1.8,-6.8C-1.8,-8.6 -1.2,-10 0,-10Z';
 document.querySelectorAll('.key path').forEach(p=>p.setAttribute('d',PLANE));
 const KIND={idea:'건의',review:'후기'},MAX=180;
 const S={uid:null,items:null,err:'',filter:'all',editing:null,pending:null};

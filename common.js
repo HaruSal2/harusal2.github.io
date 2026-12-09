@@ -3,6 +3,7 @@ import {FIREBASE_CONFIG,ADMIN_UID} from './config.js';
 
 export const $=id=>document.getElementById(id);
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const PLANE='M0,-10C1.2,-10 1.8,-8.6 1.8,-6.8L1.8,-3L9.8,1.6L9.8,3.8L1.8,1.4L1.8,5L4.4,7L4.4,8.8L0,7.6L-4.4,8.8L-4.4,7L-1.8,5L-1.8,1.4L-9.8,3.8L-9.8,1.6L-1.8,-3L-1.8,-6.8C-1.8,-8.6 -1.2,-10 0,-10Z';
 export const IMGRE=/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 export const fmtDate=ms=>{if(!ms)return '';const d=new Date(ms);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
 export const NICK_KEY='18trip-nick';

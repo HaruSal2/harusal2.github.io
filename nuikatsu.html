@@ -25,8 +25,9 @@
 .rg[aria-pressed=true]{stroke:var(--ink);stroke-width:2.2}
 .rg:focus-visible{outline:none;stroke:var(--ink);stroke-width:2.6}
 .bd{pointer-events:none}
-.bd circle{fill:var(--ink);stroke:var(--bg);stroke-width:1.2}
-.bd text{fill:var(--bg);font:700 10px SUIT,sans-serif;text-anchor:middle}
+.bd .bp{fill:var(--plane);stroke:var(--bg);stroke-width:1.4;stroke-linejoin:round;paint-order:stroke}
+.bd rect{fill:var(--ink)}
+.bd text{fill:var(--bg);font-family:SUIT,sans-serif;font-weight:700;text-anchor:middle}
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid var(--landline)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -105,7 +106,7 @@
 <dialog id="photoDlg" aria-label="사진 크게 보기"><img id="bigImg" alt="제보 사진"><div class="drow" style="margin-top:12px"><button class="btn ghost" type="button" data-close>닫기</button></div></dialog>
 
 <script type="module">
-import {$,esc,IMGRE,fmtDate,getNick,setNick,shrink,toast,connect,accountUI,errMsg} from './common.js';
+import {$,esc,IMGRE,fmtDate,getNick,setNick,shrink,toast,connect,accountUI,errMsg,PLANE} from './common.js';
 import {JP,KR} from './maps-jk.js';
 
 const MAP={jp:JP,kr:KR},ACC={jp:'var(--lime)',kr:'var(--lime)'},NAME={jp:'일본',kr:'한국'};
@@ -125,7 +126,7 @@ function counts(){const m={};for(const p of S.posts[S.country]||[])m[p.region]=(
 
 /* 이웃 지역 숫자 배지가 겹치면 큰 수부터 자리를 잡고 나머지는 비켜 세움 */
 function badges(list,n,R){
-  const placed=[],D=R*2.15;
+  const placed=[],D=R*2.6;
   for(const r of list.slice().sort((a,b)=>n[b.id]-n[a.id])){
     let [x,y]=r.c;
     for(let t=0;t<12;t++){
@@ -143,7 +144,8 @@ function drawMap(){
   svg.setAttribute('viewBox',m.viewBox);document.body.style.setProperty('--acc',ACC[S.country]);
   const [,, w]=m.viewBox.split(' ').map(Number),R=w/46;
   svg.innerHTML=m.regions.map(r=>{const k=n[r.id]||0;return `<path class="rg" d="${r.d}" data-r="${r.id}" data-n="${level(k)}" tabindex="0" role="button" aria-pressed="${S.sel===r.id}" aria-label="${esc(r.ko)}, 제보 ${k}곳"><title>${esc(r.ko)} · 제보 ${k}곳</title></path>`}).join('')+
-    badges(m.regions.filter(r=>n[r.id]),n,R).map(([r,x,y])=>`<g class="bd" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${R}"/><text dy="${R*.36}" style="font-size:${R*1.15}px">${n[r.id]>99?'99+':n[r.id]}</text></g>`).join('');
+    badges(m.regions.filter(r=>n[r.id]),n,R).map(([r,x,y])=>{const t=n[r.id]>99?'99+':String(n[r.id]),ph=R*1.2,pw=R*(.75+.55*t.length),px=R*.55,py=-R*1.35;
+      return `<g class="bd" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path class="bp" d="${PLANE}" transform="rotate(45) scale(${(R/9.5).toFixed(3)})"/><rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="${(ph/2).toFixed(1)}"/><text x="${(px+pw/2).toFixed(1)}" y="${(py+ph*.72).toFixed(1)}" style="font-size:${(R*.95).toFixed(1)}px">${t}</text></g>`}).join('');
   const list=m.regions.filter(r=>n[r.id]).sort((a,b)=>n[b.id]-n[a.id]);
   $('chips').innerHTML=list.length?list.map(r=>`<button type="button" data-r="${r.id}" aria-pressed="${S.sel===r.id}">${esc(r.ko)}<small>${n[r.id]}</small></button>`).join(''):'';
   document.querySelectorAll('.legend i[class]').forEach((el,i)=>el.style.background=`color-mix(in srgb,${ACC[S.country]} ${[35,60,85,100][i]}%,var(--land))`);
