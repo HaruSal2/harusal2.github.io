@@ -21,6 +21,7 @@ const TXT=()=>({title:document,h1:document.querySelector('.top h1'),lead:documen
 function loadOrbit(){
   if(document.getElementById('orbitFont'))return;
   const l=document.createElement('link');l.id='orbitFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Orbit&display=swap';document.head.appendChild(l);
+  document.fonts?.load('16px Xeno036').catch(()=>{});   // 워프하는 동안 외계어 글꼴도 미리 받아 둔다
 }
 
 /* page: 누이카츠 페이지가 넘겨주는 상태와 함수 {S, F(제보 폼), render, load, drawMap} */
@@ -29,6 +30,7 @@ export function setupAlien({S,F,render,load,drawMap}){
   /* 외계어 ↔ 한국어. 버튼 글은 늘 한국어로 둔다 */
   function setLang(alien){
     if(alien)xeno.start();else xeno.stop();
+    document.body.classList.toggle('xeno',alien);   // 외계어 글꼴은 외계어일 때만
     $('langBtn').textContent=alien?'한국어로 바꾸기':'👽 외계어로 바꾸기';
   }
   function bunSvg(){
@@ -53,7 +55,7 @@ export function setupAlien({S,F,render,load,drawMap}){
     sel.closest('label').hidden=pcb;
   }
   function setMode(alien){
-    if(!alien)xeno.stop();   // 외계어였으면 한국어로 먼저 돌려놓고 지구 문구로
+    if(!alien){xeno.stop();document.body.classList.remove('xeno')}   // 외계어였으면 한국어로 먼저 돌려놓고 지구 문구로
     const t=TXT();
     if(alien){for(const k in t)EARTH[k]=k==='title'?document.title:t[k].textContent;S.prev=S.country}
     for(const k in t){const v=alien?ALIEN[k]:EARTH[k];if(v==null)continue;if(k==='title')document.title=v;else t[k].textContent=v}

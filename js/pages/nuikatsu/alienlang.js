@@ -22,7 +22,6 @@ const EN={...PLACE,
     "Beep. This is Proxima Centauri b, Netaro's hometown, 4.24 light-years from Earth. One side is always day and the other is always night. A year here is just 11.2 days, so birthdays come around a lot.",
   '외계 제보도 누구나 볼 수 있어요. 새로고침하거나 페이지를 나가면 지구로 돌아가요.':"Alien reports are open to everyone too. Refresh or leave this page and you'll be back on Earth.",
   '← 스탬프북으로':'← Back to the stamp book',
-  '팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다.':'An unofficial fan-made site, not the official website.',
   '연수지 제보함 →':'Trip spot reports →','건의·후기함 →':'Suggestions & reviews →','참고 자료 →':'References →',
   'Google로 로그인':'Sign in with Google','로그인됨':'Signed in','관리자로 로그인됨':'Signed in as admin','로그아웃':'Sign out','연결 중…':'Connecting…',
   /* 지도·목록 */
@@ -70,10 +69,12 @@ const RULES=[
 /* 영어 문장을 뒤에서부터 쓴다. 숫자·사람이 쓴 글은 뒤집지 않고 자리만 옮기며, 괄호·따옴표는 거울처럼 바꾼다.
    맨 앞의 ←·＋·🌏, 맨 뒤의 → 는 누를 곳 표시라 제자리에 둔다 */
 const MIRROR={'(':')',')':'(','[':']',']':'[','‘':'’','’':'‘','“':'”','”':'“'};
+/* 외계어 글꼴에 없는 대문자(J는 빈 글자, V~Z는 없음)는 소문자로 */
+const LOWER={J:'j',V:'v',W:'w',X:'x',Y:'y',Z:'z'};
 const KEEP=/(\u0001[^\u0002]*\u0002|\d+(?:[.,:]\d+)*)/;
 export function backward(s){
   const [,head='',body,tail='']=s.match(/^([←＋🌏]\s*)?([\s\S]*?)(\s*→)?$/u);
-  return head+body.split(KEEP).map((p,i)=>i%2?p.replace(/[\u0001\u0002]/g,''):[...p].reverse().map(c=>MIRROR[c]||c).join('')).reverse().join('')+tail;
+  return head+body.split(KEEP).map((p,i)=>i%2?p.replace(/[\u0001\u0002]/g,''):[...p].reverse().map(c=>MIRROR[c]||LOWER[c]||c).join('')).reverse().join('')+tail;
 }
 /* 한국어 한 덩어리 → 외계어. 모르는 문구면 null (그대로 둠). 앞뒤 공백은 제자리 */
 export function toAlien(ko){
@@ -85,8 +86,8 @@ export function toAlien(ko){
   return ko.slice(0,lead)+backward(en)+ko.slice(lead+k.length);
 }
 
-/* 바꾸지 않는 곳: 언어 버튼(늘 한국어), 워프 화면, 사람이 쓴 제보 내용(기본 닉네임 '익명 주임'만 바꿈) */
-const SKIP='#langBtn,#warp,script,style';
+/* 바꾸지 않는 곳: 언어 버튼(늘 한국어), 워프 화면, 비공식 안내(.keep-ko, 늘 읽히게), 사람이 쓴 제보 내용(기본 닉네임 '익명 주임'만 바꿈) */
+const SKIP='#langBtn,#warp,.keep-ko,script,style';
 const USER='.post h3,.post p:not(.meta),.post .meta>span:not(.coord)';
 
 /* root 아래 화면 글자를 외계어로 바꾸고, 새로 그려지는 글자도 계속 바꾼다(start). stop 하면 원래 한국어로 */
