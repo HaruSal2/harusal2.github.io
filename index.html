@@ -189,6 +189,7 @@ dialog img{max-width:100%;border-radius:12px;display:block;margin:0 auto}
 .drow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 .toast.show{display:flex}
+.toast.lime{background:rgb(200 255 70 / .72);color:#15190d;padding:12px 20px;border:1px solid rgb(200 255 70 / .9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgb(0 0 0 / .18);font-weight:700;pointer-events:none}
 .toast button{background:none;border:0;color:inherit;font:700 15px SUIT,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 .refs{margin:28px 0 0;padding-top:20px;border-top:1px solid var(--line)}
@@ -782,12 +783,13 @@ $('dlg').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(e.target===$('dlg')||(b&&b.dataset.close)){$('dlg').close();return}
   if(!b)return;
   if(b.dataset.csty){setCardSty(b.dataset.csty);return}
-  if(b.dataset.copy){try{await navigator.clipboard.writeText(shareText());toast('문구를 복사했습니다.',null)}catch(err){toast('복사하지 못했습니다.',null)}}
+  if(b.dataset.copy){try{await navigator.clipboard.writeText(shareText());toast('복사되었습니다.',null,'lime')}catch(err){toast('복사하지 못했습니다.',null)}}
   if(b.dataset.phdel){const [pid,ph]=b.dataset.phdel.split('|');const v=S.visits[pid];if(v){v.ph=(v.ph||[]).filter(x=>x.id!==ph);put('v_'+pid,v);if(FB&&uid)FB.del('users/'+uid+'/photos/'+ph).catch(()=>{});delete PHC[ph];$('dlg').close();render();toast('사진을 지웠습니다.',null)}}
 });
 
 /* ---------- events ---------- */
-function toast(msg,fn){undo=fn;$('toast-t').textContent=msg;$('toast-undo').style.display=fn?'':'none';$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
+function toast(msg,fn,cls){undo=fn;const t=$('toast'),d=document.querySelector('dialog[open]');if(t.parentNode!==(d||document.body))(d||document.body).appendChild(t);t.className='toast show'+(cls?' '+cls:'');$('toast-t').textContent=msg;$('toast-undo').style.display=fn?'':'none';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),cls==='lime'?2200:5000)}
+$('dlg').addEventListener('close',()=>{const t=$('toast');if(t.parentNode!==document.body)document.body.appendChild(t)});
 $('toast-undo').addEventListener('click',()=>{if(undo)undo();undo=null;$('toast').classList.remove('show')});
 const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function go(h){
