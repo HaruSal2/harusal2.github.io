@@ -231,5 +231,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 .refs a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;color:var(--ink)}
 .made{margin:8px 0 0}
 .made span{white-space:nowrap}
+/* 일본어는 이름표가 길어 좁은 화면에서 넘친다: 이름표는 줄바꿈, 계정 이름만 한 줄로 */
+html[lang=ja] .made span{white-space:normal}html[lang=ja] .made a{white-space:nowrap}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;overflow:visible}}
 @media(max-width:600px){.pform .two{grid-template-columns:minmax(0,1fr)}.bigcode{font-size:28px}.row{grid-template-columns:repeat(2,minmax(0,1fr))}.add{grid-template-columns:minmax(0,1fr)}.prefs{justify-content:flex-start}.ev,.tl li.v{grid-template-columns:minmax(0,1fr);gap:4px}}

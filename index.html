@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>18TRIP 스탬프북</title>
+<title data-ja="18TRIP スタンプブック">18TRIP 스탬프북</title>
 <!-- 링크 미리보기(썸네일). og:url 은 넣지 않는다: 카카오톡은 og:url 이 보낸 주소와 다르면 그 주소 기준으로 읽어 미리보기가 꼬인다 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="18TRIP 스탬프북">
@@ -20,6 +20,8 @@
 <script>try{const t=localStorage.getItem('18trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
 /* 첫 화면을 다 그릴 때까지 본문을 숨겨 빈 칸·폼이 잠깐 보이지 않게 (main.js 가 지움, 4초 뒤엔 무조건 보임) */
 document.documentElement.classList.add('booting');setTimeout(()=>document.documentElement.classList.remove('booting'),4000);</script>
+<script>/* 언어(한국어·일본어): js/core/i18n.js 와 같은 순서로 정해 <html lang> 을 먼저. 일본어면 글을 바꿀 때까지 숨김 */
+try{const l=localStorage.getItem('18trip-lang');if(l==='ja'||(!l&&/^ja\b/i.test(navigator.language||''))){document.documentElement.lang='ja';document.documentElement.classList.add('i18n-wait');setTimeout(()=>document.documentElement.classList.remove('i18n-wait'),3000)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/static/woff2/SUIT.css">
@@ -37,8 +39,11 @@ document.documentElement.classList.add('booting');setTimeout(()=>document.docume
 <link rel="modulepreload" href="js/pages/stampbook/model.js">
 <link rel="modulepreload" href="js/pages/stampbook/state.js">
 <link rel="modulepreload" href="js/data/trips.js">
+<link rel="modulepreload" href="js/data/trips.ja.js">
+<link rel="modulepreload" href="js/data/events.ja.js">
 <link rel="modulepreload" href="js/data/events.js">
 <link rel="modulepreload" href="js/data/classes.js">
+<link rel="modulepreload" href="js/core/i18n.js">
 <link rel="modulepreload" href="js/core/firebase.js">
 <link rel="modulepreload" href="js/core/dom.js">
 <link rel="modulepreload" href="config.js">
@@ -48,43 +53,43 @@ document.documentElement.classList.add('booting');setTimeout(()=>document.docume
 <body>
 <header class="band top"><div class="wrap">
   <div>
-    <h1>18TRIP 스탬프북</h1>
+    <h1 data-ja="18TRIP スタンプブック">18TRIP 스탬프북</h1>
   </div>
-  <div class="hr"><div class="total" id="total"></div><div id="acct" class="acct"></div></div>
+  <div class="hr"><div class="total" id="total"></div><button class="lang-sw" id="siteLang" type="button" hidden></button><div id="acct" class="acct"></div></div>
 </div></header>
 
-<section class="band stamps" aria-label="반별 스탬프"><div class="wrap">
-  <div class="prefs"><div class="sty" id="thm" role="group" aria-label="화면 모드">화면<button type="button" data-thm="auto">자동</button><button type="button" data-thm="light">라이트</button><button type="button" data-thm="dark">다크</button></div>
-  <div class="sty" id="sty" role="group" aria-label="도장 모양">도장 모양<button type="button" data-sty="ticket">승차권</button><button type="button" data-sty="passport">여권 도장</button></div></div>
+<section class="band stamps" aria-label="반별 스탬프" data-ja-aria="班ごとのスタンプ"><div class="wrap">
+  <div class="prefs"><div class="sty" id="thm" role="group" aria-label="화면 모드" data-ja-aria="画面モード"><span data-ja="画面">화면</span><button type="button" data-thm="auto" data-ja="自動">자동</button><button type="button" data-thm="light" data-ja="ライト">라이트</button><button type="button" data-thm="dark" data-ja="ダーク">다크</button></div>
+  <div class="sty" id="sty" role="group" aria-label="도장 모양" data-ja-aria="スタンプの形"><span data-ja="スタンプの形">도장 모양</span><button type="button" data-sty="ticket" data-ja="乗車券">승차권</button><button type="button" data-sty="passport" data-ja="パスポートスタンプ">여권 도장</button></div></div>
   <div class="row" id="stamps"></div>
-  <nav class="tabs" id="tabs" aria-label="보기"></nav>
+  <nav class="tabs" id="tabs" aria-label="보기" data-ja-aria="表示"></nav>
 </div></section>
 
 <main class="band page" id="page"><div class="wrap grid" id="grid">
   <aside class="side" id="info"></aside>
   <div>
-    <div class="tools" role="group" aria-label="필터" id="filters"></div>
+    <div class="tools" role="group" aria-label="필터" data-ja-aria="フィルター" id="filters"></div>
     <div id="view"></div>
     <form class="add card" id="add" autocomplete="off">
-      <h3>스토리에서 본 장소 추가</h3>
-      <select id="f-trip" name="trip" class="wide" aria-label="연수지"></select>
-      <input id="f-name" name="name" placeholder="장소 이름" required maxlength="60">
-      <input id="f-area" name="area" placeholder="지역 (선택, 지도 검색에 쓰여요)" maxlength="60">
-      <input id="f-note" name="note" class="wide" placeholder="몇 화, 어떤 장면에 나왔는지 (선택)" maxlength="160">
-      <button class="btn wide" type="submit">추가</button>
+      <h3 data-ja="ストーリーで見た場所を追加">스토리에서 본 장소 추가</h3>
+      <select id="f-trip" name="trip" class="wide" aria-label="연수지" data-ja-aria="研修地"></select>
+      <input id="f-name" name="name" placeholder="장소 이름" data-ja-ph="場所の名前" required maxlength="60">
+      <input id="f-area" name="area" placeholder="지역 (선택, 지도 검색에 쓰여요)" data-ja-ph="地域（任意、地図検索に使います）" maxlength="60">
+      <input id="f-note" name="note" class="wide" placeholder="몇 화, 어떤 장면에 나왔는지 (선택)" data-ja-ph="何話のどんな場面に出てきたか（任意）" maxlength="160">
+      <button class="btn wide" type="submit" data-ja="追加">추가</button>
     </form>
   </div>
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p id="sync">로그인하지 않으면 체크 기록은 이 브라우저에만 저장됩니다. Google로 로그인하면 계정에 저장돼 어느 기기에서나 이어서 쓸 수 있습니다.</p>
-  <p>팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다. 폐업/공사 중인 곳이 있을 수 있기 때문에 참고하여 방문하고자 하시는 경우에는 반드시 확인 후 방문해주시기 바랍니다.</p>
-  <p class="refs"><a href="references.html">참고 자료 →</a></p>
-  <p class="made"><span>제작 및 문의 - <a href="https://x.com/livesonlyoneday" target="_blank" rel="noopener">@livesonlyoneday</a></span> / <span>검토 및 도움 - <a href="https://x.com/18TRIP_036" target="_blank" rel="noopener">@18TRIP_036</a></span> / <span>외계어 폰트 제공(폰트 디자인) - <a href="https://x.com/18TRIP_036" target="_blank" rel="noopener">@18TRIP_036</a></span></p>
+  <p id="sync" data-ja="ログインしないと、チェックの記録はこのブラウザにだけ保存されます。Googleでログインするとアカウントに保存され、どの端末からでも続けて使えます。">로그인하지 않으면 체크 기록은 이 브라우저에만 저장됩니다. Google로 로그인하면 계정에 저장돼 어느 기기에서나 이어서 쓸 수 있습니다.</p>
+  <p data-ja="ファンが作った非公式ファンサイトで、公式サイトではありません。閉店・工事中の場所もあるため、参考にして訪れる場合は必ず事前に確認してください。">팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다. 폐업/공사 중인 곳이 있을 수 있기 때문에 참고하여 방문하고자 하시는 경우에는 반드시 확인 후 방문해주시기 바랍니다.</p>
+  <p class="refs"><a href="references.html" data-ja="参考資料 →">참고 자료 →</a></p>
+  <p class="made"><span><span data-ja="制作・お問い合わせ">제작 및 문의</span> - <a href="https://x.com/livesonlyoneday" target="_blank" rel="noopener">@livesonlyoneday</a></span> / <span><span data-ja="確認・協力">검토 및 도움</span> - <a href="https://x.com/18TRIP_036" target="_blank" rel="noopener">@18TRIP_036</a></span> / <span><span data-ja="宇宙人語フォント提供（フォントデザイン）">외계어 폰트 제공(폰트 디자인)</span> - <a href="https://x.com/18TRIP_036" target="_blank" rel="noopener">@18TRIP_036</a></span></p>
 </div></footer>
 
 <dialog id="dlg"><div id="dlg-body"></div><div class="drow" id="dlg-act"></div></dialog>
-<div class="toast" id="toast" role="status"><span id="toast-t"></span><button type="button" id="toast-undo">되돌리기</button></div>
+<div class="toast" id="toast" role="status"><span id="toast-t"></span><button type="button" id="toast-undo" data-ja="元に戻す">되돌리기</button></div>
 
 <script type="module" src="js/pages/stampbook/main.js"></script>
 </body>

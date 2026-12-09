@@ -1,9 +1,8 @@
 // 화면 그리기. 상태(st)를 보고 HTML 을 만들어 넣기만 하고, 이벤트 연결은 main.js 에서
 import {$,esc,safeUrl} from '../../core/dom.js';
+import {JA,t as L} from '../../core/i18n.js';
 import {CLS,CO,COL,CT,clsVars} from '../../data/classes.js';
-import {CAT} from '../../data/events.js';
-import {DAYS,KIND} from '../../data/trips.js';
-import {ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,tripsOf,visitRows,whoOf} from './model.js';
+import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,tripsOf,visitRows,whoOf} from './model.js';
 import {P} from './pair.js';
 import {renderPair} from './pairview.js';
 import {stampHtml} from './stamps.js';
@@ -12,19 +11,19 @@ import {st} from './state.js';
 /* 사진: 장소마다 최대 MAXPH장. 목록에는 작은 미리보기(t)만 두고 원본은 계정의 photos 에 따로 */
 export const MAXPH=2,IMGRE=/^data:image\/(jpeg|webp);base64,/;
 export function photoHtml(v){
-  return (v.ph||[]).filter(x=>x&&typeof x==='object'&&/^[\w-]+$/.test(x.id)&&IMGRE.test(x.t)).map(x=>`<button type="button" data-act="photo" data-ph="${x.id}" aria-label="사진 크게 보기"><img src="${x.t}" alt=""></button>`).join('');
+  return (v.ph||[]).filter(x=>x&&typeof x==='object'&&/^[\w-]+$/.test(x.id)&&IMGRE.test(x.t)).map(x=>`<button type="button" data-act="photo" data-ph="${x.id}" aria-label="${L('사진 크게 보기','写真を大きく表示')}"><img src="${x.t}" alt=""></button>`).join('');
 }
 export function placeHtml(p,t){
   const v=st.S.visits[p.id],id=esc(p.id);
-  const ep=p.spot?`<span class="tag t-spot">제보${p.by?' · '+esc(p.by):''}</span>${p.ep?`<span class="tag t-ep">${esc(p.ep)}</span>`:''}`:p.mine?'<span class="tag t-guess">내가 추가</span>':p.ep==='tour'?'<span class="tag t-tour">공식 투어 코스</span>':p.ep?`<span class="tag t-ep">${esc(p.ep)}</span>`:'';
+  const ep=p.spot?`<span class="tag t-spot">${L('제보','投稿')}${p.by?' · '+esc(p.by):''}</span>${p.ep?`<span class="tag t-ep">${esc(p.ep)}</span>`:''}`:p.mine?`<span class="tag t-guess">${L('내가 추가','自分で追加')}</span>`:p.ep==='tour'?`<span class="tag t-tour">${L('공식 투어 코스','公式ツアーのコース')}</span>`:p.ep?`<span class="tag t-ep">${esc(p.ep)}</span>`:'';
   return `<li class="pl${v?' on':''}" data-id="${id}">
-  <button class="chk" data-act="toggle" aria-pressed="${!!v}" aria-label="${esc(p.ko)} 방문 ${v?'취소':'체크'}">${v?'방문':''}</button>
+  <button class="chk" data-act="toggle" aria-pressed="${!!v}" aria-label="${esc(p.ko)} ${v?L('방문 취소','訪問を取り消す'):L('방문 체크','訪問をチェック')}">${v?L('방문','訪問'):''}</button>
   <div><h4>${esc(p.ko)}${p.jp&&p.jp!==p.ko?`<span class="jp">${esc(p.jp)}</span>`:''}</h4>
-  <div>${ep}${p.guess?'<span class="tag t-guess">배경 추정</span>':''}${p.area?`<span class="note">${esc(p.area)}</span>`:''}<a class="map" href="${mapQ(p,t)}" target="_blank" rel="noopener">지도</a></div>
+  <div>${ep}${p.guess?`<span class="tag t-guess">${L('배경 추정','背景の推定')}</span>`:''}${p.area?`<span class="note">${esc(p.area)}</span>`:''}<a class="map" href="${mapQ(p,t)}" target="_blank" rel="noopener">${L('지도','地図')}</a></div>
   ${p.note?`<p>${esc(p.note)}</p>`:''}
-  ${v?`<div class="visit"><label for="d-${id}">방문일</label><input type="date" id="d-${id}" data-act="date" value="${esc(v.d)}"><input type="text" id="m-${id}" data-act="memo" placeholder="메모 (같이 간 사람, 찍은 구도…)" value="${esc(v.m)}" maxlength="200" aria-label="메모"></div>
-  <div class="ph">${photoHtml(v)}${st.uid?((v.ph||[]).length<MAXPH?`<label class="up">사진 추가 (${(v.ph||[]).length}/${MAXPH})<input type="file" accept="image/*" multiple data-act="upload"></label>`:`<span class="note">사진은 장소마다 ${MAXPH}장까지 올릴 수 있어요</span>`):'<span class="note">로그인하면 사진을 붙일 수 있어요</span>'}</div>`:''}
-  ${p.mine?'<div class="visit"><button class="btn ghost" data-act="del">장소 삭제</button></div>':''}
+  ${v?`<div class="visit"><label for="d-${id}">${L('방문일','訪問日')}</label><input type="date" id="d-${id}" data-act="date" value="${esc(v.d)}"><input type="text" id="m-${id}" data-act="memo" placeholder="${L('메모 (같이 간 사람, 찍은 구도…)','メモ（一緒に行った人、撮った構図…）')}" value="${esc(v.m)}" maxlength="200" aria-label="${L('메모','メモ')}"></div>
+  <div class="ph">${photoHtml(v)}${st.uid?((v.ph||[]).length<MAXPH?`<label class="up">${L('사진 추가','写真を追加')} (${(v.ph||[]).length}/${MAXPH})<input type="file" accept="image/*" multiple data-act="upload"></label>`:`<span class="note">${L(`사진은 장소마다 ${MAXPH}장까지 올릴 수 있어요`,`写真は1か所につき${MAXPH}枚までです`)}</span>`):`<span class="note">${L('로그인하면 사진을 붙일 수 있어요','ログインすると写真を付けられます')}</span>`}</div>`:''}
+  ${p.mine?`<div class="visit"><button class="btn ghost" data-act="del">${L('장소 삭제','場所を削除')}</button></div>`:''}
   </div></li>`;
 }
 export function tripHtml(t,list,skipEmpty){
@@ -35,30 +34,33 @@ export function tripHtml(t,list,skipEmpty){
   else if(DAYS[t.id]){
     const used=new Set();
     body=DAYS[t.id].map(([label,ids])=>{const ps=ids.map(i=>list.find(p=>p.id===i)).filter(Boolean);ps.forEach(p=>used.add(p.id));if(!ps.length)return '';
-      return `<div class="day"><b>${esc(label)}</b>${ps.length>1?`<a href="${dirQ(ps,t)}" target="_blank" rel="noopener">이 코스 지도로 보기</a>`:''}</div><ul class="places">${ps.map(p=>placeHtml(p,t)).join('')}</ul>`}).join('');
+      return `<div class="day"><b>${esc(label)}</b>${ps.length>1?`<a href="${dirQ(ps,t)}" target="_blank" rel="noopener">${L('이 코스 지도로 보기','このコースを地図で見る')}</a>`:''}</div><ul class="places">${ps.map(p=>placeHtml(p,t)).join('')}</ul>`}).join('');
     const rest=list.filter(p=>!used.has(p.id));
-    if(rest.length)body+=`<div class="day"><b>그 밖의 장소</b></div><ul class="places">${rest.map(p=>placeHtml(p,t)).join('')}</ul>`;
+    if(rest.length)body+=`<div class="day"><b>${L('그 밖의 장소','そのほかの場所')}</b></div><ul class="places">${rest.map(p=>placeHtml(p,t)).join('')}</ul>`;
   }else body=`<ul class="places">${list.map(p=>placeHtml(p,t)).join('')}</ul>`;
   return `<section class="trip" id="t-${t.id}"><header>
     <span class="kind k-${t.kind}">${KIND[t.kind]}</span>${t.date?`<span class="note">${esc(t.date)}</span>`:''}
     <h3>${esc(t.dest)}${t.title?`<span class="jp">${esc(t.title)}</span>`:''}</h3>
-    ${t.pair?`<p class="meta">페어 <span class="jp">${esc(t.pair)}</span></p>`:''}
+    ${t.pair?`<p class="meta">${L('페어','ペア')} <span class="jp">${esc(t.pair)}</span></p>`:''}
     ${t.info?`<p class="meta">${esc(t.info)}</p>`:''}
     ${t.guess?`<p class="warn">${esc(t.guess)}</p>`:''}
-    ${t.syn?`<details><summary>줄거리 보기 · ${t.spoil?esc(t.spoil):'스포일러 주의'}</summary><p>${esc(t.syn)}</p></details>`:''}
-    ${evs.length?`<p class="rel">관련 오프라인 행사: ${evs.map(e=>`<a href="#events" data-ev="${esc(e.id)}">${esc(e.ko||e.title)}</a> (${ST[evState(e)]})`).join(', ')}</p>`:''}
+    ${t.syn?`<details><summary>${L('줄거리 보기','あらすじを見る')} · ${t.spoil?esc(t.spoil):L('스포일러 주의','ネタバレ注意')}</summary><p>${esc(t.syn)}</p></details>`:''}
+    ${evs.length?`<p class="rel">${L('관련 오프라인 행사','関連リアルイベント')}: ${evs.map(e=>`<a href="#events" data-ev="${esc(e.id)}">${esc(evName(e))}</a> (${ST[evState(e)]})`).join(', ')}</p>`:''}
   </header>${body}</section>`;
 }
 
+/* 행사 이름: 한국어 화면은 한국어 이름(없으면 공식 이름), 일본어 화면은 공식 일본어 이름. 관리 편집은 한국어 화면에서만 */
+const evName=e=>JA?e.title:(e.ko||e.title);
+
 export function renderHead(){
   const ev=every();
-  $('total').innerHTML=`${cnt(ev)} / ${ev.length}<small>곳 방문</small>`;
-  $('stamps').innerHTML=CLS.slice(0,4).map(x=>`<button class="stamp" style="${clsVars(x.id)}" data-cls="${x.id}" aria-current="${st.view==='class'&&x.id===st.cur}" aria-label="${x.ko} 장소 ${allPlaces(x.id).length}곳 중 ${cnt(allPlaces(x.id))}곳 방문">${stampHtml(x)}</button>`).join('');
+  $('total').innerHTML=`${cnt(ev)} / ${ev.length}<small>${L('곳 방문','か所訪問')}</small>`;
+  $('stamps').innerHTML=CLS.slice(0,4).map(x=>`<button class="stamp" style="${clsVars(x.id)}" data-cls="${x.id}" aria-current="${st.view==='class'&&x.id===st.cur}" aria-label="${L(`${x.ko} 장소 ${allPlaces(x.id).length}곳 중 ${cnt(allPlaces(x.id))}곳 방문`,`${x.ko} ${allPlaces(x.id).length}か所中 ${cnt(allPlaces(x.id))}か所訪問`)}">${stampHtml(x)}</button>`).join('');
   $('stamps').dataset.style=st.sty;
   document.querySelectorAll('#sty [data-sty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===st.sty));
   document.querySelectorAll('#thm [data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===st.thm));
   const hp=allPlaces('hama'),now=evList().filter(e=>evState(e)==='now').length,nv=Object.keys(st.S.visits).length;
-  $('tabs').innerHTML=[['hama',`요코하마·기타 성지 <small>${cnt(hp)}/${hp.length}</small>`],['timeline',`방문 타임라인 <small>${nv}</small>`],['pair',`<span aria-hidden="true">👥</span> 페어 연수 타임라인${st.uid&&P.rooms&&P.rooms.length?` <small>${P.rooms.length}</small>`:''}`],['events',`오프라인 행사${now?` <span class="dot" aria-hidden="true"></span><small>진행 중 ${now}</small>`:''}`],['card','순례 카드 만들기']].map(([k,l])=>`<button class="tab" data-tab="${k}" aria-current="${st.view===k||(k==='hama'&&st.view==='class'&&st.cur==='hama')}">${l}</button>`).join('')+'<a class="tab ext" href="spots.html">연수지 제보함 ↗</a><a class="tab ext" href="nuikatsu.html">누이카츠 추천 장소 ↗</a><a class="tab ext" href="board.html">건의·후기함 ↗</a>';
+  $('tabs').innerHTML=[['hama',`${L('요코하마·기타 성지','横浜・その他の聖地')} <small>${cnt(hp)}/${hp.length}</small>`],['timeline',`${L('방문 타임라인','訪問タイムライン')} <small>${nv}</small>`],['pair',`<span aria-hidden="true">👥</span> ${L('페어 연수 타임라인','ペア研修タイムライン')}${st.uid&&P.rooms&&P.rooms.length?` <small>${P.rooms.length}</small>`:''}`],['events',`${L('오프라인 행사','リアルイベント')}${now?` <span class="dot" aria-hidden="true"></span><small>${L('진행 중','開催中')} ${now}</small>`:''}`],['card',L('순례 카드 만들기','巡礼カードを作る')]].map(([k,l])=>`<button class="tab" data-tab="${k}" aria-current="${st.view===k||(k==='hama'&&st.view==='class'&&st.cur==='hama')}">${l}</button>`).join('')+`<a class="tab ext" href="spots.html">${L('연수지 제보함','研修地の投稿箱')} ↗</a><a class="tab ext" href="nuikatsu.html">${L('누이카츠 추천 장소','ぬい活おすすめスポット')} ↗</a><a class="tab ext" href="board.html">${L('건의·후기함','ご意見・感想ボックス')} ↗</a>`;
 }
 
 export function render(){
@@ -72,67 +74,70 @@ export function render(){
   if(st.view==='pair'){$('info').innerHTML='';$('filters').innerHTML='';return renderPair()}
   if(st.view==='events')return renderEvents();
   const ts=tripsOf(c.id),ps=allPlaces(c.id);
-  $('info').innerHTML=`<div class="badge">${c.ko}${c.id!=='hama'?` <span class="jp">${c.jp}</span> · ${c.unit}`:''}</div>
-    <h2>${c.id==='hama'?'요코하마·기타 성지':c.ko+' 연수지'}</h2>
+  $('info').innerHTML=`<div class="badge">${c.ko}${c.id!=='hama'?`${JA?'':` <span class="jp">${c.jp}</span>`} · ${c.unit}`:''}</div>
+    <h2>${c.id==='hama'?L('요코하마·기타 성지','横浜・その他の聖地'):L(c.ko+' 연수지',c.ko+'の研修地')}</h2>
     <div class="bar" aria-hidden="true"><i style="width:${ps.length?cnt(ps)/ps.length*100:0}%"></i></div>
-    <p class="note">장소 ${ps.length}곳 중 ${cnt(ps)}곳 방문</p>
-    ${c.members.length?`<p class="note" style="margin:10px 0 0">멤버를 누르면 그 캐릭터의 연수지와 카드 배경만 모아 봅니다.</p><div class="members">${c.members.map(m=>`<button class="mem" data-who="${m}" aria-pressed="${st.who===m}">${m}</button>`).join('')}</div>`:''}
-    <div class="card"><h3>목록</h3><ul class="idx">${ts.map(t=>{const k=cnt(t.places),n=t.places.length;return `<li><a href="#${c.id}" data-go="t-${t.id}" class="${n&&k===n?'full':''}"><b>${esc(t.dest)}</b><small>${KIND[t.kind]}${n?' · '+k+'/'+n:''}</small></a></li>`}).join('')}</ul></div>`;
+    <p class="note">${L(`장소 ${ps.length}곳 중 ${cnt(ps)}곳 방문`,`${ps.length}か所中 ${cnt(ps)}か所訪問`)}</p>
+    ${c.members.length?`<p class="note" style="margin:10px 0 0">${L('멤버를 누르면 그 캐릭터의 연수지와 카드 배경만 모아 봅니다.','メンバーを押すと、そのキャラクターの研修地とカードの背景だけをまとめて見られます。')}</p><div class="members">${c.members.map(m=>`<button class="mem" data-who="${m}" aria-pressed="${st.who===m}">${m}</button>`).join('')}</div>`:''}
+    <div class="card"><h3>${L('목록','一覧')}</h3><ul class="idx">${ts.map(t=>{const k=cnt(t.places),n=t.places.length;return `<li><a href="#${c.id}" data-go="t-${t.id}" class="${n&&k===n?'full':''}"><b>${esc(t.dest)}</b><small>${KIND[t.kind]}${n?' · '+k+'/'+n:''}</small></a></li>`}).join('')}</ul></div>`;
   if(st.view==='chara')return renderChara(c);
-  const F=c.id==='hama'?[['all','전체'],['todo','안 가 본 곳']]:[['all','전체'],['todo','안 가 본 곳'],['main','메인 스토리'],['event','반 이벤트'],['pair','페어 연수']];
+  const A=[['all',L('전체','すべて')],['todo',L('안 가 본 곳','未訪問')]];
+  const F=c.id==='hama'?A:A.concat([['main',KIND.main],['event',KIND.event],['pair',KIND.pair]]);
   $('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${l}</button>`).join('');
   const shown=ts.filter(t=>st.filter==='all'||st.filter==='todo'||t.kind===st.filter);
   let html=shown.map(t=>tripHtml(t,st.filter==='todo'?t.places.filter(p=>!st.S.visits[p.id]):t.places,st.filter==='todo')).join('');
-  if(c.id!=='hama'&&st.filter==='all'){const unk=TRIPS.filter(t=>!t.cls.length);if(unk.length)html+=`<h3 style="margin:36px 0 6px">반을 확인하지 못한 연수지</h3><p class="note" style="margin:0 0 14px">페어가 밝혀지면 해당 반으로 옮기겠습니다. 여기서도 체크는 됩니다.</p>`+unk.map(t=>tripHtml(t,t.places,false)).join('')}
-  $('view').innerHTML=html||`<p class="empty">${st.filter==='todo'?'여기 장소는 모두 다녀왔어요.':'해당하는 연수지가 없습니다.'}</p>`;
+  if(c.id!=='hama'&&st.filter==='all'){const unk=TRIPS.filter(t=>!t.cls.length);if(unk.length)html+=`<h3 style="margin:36px 0 6px">${L('반을 확인하지 못한 연수지','班が分からない研修地')}</h3><p class="note" style="margin:0 0 14px">${L('페어가 밝혀지면 해당 반으로 옮기겠습니다. 여기서도 체크는 됩니다.','ペアが分かったらその班に移します。ここでもチェックできます。')}</p>`+unk.map(t=>tripHtml(t,t.places,false)).join('')}
+  $('view').innerHTML=html||`<p class="empty">${st.filter==='todo'?L('여기 장소는 모두 다녀왔어요.','ここの場所はすべて訪れました。'):L('해당하는 연수지가 없습니다.','該当する研修地がありません。')}</p>`;
   const sel=$('f-trip'),keep=sel.value;
-  sel.innerHTML=TRIPS.filter(t=>t.cls.includes(c.id)).map(t=>`<option value="${t.id}">${esc(t.dest)} · ${KIND[t.kind]}</option>`).join('')+'<option value="">기타 (연수지 미정)</option>';
+  sel.innerHTML=TRIPS.filter(t=>t.cls.includes(c.id)).map(t=>`<option value="${t.id}">${esc(t.dest)} · ${KIND[t.kind]}</option>`).join('')+`<option value="">${L('기타 (연수지 미정)','その他（研修地未定）')}</option>`;
   if([...sel.options].some(o=>o.value===keep))sel.value=keep;
 }
 
 export function renderChara(c){
-  $('filters').innerHTML=`<button class="chip" data-back="1">← ${c.ko} 전체 보기</button>`;
+  $('filters').innerHTML=`<button class="chip" data-back="1">← ${L(`${c.ko} 전체 보기`,`${c.ko}をすべて見る`)}</button>`;
   const mine=TRIPS.filter(t=>(t.cls.includes(c.id)&&t.kind!=='pair')||(t.kind==='pair'&&(t.pair||'').includes(st.who)));
   const cards=TRIPS.flatMap(t=>t.places.map(p=>[p,t])).filter(([p])=>whoOf(p).includes(st.who));
-  $('view').innerHTML=`<h2 class="jp" style="margin-bottom:6px">${esc(st.who)}</h2><p class="note" style="margin:0 0 20px">연수지 ${mine.length}곳 · 카드·장면 배경 ${cards.length}곳</p>`+
-    (cards.length?`<section class="trip"><header><span class="kind k-kv">카드·장면 배경</span><h3>${esc(st.who)}이(가) 직접 나온 배경</h3></header><ul class="places">${cards.map(([p,t])=>placeHtml(p,t)).join('')}</ul></section>`:'')+
+  $('view').innerHTML=`<h2 class="jp" style="margin-bottom:6px">${esc(st.who)}</h2><p class="note" style="margin:0 0 20px">${L(`연수지 ${mine.length}곳 · 카드·장면 배경 ${cards.length}곳`,`研修地 ${mine.length}か所・カードや場面の背景 ${cards.length}か所`)}</p>`+
+    (cards.length?`<section class="trip"><header><span class="kind k-kv">${L('카드·장면 배경','カード・場面の背景')}</span><h3>${L(`${esc(st.who)}이(가) 직접 나온 배경`,`${esc(st.who)}が登場する背景`)}</h3></header><ul class="places">${cards.map(([p,t])=>placeHtml(p,t)).join('')}</ul></section>`:'')+
     mine.map(t=>tripHtml({...t,places:t.places},t.places,false)).join('');
 }
 
 export function renderTimeline(){
   $('info').innerHTML='';$('filters').innerHTML='';
   const rows=visitRows();
-  if(!rows.length){$('view').innerHTML='<h2>방문 타임라인</h2><p class="empty" style="margin-top:16px">아직 방문 기록이 없어요. 장소의 동그라미를 누르면 여기에 날짜순으로 쌓입니다.</p>';return}
-  let last='',h='<h2>방문 타임라인</h2><p class="note">'+rows.length+'곳 방문 · 첫 방문 '+esc(fmt(rows[rows.length-1][1].d)||'날짜 없음')+'</p><p class="tl-tools"><button class="btn" type="button" data-tlimg="1">타임라인 이미지 내보내기</button></p><ul class="tl">';
+  const H=`<h2>${L('방문 타임라인','訪問タイムライン')}</h2>`;
+  if(!rows.length){$('view').innerHTML=H+`<p class="empty" style="margin-top:16px">${L('아직 방문 기록이 없어요. 장소의 동그라미를 누르면 여기에 날짜순으로 쌓입니다.','まだ訪問の記録がありません。場所の丸を押すと、ここに日付順で並びます。')}</p>`;return}
+  const first=esc(fmt(rows[rows.length-1][1].d)||L('날짜 없음','日付なし'));
+  let last='',h=H+'<p class="note">'+L(rows.length+'곳 방문 · 첫 방문 '+first,rows.length+'か所訪問・初訪問 '+first)+`</p><p class="tl-tools"><button class="btn" type="button" data-tlimg="1">${L('타임라인 이미지 내보내기','タイムラインを画像で保存')}</button></p><ul class="tl">`;
   for(const [[p,t],v,id] of rows){
-    const ym=v.d?v.d.slice(0,4)+'년 '+Number(v.d.slice(5,7))+'월':'날짜 없음';
+    const ym=v.d?L(v.d.slice(0,4)+'년 '+Number(v.d.slice(5,7))+'월',v.d.slice(0,4)+'年'+Number(v.d.slice(5,7))+'月'):L('날짜 없음','日付なし');
     if(ym!==last){h+=`<li><h3>${esc(ym)}</h3></li>`;last=ym}
     const k=(t.cls&&t.cls[0])||'hama';
-    h+=`<li class="v" style="--k:${COL[k]||'var(--mute)'}"><time>${esc(v.d?v.d.slice(5).replace('-','.'):'—')}</time><div><b>${esc(p.ko)}</b> <span class="jp note">${esc(p.jp||'')}</span><br><span class="note"><span class="who"></span>${esc(t.dest||'')}${t.kind?' · '+KIND[t.kind]:''}</span>${v.m?`<p style="margin:4px 0 0">${esc(v.m)}</p>`:''}<div class="ph" data-tl="${esc(id)}">${photoHtml(v)}</div></div></li>`;
+    h+=`<li class="v" style="--k:${COL[k]||'var(--mute)'}"><time>${esc(v.d?v.d.slice(5).replace('-','.'):'—')}</time><div><b>${esc(p.ko)}</b> <span class="jp note">${esc(p.jp&&p.jp!==p.ko?p.jp:'')}</span><br><span class="note"><span class="who"></span>${esc(t.dest||'')}${t.kind?' · '+KIND[t.kind]:''}</span>${v.m?`<p style="margin:4px 0 0">${esc(v.m)}</p>`:''}<div class="ph" data-tl="${esc(id)}">${photoHtml(v)}</div></div></li>`;
   }
   $('view').innerHTML=h+'</ul>';
 }
 
 export function renderEvents(){
   $('info').innerHTML='';
-  const F=[['up','진행 중·예정'],['past','지난 행사'],['all','전체']];
+  const F=[['up',L('진행 중·예정','開催中・予定')],['past',L('지난 행사','終わったイベント')],['all',L('전체','すべて')]];
   if(!$('evq'))$('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-evf="${k}" aria-pressed="${st.evf===k}">${l}</button>`).join('')+
-    `<span class="evtools"><input type="search" id="evq" placeholder="행사명으로 검색" aria-label="행사명으로 검색" autocomplete="off" value="${esc(st.evq)}"><select id="evsort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option></select></span>`;
+    `<span class="evtools"><input type="search" id="evq" placeholder="${L('행사명으로 검색','イベント名で検索')}" aria-label="${L('행사명으로 검색','イベント名で検索')}" autocomplete="off" value="${esc(st.evq)}"><select id="evsort" aria-label="${L('정렬','並べ替え')}"><option value="new">${L('최신순','新しい順')}</option><option value="old">${L('오래된순','古い順')}</option></select></span>`;
   document.querySelectorAll('#filters [data-evf]').forEach(b=>b.setAttribute('aria-pressed',st.evf===b.dataset.evf));
-  const order=st.evsort||'new';   // 기본은 최신순 (고르면 그걸로)$('evsort').value=order;
+  const order=st.evsort||'new';$('evsort').value=order;   // 기본은 최신순 (고르면 그걸로)
   const q=normQ(st.evq),hit=e=>!q||normQ((e.ko||'')+' '+(e.title||'')).includes(q);
   const pool=evList().filter(hit),list=pool.filter(e=>st.evf==='all'||(st.evf==='past'?evState(e)==='past':evState(e)!=='past'));
   if(order==='new')list.reverse();
   const elsewhere=q&&!list.length&&pool.length&&st.evf!=='all'?pool.length:0;
   const tr=id=>TRIPS.find(t=>t.id===id);
-  $('view').innerHTML=`<h2>오프라인 행사</h2><p class="note" style="margin:6px 0 28px">팬미팅, 라이브, 콜라보 카페, 여행 투어 같은 실제 행사입니다. 공식 사이트 기준이고, 아래에서 직접 추가·수정할 수 있습니다.</p>`+
-   (list.length?list.map(e=>{const s=evState(e),u=safeUrl(e.url);return `<article class="ev" id="ev-${esc(e.id)}"><div class="when">${esc(fmt(e.start))}${e.end&&e.end!==e.start?`<small>~ ${esc(fmt(e.end))}</small>`:e.end?'':'<small>종료일 미확인</small>'}</div>
-     <div><span class="st st-${s}">${ST[s]}</span><span class="cat">${esc(CAT[e.cat]||e.cat||'')}${e.mine?' · 직접 추가':''}</span>
-     <h4>${esc(e.ko||e.title)}</h4>${e.ko?`<p class="jp note">${esc(e.title)}</p>`:''}
+  $('view').innerHTML=`<h2>${L('오프라인 행사','リアルイベント')}</h2><p class="note" style="margin:6px 0 28px">${L('팬미팅, 라이브, 콜라보 카페, 여행 투어 같은 실제 행사입니다. 공식 사이트 기준이고, 아래에서 직접 추가·수정할 수 있습니다.','ファンミーティング、ライブ、コラボカフェ、旅行ツアーなどの実際のイベントです。公式サイトをもとにしています。')}</p>`+
+   (list.length?list.map(e=>{const s=evState(e),u=safeUrl(e.url);return `<article class="ev" id="ev-${esc(e.id)}"><div class="when">${esc(fmt(e.start))}${e.end&&e.end!==e.start?`<small>~ ${esc(fmt(e.end))}</small>`:e.end?'':`<small>${L('종료일 미확인','終了日未確認')}</small>`}</div>
+     <div><span class="st st-${s}">${ST[s]}</span><span class="cat">${esc(CAT[e.cat]||e.cat||'')}${e.mine?L(' · 직접 추가','・追加されたイベント'):''}</span>
+     <h4>${esc(evName(e))}</h4>${!JA&&e.ko?`<p class="jp note">${esc(e.title)}</p>`:''}
      ${e.venue?`<p>${esc(e.venue)}</p>`:''}${e.note?`<p class="note">${esc(e.note)}</p>`:''}
-     <p class="rel">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">안내 페이지</a>`:''}${(e.trips||[]).map(tr).filter(Boolean).map(t=>` · <a href="#${t.cls[0]}" data-go2="t-${t.id}">${esc(t.dest)} 성지 보기</a>`).join('')}
-     ${st.isAdmin?` · <button class="btn ghost" style="min-height:36px;padding:0 10px" data-evedit="${esc(e.id)}">수정</button>`:''}</p></div></article>`}).join(''):`<p class="empty" style="margin-top:16px">${q?`‘${esc(st.evq.trim())}’에 맞는 행사가 없습니다.${elsewhere?` <button class="btn ghost" style="min-height:36px;padding:0 10px" data-evall="1">전체에서 ${elsewhere}건 보기</button>`:''}`:st.evf==='up'?'지금 진행 중이거나 예정된 행사가 없습니다.':'행사가 없습니다.'}</p>`)+
-   (st.isAdmin?`<form class="add card" id="evform" autocomplete="off" style="margin-top:24px"><h3>행사 추가·수정</h3>
+     <p class="rel">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${L('안내 페이지','案内ページ')}</a>`:''}${(e.trips||[]).map(tr).filter(Boolean).map(t=>` · <a href="#${t.cls[0]}" data-go2="t-${t.id}">${L(`${esc(t.dest)} 성지 보기`,`${esc(t.dest)}の聖地を見る`)}</a>`).join('')}
+     ${st.isAdmin&&!JA?` · <button class="btn ghost" style="min-height:36px;padding:0 10px" data-evedit="${esc(e.id)}">수정</button>`:''}</p></div></article>`}).join(''):`<p class="empty" style="margin-top:16px">${q?`${L(`‘${esc(st.evq.trim())}’에 맞는 행사가 없습니다.`,`「${esc(st.evq.trim())}」に合うイベントはありません。`)}${elsewhere?` <button class="btn ghost" style="min-height:36px;padding:0 10px" data-evall="1">${L(`전체에서 ${elsewhere}건 보기`,`すべてから${elsewhere}件を見る`)}</button>`:''}`:st.evf==='up'?L('지금 진행 중이거나 예정된 행사가 없습니다.','いま開催中・開催予定のイベントはありません。'):L('행사가 없습니다.','イベントはありません。')}</p>`)+
+   (st.isAdmin&&!JA?`<form class="add card" id="evform" autocomplete="off" style="margin-top:24px"><h3>행사 추가·수정</h3>
      <input type="hidden" name="id"><input name="title" class="wide" placeholder="행사 이름" required maxlength="120">
      <select name="cat" aria-label="분류">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
      <input name="venue" placeholder="장소" maxlength="120">

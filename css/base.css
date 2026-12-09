@@ -7,3 +7,13 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 SUIT,"Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+/* 한국어·일본어 바꾸기 버튼 (모든 페이지 머리) */
+.lang-sw{font:600 14px SUIT,"Noto Sans JP",sans-serif;min-height:36px;padding:0 13px;border-radius:99px;border:1px solid rgb(21 25 13 / .28);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.lang-sw:hover{background:rgb(255 255 255 / .35)}
+.lang-sw:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.hdr-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* 일본어 화면: 일본어 글자로 바꾸는 동안 잠깐 숨김(head 스크립트가 걸고 i18n.js 가 푼다, 3초 뒤엔 무조건 보임).
+   한국어 글꼴(SUIT·Do Hyeon)에 없는 일본어 글자는 Noto Sans JP 로, 제목 글꼴은 일본어에선 굵게(가짜 굵기는 끔) */
+html.i18n-wait body{visibility:hidden}
+html[lang=ja] body{font-family:SUIT,"Noto Sans JP",sans-serif}
+html[lang=ja] :is(h1,h2,h3,.total,.stamp .k,.tl time,.ev .when,.room b,.post time,.item time){font-family:"Do Hyeon","Noto Sans JP",sans-serif;font-weight:700;font-synthesis:none}

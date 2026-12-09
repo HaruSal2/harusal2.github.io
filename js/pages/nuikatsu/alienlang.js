@@ -1,8 +1,12 @@
 // 외계어: 외계 모드 화면의 한국어를 '영어 문장을 뒤에서부터 쓴 글'로 바꿔 보여 준다.
 // 화면에 보이는 글자(텍스트 노드)와 툴팁(title)만 바꾸고, 사람이 쓴 제보 내용과 숫자는 그대로 둔다.
 // 한국어로 되돌릴 때는 바꾼 자리마다 기억해 둔 원래 글로 돌려놓는다. aria-label 은 화면 읽기 프로그램용이라 그대로 한국어.
+// 일본어 화면이면 일본어 글을 i18n.js 가 기록해 둔 원래 한국어(JA2KO)로 찾아 같은 외계어로 바꾼다 (aria-label 은 그대로 일본어)
+import {JA2KO} from '../../core/i18n.js';
 
 const HANGUL=/[ㄱ-ㅎㅏ-ㅣ가-힣]/;
+/* 화면 글 → 번역 열쇠(한국어). 일본어 글은 짝지어 둔 한국어로 */
+const keyOf=s=>JA2KO.get(s)??(HANGUL.test(s)?s:undefined);   // 일본어 글에 사람이 쓴 한국어가 끼어도 짝을 먼저 찾는다
 
 /* 프록시마 b 지역 이름 (지도 데이터 maps/pcb.js 의 ko, 지도 위 글자) */
 const PLACE={
@@ -76,38 +80,39 @@ export function backward(s){
   const [,head='',body,tail='']=s.match(/^([←＋🌏]\s*)?([\s\S]*?)(\s*→)?$/u);
   return head+body.split(KEEP).map((p,i)=>i%2?p.replace(/[\u0001\u0002]/g,''):[...p].reverse().map(c=>MIRROR[c]||LOWER[c]||c).join('')).reverse().join('')+tail;
 }
-/* 한국어 한 덩어리 → 외계어. 모르는 문구면 null (그대로 둠). 앞뒤 공백은 제자리 */
+/* 한국어(또는 짝이 있는 일본어) 한 덩어리 → 외계어. 모르는 문구면 null (그대로 둠). 앞뒤 공백은 제자리 */
 export function toAlien(ko){
-  const k=ko.trim();if(!HANGUL.test(k))return null;
+  const k0=ko.trim(),k=k0&&keyOf(k0);if(!k||!HANGUL.test(k))return null;
   let en=EN[k];
   if(en==null)for(const [re,f] of RULES){const m=k.match(re);if(m){en=f(...m.slice(1));break}}
   if(en==null)return null;
   const lead=ko.length-ko.trimStart().length;
-  return ko.slice(0,lead)+backward(en)+ko.slice(lead+k.length);
+  return ko.slice(0,lead)+backward(en)+ko.slice(lead+k0.length);
 }
 
-/* 바꾸지 않는 곳: 언어 버튼(늘 한국어), 워프 화면, 비공식 안내(.keep-ko, 늘 읽히게), 사람이 쓴 제보 내용(기본 닉네임 '익명 주임'만 바꿈) */
-const SKIP='#langBtn,#warp,.keep-ko,script,style';
+/* 바꾸지 않는 곳: 언어 버튼(늘 읽히는 말), 사이트 언어 버튼, 워프 화면, 비공식 안내(.keep-ko, 늘 읽히게), 사람이 쓴 제보 내용(기본 닉네임 '익명 주임'만 바꿈) */
+const SKIP='#langBtn,#siteLang,#warp,.keep-ko,script,style';
+const ANON=new Set(['익명 주임','匿名の主任']);
 const USER='.post h3,.post p:not(.meta),.post .meta>span:not(.coord)';
 
 /* root 아래 화면 글자를 외계어로 바꾸고, 새로 그려지는 글자도 계속 바꾼다(start). stop 하면 원래 한국어로 */
 export function alienLang(root=document.body){
   const ORIG=new WeakMap();   // 텍스트 노드·요소 → [한국어, 외계어]
   let on=false,obs=null,title=null;
-  const mine=n=>{const e=n.parentElement;if(!e||e.closest(SKIP))return false;return !e.closest(USER)||n.data.trim()==='익명 주임'};
+  const mine=n=>{const e=n.parentElement;if(!e||e.closest(SKIP))return false;return !e.closest(USER)||ANON.has(n.data.trim())};
   function swap(){
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     for(let n=w.nextNode();n;n=w.nextNode()){
-      if(!HANGUL.test(n.data)||!mine(n))continue;
+      if(!n.data.trim()||!mine(n))continue;
       const a=toAlien(n.data);if(a==null)continue;
       ORIG.set(n,[n.data,a]);n.data=a;
     }
     for(const e of root.querySelectorAll('[title]')){
-      const t=e.getAttribute('title');if(!HANGUL.test(t)||e.closest(SKIP))continue;
+      const t=e.getAttribute('title');if(!t||e.closest(SKIP))continue;
       const a=toAlien(t);if(a==null)continue;
       ORIG.set(e,[t,a]);e.setAttribute('title',a);
     }
-    if(HANGUL.test(document.title)){const a=toAlien(document.title);if(a!=null){title=[document.title,a];document.title=a}}
+    {const a=toAlien(document.title);if(a!=null){title=[document.title,a];document.title=a}}
   }
   function restore(){
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);

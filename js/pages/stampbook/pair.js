@@ -8,8 +8,8 @@
 // - 내 방 목록은 members 에 내 uid 가 든 방을 그때그때 불러온다. 따로 복사본을 두지 않아서 방이 지워지면 목록에서도 사라진다.
 // - 장소마다 문서 하나: 도장(by)은 같이 찍고, 한마디(memos)는 사람마다, 날짜(d)는 함께 쓴다.
 //   장소 이름 등은 찍을 때 그대로 적어 둔다. 다른 멤버에게 없는 장소(내가 추가한 곳, 방에서 직접 적은 곳)도 보이게.
-import {KIND} from '../../data/trips.js';
-import {TRIPS} from './model.js';
+import {t} from '../../core/i18n.js';
+import {KIND,TRIPS} from './model.js';
 import {put,st} from './state.js';
 
 export const MAXM=6,NAME_MAX=30,NICK_MAX=20,MEMO_MAX=200;
@@ -50,18 +50,18 @@ export function roomOf(id,x){
   if(!codeOk(id)||!x||typeof x!=='object')return null;
   const members=(Array.isArray(x.members)?x.members:[]).filter(u=>typeof u==='string'&&u).slice(0,MAXM);
   const nk=x.nicks&&typeof x.nicks==='object'?x.nicks:{};
-  return {id,name:s(x.name,NAME_MAX)||'이름 없는 방',owner:s(x.owner,128),members,nicks:Object.fromEntries(members.map(u=>[u,s(nk[u],NICK_MAX)||'주임'])),
+  return {id,name:s(x.name,NAME_MAX)||t('이름 없는 방','名前のないルーム'),owner:s(x.owner,128),members,nicks:Object.fromEntries(members.map(u=>[u,s(nk[u],NICK_MAX)||t('주임','主任')])),
     start:d8(x.start),end:d8(x.end),locked:!!x.locked,at:ms(x.at)};
 }
 export function itemOf(id,x){
   if(!PID.test(id)||!x||typeof x!=='object')return null;
   const by=[...new Set((Array.isArray(x.by)?x.by:[]).filter(u=>typeof u==='string'&&u))].slice(0,20);
   const memos={};for(const [u,m] of Object.entries(x.memos&&typeof x.memos==='object'?x.memos:{}).slice(0,20))if(typeof m==='string'&&m.trim())memos[u]=m.slice(0,MEMO_MAX);
-  return {id,ko:s(x.ko,60)||'이름 없는 장소',jp:s(x.jp,60),area:s(x.area,100),dest:s(x.dest,60),cls:CLSS.includes(x.cls)?x.cls:'',d:d8(x.d),by,memos,at:ms(x.at)};
+  return {id,ko:s(x.ko,60)||t('이름 없는 장소','名前のない場所'),jp:s(x.jp,60),area:s(x.area,100),dest:s(x.dest,60),cls:CLSS.includes(x.cls)?x.cls:'',d:d8(x.d),by,memos,at:ms(x.at)};
 }
 /* 타임라인 순서: 날짜 → 찍은 시각 → 이름. 날짜 없는 곳은 맨 뒤 */
 export const pairRows=()=>P.items.slice().sort((a,b)=>(a.d?0:1)-(b.d?0:1)||a.d.localeCompare(b.d)||a.at-b.at||a.ko.localeCompare(b.ko,'ko'));
-export const nickOf=(r,u)=>(r&&r.nicks[u])||'나간 주임';
+export const nickOf=(r,u)=>(r&&r.nicks[u])||t('나간 주임','退出した主任');
 
 /* ---------- 찍을 수 있는 장소 ---------- */
 const sub=(dest,kind)=>s((dest||'')+(kind&&KIND[kind]?' · '+KIND[kind]:''),60);

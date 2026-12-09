@@ -1,11 +1,26 @@
 // 데이터에서 화면에 쓸 값 만들기: 반별 연수지·장소 목록, 방문 수, 행사 상태, 지도 링크
+import {JA,t} from '../../core/i18n.js';
 import {CLS} from '../../data/classes.js';
-import {EVENTS} from '../../data/events.js';
-import {MQ,RAW} from '../../data/trips.js';
+import {CAT as CAT0,EVENTS as EV0} from '../../data/events.js';
+import * as EJ from '../../data/events.ja.js';
+import {DAYS as DAYS0,KIND as KIND0,MQ,RAW} from '../../data/trips.js';
+import * as TJ from '../../data/trips.ja.js';
 import {SPCLS,st} from './state.js';
 
+/* 일본어 화면이면 데이터 글을 일본어판(trips.ja.js·events.ja.js)으로 바꿔서 내보낸다. 다른 모듈은 여기 것을 쓴다 */
+export const KIND=JA?TJ.KIND:KIND0;
+export const CAT=JA?EJ.CAT:CAT0;
+export const DAYS=JA?Object.fromEntries(Object.entries(DAYS0).map(([k,v])=>[k,v.map(([l,ids],i)=>[(TJ.DAYS[k]||[])[i]||l,ids])])):DAYS0;
+/* 행사: 일본어 화면은 공식 일본어 이름(title)만 쓰고, 장소·메모는 일본어판 */
+const EVENTS=JA?EV0.map(e=>{const j=EJ.E[e.id];return j?{...e,venue:j[0]||e.venue||'',note:j[1]}:e}):EV0;
+const EVK=new Map(EV0.map(e=>[e.id,e]));   // 한국어 원본 (관리자가 고친 칸인지 보려고)
+
 export const ALLM=CLS.flatMap(c=>c.members.map(m=>[m,c.id]));
-export const TRIPS=RAW.map(t=>({...t,mq:MQ[t.id]||'',places:t.places.map(([id,ko,jp,area,ep,note,f])=>({id,ko,jp,area,ep,note,guess:f==='s',trip:t.id}))}));
+/* 장소의 ko 는 화면에 크게 쓰는 이름 (일본어 화면에선 일본어 이름), jp 는 원래 일본어 이름(지도 검색에도 씀) */
+export const TRIPS=RAW.map(r=>({...r,...(JA?TJ.T[r.id]:null),mq:MQ[r.id]||'',places:r.places.map(([id,ko,jp,area,ep,note,f])=>{
+  const pj=JA&&TJ.P[id];
+  return {id,ko:JA?(TJ.N[id]||jp||ko):ko,jp,area:pj?pj[0]:area,ep:JA?TJ.epJa(ep):ep,note:pj?pj[1]:note,guess:f==='s',trip:r.id};
+})}));
 export const whoOf=p=>ALLM.filter(([m])=>((p.note||'')+(p.ep||'')).includes(m)).map(([m])=>m);
 export const normQ=v=>String(v||'').toLowerCase().normalize('NFKC').replace(/\s+/g,'');
 export const spotOk=([id,x])=>/^[\w-]+$/.test(id)&&x&&x.ok===true&&SPCLS.includes(x.cls)&&typeof x.name==='string'&&x.name;
@@ -14,9 +29,9 @@ export const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.g
 export const tripsOf=cid=>{
   const ts=TRIPS.filter(t=>t.cls.includes(cid)).map(t=>({...t,places:t.places.concat(st.S.custom.filter(p=>p.cls===cid&&p.trip===t.id).map(p=>({...p,mine:true})))}));
   const loose=st.S.custom.filter(p=>p.cls===cid&&!ts.some(t=>t.id===p.trip)).map(p=>({...p,mine:true}));
-  if(loose.length)ts.push({id:'mine-'+cid,cls:[cid],kind:'mine',dest:'내가 추가한 장소',title:'',date:'',syn:'',mq:'',places:loose});
+  if(loose.length)ts.push({id:'mine-'+cid,cls:[cid],kind:'mine',dest:t('내가 추가한 장소','自分で追加した場所'),title:'',date:'',syn:'',mq:'',places:loose});
   const sp=st.SPOTS.filter(p=>p.cls===cid).map(p=>({...p,trip:'spot-'+cid}));
-  if(sp.length)ts.push({id:'spot-'+cid,cls:[cid],kind:'spot',dest:'제보로 추가된 장소',title:'',date:'',syn:'',mq:'',info:'연수지 제보함에서 관리자가 승인한 장소예요.',places:sp});
+  if(sp.length)ts.push({id:'spot-'+cid,cls:[cid],kind:'spot',dest:t('제보로 추가된 장소','投稿から追加された場所'),title:'',date:'',syn:'',mq:'',info:t('연수지 제보함에서 관리자가 승인한 장소예요.','研修地の投稿箱から、管理者が承認した場所です。'),places:sp});
   return ts;
 };
 export const uniq=ps=>[...new Map(ps.map(p=>[p.id,p])).values()];
@@ -25,13 +40,17 @@ export const every=()=>uniq(CLS.flatMap(c=>allPlaces(c.id)).concat(TRIPS.filter(
 export const cnt=ps=>ps.filter(p=>st.S.visits[p.id]).length;
 /* 방문 기록을 최근 날짜부터: [[장소, 연수지], 방문 기록, 장소 id]. 방문 타임라인 화면과 타임라인 이미지가 같이 쓴다 */
 export function visitRows(){
-  const idx=new Map();TRIPS.forEach(t=>t.places.forEach(p=>idx.set(p.id,[p,t])));st.S.custom.forEach(p=>idx.set(p.id,[{...p,mine:true},TRIPS.find(t=>t.id===p.trip)||{dest:'내가 추가',cls:[p.cls],id:''}]));
-  st.SPOTS.forEach(p=>idx.set(p.id,[p,{dest:'제보로 추가된 장소',cls:[p.cls],kind:'spot',id:''}]));
+  const idx=new Map();TRIPS.forEach(r=>r.places.forEach(p=>idx.set(p.id,[p,r])));st.S.custom.forEach(p=>idx.set(p.id,[{...p,mine:true},TRIPS.find(r=>r.id===p.trip)||{dest:t('내가 추가','自分で追加'),cls:[p.cls],id:''}]));
+  st.SPOTS.forEach(p=>idx.set(p.id,[p,{dest:t('제보로 추가된 장소','投稿から追加された場所'),cls:[p.cls],kind:'spot',id:''}]));
   return Object.entries(st.S.visits).map(([id,v])=>[idx.get(id),v,id]).filter(r=>r[0]).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
 }
 export const mapQ=(p,t)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.spot?[p.ko,p.area].filter(Boolean).join(' '):p.mine?[p.ko,p.area].filter(Boolean).join(' '):[p.jp||p.ko,t&&t.mq].filter(Boolean).join(' '));
 export const dirQ=(ps,t)=>{const q=ps.map(p=>[p.jp||p.ko,t.mq].filter(Boolean).join(' '));const last=q.pop();return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(last)+(q.length?'&waypoints='+encodeURIComponent(q.join('|')):'')};
-export const evList=()=>{const m=new Map(EVENTS.map(e=>[e.id,{...e}]));Object.entries(st.EXTRA).forEach(([k,v])=>{m.set(k,{...(m.get(k)||{}),...v,id:k,mine:!m.has(k)||m.get(k).mine})});return [...m.values()].filter(e=>!e.hidden&&e.title).sort((a,b)=>(a.start||'').localeCompare(b.start||''))};
+/* 관리자가 Firestore 에서 고친 행사(EXTRA)를 덮어쓴다. 일본어 화면에선 관리자가 안 바꾼 칸(한국어 원본 그대로인 칸)은 일본어판을 둔다 */
+export const evList=()=>{const m=new Map(EVENTS.map(e=>[e.id,{...e}]));Object.entries(st.EXTRA).forEach(([k,v])=>{
+  const o=EVK.get(k),x=JA&&o?Object.fromEntries(Object.entries(v).filter(([f,y])=>!(['venue','note'].includes(f)&&y===(o[f]||'')))):v;
+  m.set(k,{...(m.get(k)||{}),...x,id:k,mine:!m.has(k)||m.get(k).mine})});
+  return [...m.values()].filter(e=>!e.hidden&&e.title).sort((a,b)=>(a.start||'').localeCompare(b.start||''))};
 export const evState=e=>{const t=today(),end=e.end||e.start;return e.start>t?'soon':(!e.end&&e.start<=t)||end>=t?'now':'past'};
-export const ST={now:'진행 중',soon:'예정',past:'종료'};
+export const ST=JA?{now:'開催中',soon:'開催予定',past:'終了'}:{now:'진행 중',soon:'예정',past:'종료'};
 export const fmt=d=>d?d.slice(0,4)+'.'+d.slice(5,7)+'.'+d.slice(8,10):'';

@@ -1,6 +1,7 @@
 // 스탬프북 시작점: 클릭·입력을 연결하고 첫 화면을 그린 뒤 계정을 붙인다
 import {$,esc,safeUrl} from '../../core/dom.js';
 import {connectStampbook} from '../../core/firebase.js';
+import {t as L} from '../../core/i18n.js';
 import {CLS} from '../../data/classes.js';
 import {EVENTS} from '../../data/events.js';
 import {openCard,setCardSty,shareText} from './card.js';
@@ -17,8 +18,8 @@ $('dlg').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(e.target===$('dlg')||(b&&b.dataset.close)){$('dlg').close();return}
   if(!b)return;
   if(b.dataset.csty){setCardSty(b.dataset.csty);return}
-  if(b.dataset.copy){try{await navigator.clipboard.writeText(shareText());toast('복사되었습니다.',null,'lime')}catch(err){toast('복사하지 못했습니다.',null)}}
-  if(b.dataset.phdel){const [pid,ph]=b.dataset.phdel.split('|');const v=st.S.visits[pid];if(v){v.ph=(v.ph||[]).filter(x=>x.id!==ph);put('v_'+pid,v);if(st.FB&&st.uid)st.FB.del('users/'+st.uid+'/photos/'+ph).catch(()=>{});delete st.PHC[ph];$('dlg').close();render();toast('사진을 지웠습니다.',null)}}
+  if(b.dataset.copy){try{await navigator.clipboard.writeText(shareText());toast(L('복사되었습니다.','コピーしました。'),null,'lime')}catch(err){toast(L('복사하지 못했습니다.','コピーできませんでした。'),null)}}
+  if(b.dataset.phdel){const [pid,ph]=b.dataset.phdel.split('|');const v=st.S.visits[pid];if(v){v.ph=(v.ph||[]).filter(x=>x.id!==ph);put('v_'+pid,v);if(st.FB&&st.uid)st.FB.del('users/'+st.uid+'/photos/'+ph).catch(()=>{});delete st.PHC[ph];$('dlg').close();render();toast(L('사진을 지웠습니다.','写真を削除しました。'),null)}}
 });
 $('dlg').addEventListener('close',()=>{const t=$('toast');if(t.parentNode!==document.body)document.body.appendChild(t)});
 $('toast-undo').addEventListener('click',()=>{if(st.undo)st.undo();st.undo=null;$('toast').classList.remove('show')});
@@ -51,16 +52,16 @@ $('view').addEventListener('click',e=>{
   const dl=e.target.closest('[data-evdel]');if(dl){const f=$('evform'),id=f.id.value;if(!id||!st.FB)return;st.FB.set('events/'+id,{hidden:true}).then(()=>{document.activeElement&&document.activeElement.blur();if(st.view==='events')render()}).then(()=>toast('행사를 숨겼습니다.',()=>st.FB.del('events/'+id).catch(()=>{}))).catch(()=>toast('행사를 고칠 권한이 없습니다.',null));return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'&&b.dataset.act!=='upload')return;
   const li=b.closest('.pl'),id=li?li.dataset.id:'';
-  if(b.dataset.act==='photo'){const pid=li?li.dataset.id:b.closest('[data-tl]').dataset.tl,ph=b.dataset.ph;openDlg(`<img id="bigph" src="${b.querySelector('img').src}" alt="방문 사진">`,`${st.uid?`<button class="btn ghost" data-phdel="${esc(pid)}|${ph}">사진 지우기</button>`:''}<button class="btn" data-close="1">닫기</button>`);
+  if(b.dataset.act==='photo'){const pid=li?li.dataset.id:b.closest('[data-tl]').dataset.tl,ph=b.dataset.ph;openDlg(`<img id="bigph" src="${b.querySelector('img').src}" alt="${L('방문 사진','訪問の写真')}">`,`${st.uid?`<button class="btn ghost" data-phdel="${esc(pid)}|${ph}">${L('사진 지우기','写真を削除')}</button>`:''}<button class="btn" data-close="1">${L('닫기','閉じる')}</button>`);
     (st.PHC[ph]?Promise.resolve(st.PHC[ph]):st.FB&&st.uid?st.FB.get('users/'+st.uid+'/photos/'+ph).then(x=>x&&x.full):Promise.resolve(null)).then(full=>{if(full&&IMGRE.test(full)){st.PHC[ph]=full;const im=$('bigph');if(im)im.src=full}}).catch(()=>{});return}
   if(b.dataset.act==='toggle'){
     const old=st.S.visits[id];
-    if(old){delete st.S.visits[id];drop('v_'+id);render();toast('방문 체크를 지웠습니다.',()=>{st.S.visits[id]=old;put('v_'+id,old);render()})}
+    if(old){delete st.S.visits[id];drop('v_'+id);render();toast(L('방문 체크를 지웠습니다.','訪問チェックを外しました。'),()=>{st.S.visits[id]=old;put('v_'+id,old);render()})}
     else{st.S.visits[id]={d:today(),m:'',ph:[]};put('v_'+id,st.S.visits[id]);render();document.querySelectorAll(`.pl[data-id="${CSS.escape(id)}"]`).forEach(x=>x.classList.add('pop'))}
   }else if(b.dataset.act==='del'){
     const i=st.S.custom.findIndex(p=>p.id===id);if(i<0)return;const p=st.S.custom[i],v=st.S.visits[id];
     st.S.custom.splice(i,1);delete st.S.visits[id];drop('c_'+id);if(v)drop('v_'+id);render();
-    toast(`‘${p.ko}’을(를) 삭제했습니다.`,()=>{st.S.custom.push(p);put('c_'+id,p);if(v){st.S.visits[id]=v;put('v_'+id,v)}render()});
+    toast(L(`‘${p.ko}’을(를) 삭제했습니다.`,`「${p.ko}」を削除しました。`),()=>{st.S.custom.push(p);put('c_'+id,p);if(v){st.S.visits[id]=v;put('v_'+id,v)}render()});
   }
 });
 $('view').addEventListener('change',e=>{
@@ -80,13 +81,13 @@ $('view').addEventListener('submit',e=>{
 $('add').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,ko=f.name.value.trim();if(!ko)return;
   const p={id:'u'+Date.now().toString(36),cls:st.cur,trip:f.trip.value,ko,jp:'',area:f.area.value.trim(),note:f.note.value.trim()};
-  st.S.custom.push(p);put('c_'+p.id,p);f.name.value='';f.area.value='';f.note.value='';st.filter='all';render();toast(`‘${ko}’을(를) 추가했습니다.`,null);
+  st.S.custom.push(p);put('c_'+p.id,p);f.name.value='';f.area.value='';f.note.value='';st.filter='all';render();toast(L(`‘${ko}’을(를) 추가했습니다.`,`「${ko}」を追加しました。`),null);
 });
 
 initPair({render,renderHead});
 go(location.hash.slice(1));
 document.documentElement.classList.remove('booting');
-$('acct').addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b||!st.FB)return;(b.dataset.auth==='in'?st.FB.signIn():st.FB.signOut()).catch(err=>toast('로그인하지 못했습니다: '+(err&&err.code||''),null))});
+$('acct').addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b||!st.FB)return;(b.dataset.auth==='in'?st.FB.signIn():st.FB.signOut()).catch(err=>toast(L('로그인하지 못했습니다: ','ログインできませんでした: ')+(err&&err.code||''),null))});
 /* Firebase 붙이기. 테스트에서는 window.__fb 에 가짜를 미리 넣어 둔다 */
 if(window.__fb)attach(window.__fb);
 else connectStampbook().then(api=>{if(api){window.__fb=api;attach(api)}else noFB()}).catch(noFB);

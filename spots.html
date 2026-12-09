@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>연수지 제보함 · 18TRIP 스탬프북</title>
+<title data-ja="研修地の投稿箱・18TRIP スタンプブック">연수지 제보함 · 18TRIP 스탬프북</title>
 <!-- 링크 미리보기(썸네일). og:url 은 넣지 않는다: 카카오톡은 og:url 이 보낸 주소와 다르면 그 주소 기준으로 읽어 미리보기가 꼬인다 -->
-<meta name="description" content="스토리에서 본 장소를 알려 주세요. 관리자가 확인한 뒤 스탬프북 목록에 올려요.">
+<meta name="description" content="스토리에서 본 장소를 알려 주세요. 관리자가 확인한 뒤 스탬프북 목록에 올려요." data-ja-content="ストーリーで見た場所を教えてください。管理者が確認したあと、スタンプブックの一覧に載せます。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="18TRIP 스탬프북">
 <meta property="og:title" content="연수지 제보함 · 18TRIP 스탬프북">
@@ -20,6 +20,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{const t=localStorage.getItem('18trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* 언어(한국어·일본어): js/core/i18n.js 와 같은 순서로 정해 <html lang> 을 먼저. 일본어면 글을 바꿀 때까지 숨김 */
+try{const l=localStorage.getItem('18trip-lang');if(l==='ja'||(!l&&/^ja\b/i.test(navigator.language||''))){document.documentElement.lang='ja';document.documentElement.classList.add('i18n-wait');setTimeout(()=>document.documentElement.classList.remove('i18n-wait'),3000)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/static/woff2/SUIT.css">
@@ -29,6 +31,7 @@
 <link rel="modulepreload" href="js/features/likes.js">
 <link rel="modulepreload" href="js/data/maps/world.js">
 <link rel="modulepreload" href="js/data/maps/easia.js">
+<link rel="modulepreload" href="js/data/classes.js">
 <link rel="modulepreload" href="js/core/ui.js">
 <link rel="modulepreload" href="js/core/format.js">
 <link rel="modulepreload" href="js/core/firebase.js">
@@ -41,52 +44,52 @@
 <body>
 <header class="band top"><div class="wrap">
   <div>
-    <a class="back" href="./">← 스탬프북으로</a>
-    <h1>연수지 제보함</h1>
-    <p>스토리에서 본 장소를 알려 주세요. 지도에서 자리를 누르고 제보하면, 관리자가 확인한 뒤 스탬프북 목록에 올려요. 좋은 제보엔 따봉을 눌러 주세요.</p>
+    <a class="back" href="./" data-ja="← スタンプブックへ">← 스탬프북으로</a>
+    <h1 data-ja="研修地の投稿箱">연수지 제보함</h1>
+    <p data-ja="ストーリーで見た場所を教えてください。地図で場所を押して投稿すると、管理者が確認したあと、スタンプブックの一覧に載せます。いい投稿には、いいねを押してください。">스토리에서 본 장소를 알려 주세요. 지도에서 자리를 누르고 제보하면, 관리자가 확인한 뒤 스탬프북 목록에 올려요. 좋은 제보엔 따봉을 눌러 주세요.</p>
   </div>
-  <div class="acct" id="acct"></div>
+  <div class="hdr-r"><button class="lang-sw" id="siteLang" type="button" hidden></button><div class="acct" id="acct"></div></div>
 </div></header>
 
 <main class="band"><div class="wrap">
   <div class="bar">
-    <div class="seg" role="group" aria-label="승인 상태" id="status"><button type="button" data-s="all" aria-pressed="true">전체</button><button type="button" data-s="wait" aria-pressed="false">승인 대기</button><button type="button" data-s="ok" aria-pressed="false">승인됨</button></div>
+    <div class="seg" role="group" aria-label="승인 상태" data-ja-aria="承認の状態" id="status"><button type="button" data-s="all" aria-pressed="true" data-ja="すべて">전체</button><button type="button" data-s="wait" aria-pressed="false" data-ja="承認待ち">승인 대기</button><button type="button" data-s="ok" aria-pressed="false" data-ja="承認済み">승인됨</button></div>
     <div class="tools">
-      <select id="cls" aria-label="반"><option value="all">모든 반</option></select>
-      <select id="sort" aria-label="정렬"><option value="new">최신순</option><option value="like">따봉순</option></select>
+      <select id="cls" aria-label="반" data-ja-aria="班"><option value="all" data-ja="すべての班">모든 반</option></select>
+      <select id="sort" aria-label="정렬" data-ja-aria="並び順"><option value="new" data-ja="新しい順">최신순</option><option value="like" data-ja="いいね順">따봉순</option></select>
     </div>
   </div>
   <div class="mapwrap" id="mapwrap">
-    <div class="zoom seg" role="group" aria-label="지도 범위" id="zoom"><button type="button" data-z="world" aria-pressed="true">세계</button><button type="button" data-z="ea" aria-pressed="false">일본·한국</button></div>
-    <svg id="map" aria-label="세계 지도. 누르면 그 자리에 장소를 제보할 수 있어요"></svg>
+    <div class="zoom seg" role="group" aria-label="지도 범위" data-ja-aria="地図の範囲" id="zoom"><button type="button" data-z="world" aria-pressed="true" data-ja="世界">세계</button><button type="button" data-z="ea" aria-pressed="false" data-ja="日本・韓国">일본·한국</button></div>
+    <svg id="map" aria-label="세계 지도. 누르면 그 자리에 장소를 제보할 수 있어요" data-ja-aria="世界地図。押すとその場所を投稿できます"></svg>
   </div>
-  <p class="note hint"><span class="key"><svg viewBox="-7 -19 14 20" aria-hidden="true" style="--k:var(--mute)"><g class="pin"><path class="body"/><circle class="dot" cy="-12" r="2.2"/></g></svg>승인됨</span><span class="key"><svg viewBox="-7 -19 14 20" aria-hidden="true" style="--k:var(--mute)"><g class="pin wait"><path class="body"/><circle class="dot" cy="-12" r="2.2"/></g></svg>승인 대기</span><span id="clsKey"></span><span id="loginHint"></span></p>
+  <p class="note hint"><span class="key"><svg viewBox="-7 -19 14 20" aria-hidden="true" style="--k:var(--mute)"><g class="pin"><path class="body"/><circle class="dot" cy="-12" r="2.2"/></g></svg><span data-ja="承認済み">승인됨</span></span><span class="key"><svg viewBox="-7 -19 14 20" aria-hidden="true" style="--k:var(--mute)"><g class="pin wait"><path class="body"/><circle class="dot" cy="-12" r="2.2"/></g></svg><span data-ja="承認待ち">승인 대기</span></span><span id="clsKey"></span><span id="loginHint"></span></p>
 
   <section class="cols" aria-labelledby="listTitle">
-    <h2 id="listTitle">타임라인</h2>
-    <p class="note" id="sum" style="margin:6px 0 12px">불러오는 중…</p>
+    <h2 id="listTitle" data-ja="タイムライン">타임라인</h2>
+    <p class="note" id="sum" style="margin:6px 0 12px" data-ja="読み込み中…">불러오는 중…</p>
     <ol class="list" id="list"></ol>
   </section>
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p>제보는 누구나 볼 수 있어요. 따봉은 로그인하면 누를 수 있어요. 승인 전 제보는 쓴 사람이 고치거나 지울 수 있고, 승인은 관리자만 해요. 승인된 장소는 스탬프북의 해당 반 목록에 ‘제보로 추가된 장소’로 들어가요. 다른 사람을 비방하는 글은 관리자가 지울 수 있어요.</p>
-  <p>팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다.</p>
-  <p><a href="nuikatsu.html">누이카츠 추천 장소 →</a> · <a href="board.html">건의·후기함 →</a> · <a href="references.html">참고 자료 →</a></p>
+  <p data-ja="投稿は誰でも見られます。いいねはログインすると押せます。承認前の投稿は書いた人が編集・削除でき、承認は管理者だけがします。承認された場所は、スタンプブックの該当する班の一覧に「投稿から追加された場所」として入ります。他の人を誹謗する投稿は管理者が削除することがあります。">제보는 누구나 볼 수 있어요. 따봉은 로그인하면 누를 수 있어요. 승인 전 제보는 쓴 사람이 고치거나 지울 수 있고, 승인은 관리자만 해요. 승인된 장소는 스탬프북의 해당 반 목록에 ‘제보로 추가된 장소’로 들어가요. 다른 사람을 비방하는 글은 관리자가 지울 수 있어요.</p>
+  <p data-ja="ファンが作った非公式ファンサイトで、公式サイトではありません。">팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다.</p>
+  <p><a href="nuikatsu.html" data-ja="ぬい活おすすめスポット →">누이카츠 추천 장소 →</a> · <a href="board.html" data-ja="ご意見・感想ボックス →">건의·후기함 →</a> · <a href="references.html" data-ja="参考資料 →">참고 자료 →</a></p>
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="formTitle">
   <form id="form" novalidate>
-    <h2 id="formTitle">장소 제보하기</h2>
+    <h2 id="formTitle" data-ja="場所を投稿">장소 제보하기</h2>
     <p class="pos" id="pos"></p>
-    <label class="f"><b>반</b><select name="cls" required></select></label>
-    <label class="f"><span><b>나온 스토리</b> (선택, 예: 메인 스토리 3장, A14 이벤트)</span><input name="src" maxlength="80"></label>
-    <label class="f"><b>장소 이름</b><input name="name" maxlength="60" required placeholder="예: 메리켄 파크"></label>
-    <label class="f"><span><b>주소·지역</b> (선택, 지도 검색에 쓰여요)</span><input name="area" maxlength="100" placeholder="예: 고베시 주오구"></label>
-    <label class="f"><span><b>메모</b> (선택)</span><textarea name="note" maxlength="300" placeholder="어떤 장면에 나왔는지, 찾아가는 법 등"></textarea><span class="count" data-count="note">0 / 300</span></label>
-    <label class="f"><span><b>닉네임</b> (선택, 비우면 ‘익명 주임’)</span><input name="nick" maxlength="20" autocomplete="nickname"></label>
-    <p class="note" style="margin:0">누구나 볼 수 있는 곳이에요. 개인정보는 적지 말아 주세요. 게임 화면 캡처는 올리지 않아요.</p>
-    <div class="drow"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit" id="saveBtn">제보하기</button></div>
+    <label class="f"><b data-ja="班">반</b><select name="cls" required></select></label>
+    <label class="f"><span><b data-ja="登場したストーリー">나온 스토리</b> <span data-ja="（任意。例：メインストーリー3章、A14イベント）">(선택, 예: 메인 스토리 3장, A14 이벤트)</span></span><input name="src" maxlength="80"></label>
+    <label class="f"><b data-ja="場所の名前">장소 이름</b><input name="name" maxlength="60" required placeholder="예: 메리켄 파크" data-ja-ph="例：メリケンパーク"></label>
+    <label class="f"><span><b data-ja="住所・地域">주소·지역</b> <span data-ja="（任意、地図検索に使います）">(선택, 지도 검색에 쓰여요)</span></span><input name="area" maxlength="100" placeholder="예: 고베시 주오구" data-ja-ph="例：神戸市中央区"></label>
+    <label class="f"><span><b data-ja="メモ">메모</b> <span data-ja="（任意）">(선택)</span></span><textarea name="note" maxlength="300" placeholder="어떤 장면에 나왔는지, 찾아가는 법 등" data-ja-ph="どんな場面に出てきたか、行き方など"></textarea><span class="count" data-count="note">0 / 300</span></label>
+    <label class="f"><span><b data-ja="ニックネーム">닉네임</b> <span data-ja="（任意、空欄なら「匿名の主任」）">(선택, 비우면 ‘익명 주임’)</span></span><input name="nick" maxlength="20" autocomplete="nickname"></label>
+    <p class="note" style="margin:0" data-ja="誰でも見られる場所です。個人情報は書かないでください。ゲーム画面のスクリーンショットは載せません。">누구나 볼 수 있는 곳이에요. 개인정보는 적지 말아 주세요. 게임 화면 캡처는 올리지 않아요.</p>
+    <div class="drow"><button class="btn ghost" type="button" data-close data-ja="キャンセル">취소</button><button class="btn" type="submit" id="saveBtn" data-ja="投稿する">제보하기</button></div>
   </form>
 </dialog>
 <dialog id="view" aria-labelledby="viewTitle"><div id="viewBody"></div><div class="drow" id="viewAct" style="margin-top:16px"></div></dialog>

@@ -103,3 +103,8 @@ body.alien .alien-only{display:block}
 @media(prefers-reduced-motion:reduce){body.alien h1{animation:none}}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.mapbox{position:static}.mapbox svg{max-height:70vh}}
 @media(max-width:560px){.post{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* 일본어 화면: 외계 모드 글꼴에 없는 일본어는 Noto Sans JP 로 */
+html[lang=ja] body.alien,html[lang=ja] body.alien :is(h1,h2,h3,button,input,select,textarea,label,.tag,.post time,.note,.btn,.like,.chips button),html[lang=ja] body.alien svg text{font-family:Orbit,SUIT,"Noto Sans JP",sans-serif!important}
+html[lang=ja] body.alien.xeno,html[lang=ja] body.alien.xeno :is(h1,h2,h3,button,select,label,.tag,.post time,.note,.btn,.like,.chips button),html[lang=ja] body.alien.xeno svg text{font-family:Xeno036,Orbit,SUIT,"Noto Sans JP",sans-serif!important}
+html[lang=ja] body.alien.xeno :is(input,textarea,#langBtn,.keep-ko,.post h3,.post p:not(.meta),.post .meta>span:not(.coord)){font-family:Orbit,SUIT,"Noto Sans JP",sans-serif!important}
+html[lang=ja] #warp{font-family:Orbit,SUIT,"Noto Sans JP",sans-serif}

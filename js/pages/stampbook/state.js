@@ -1,6 +1,7 @@
 // 스탬프북의 상태 한곳. 다른 모듈은 st.X 로 읽고 쓴다.
 // 이 브라우저 저장(localStorage)과, 로그인했으면 계정(Firestore users/{uid}/items) 저장도 여기서.
 import {$} from '../../core/dom.js';
+import {t} from '../../core/i18n.js';
 
 export const LK='18trip-stampbook-v1';
 /* 연수지 제보함에서 관리자가 승인한 장소를 미리 담아 두는 곳(SK)과 반 목록 */
@@ -17,7 +18,7 @@ try{const v=localStorage.getItem('18trip-theme');if(THM.includes(v))st.thm=v}cat
 
 /* 저장: 이 브라우저에 먼저, 로그인했으면 계정에도 */
 export const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(st.S))}catch(e){}};
-export const put=(key,val)=>{saveLocal();if(st.FB&&st.uid)st.FB.set('users/'+st.uid+'/items/'+key,val).catch(()=>{$('sync').textContent='저장에 실패했습니다. 이 브라우저에는 남아 있습니다.'})};
+export const put=(key,val)=>{saveLocal();if(st.FB&&st.uid)st.FB.set('users/'+st.uid+'/items/'+key,val).catch(()=>{$('sync').textContent=t('저장에 실패했습니다. 이 브라우저에는 남아 있습니다.','保存できませんでした。このブラウザには残っています。')})};
 export const drop=key=>{saveLocal();if(st.FB&&st.uid)st.FB.del('users/'+st.uid+'/items/'+key).catch(()=>{})};
 /* 도장 모양·화면 모드 */
 export const setSty=v=>{if(!STY.includes(v))return false;st.sty=v;try{localStorage.setItem('18trip-stamp-style',v)}catch(e){}return true};

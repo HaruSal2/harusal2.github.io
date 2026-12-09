@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>누이카츠 추천 장소 · 18TRIP 스탬프북</title>
+<title data-ja="ぬい活おすすめスポット・18TRIP スタンプブック">누이카츠 추천 장소 · 18TRIP 스탬프북</title>
 <!-- 링크 미리보기(썸네일). og:url 은 넣지 않는다: 카카오톡은 og:url 이 보낸 주소와 다르면 그 주소 기준으로 읽어 미리보기가 꼬인다 -->
-<meta name="description" content="누이와 함께 가기 좋은 곳을 자유롭게 추천해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요.">
+<meta name="description" content="누이와 함께 가기 좋은 곳을 자유롭게 추천해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요." data-ja-content="ぬいと一緒に行きたい場所を自由におすすめしてください。公式の研修地とは別に、主任たちが自分で集めたスポットです。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="18TRIP 스탬프북">
 <meta property="og:title" content="누이카츠 추천 장소 · 18TRIP 스탬프북">
@@ -20,6 +20,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{const t=localStorage.getItem('18trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* 언어(한국어·일본어): js/core/i18n.js 와 같은 순서로 정해 <html lang> 을 먼저. 일본어면 글을 바꿀 때까지 숨김 */
+try{const l=localStorage.getItem('18trip-lang');if(l==='ja'||(!l&&/^ja\b/i.test(navigator.language||''))){document.documentElement.lang='ja';document.documentElement.classList.add('i18n-wait');setTimeout(()=>document.documentElement.classList.remove('i18n-wait'),3000)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/static/woff2/SUIT.css">
@@ -31,6 +33,7 @@
 <link rel="modulepreload" href="js/features/icons.js">
 <link rel="modulepreload" href="js/data/maps/pcb.js">
 <link rel="modulepreload" href="js/data/maps/jk.js">
+<link rel="modulepreload" href="js/data/maps/regions.ja.js">
 <link rel="modulepreload" href="js/core/ui.js">
 <link rel="modulepreload" href="js/core/image.js">
 <link rel="modulepreload" href="js/core/format.js">
@@ -44,54 +47,54 @@
 <body>
 <header class="band top"><div class="wrap">
   <div>
-    <a class="back" href="./">← 스탬프북으로</a>
-    <h1>누이카츠 추천 장소</h1>
-    <p>누이와 함께 가기 좋은 곳을 자유롭게 추천해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요. 지도에서 지역을 누르면 그 지역 추천이 시간순으로 보여요.</p>
+    <a class="back" href="./" data-ja="← スタンプブックへ">← 스탬프북으로</a>
+    <h1 data-ja="ぬい活おすすめスポット">누이카츠 추천 장소</h1>
+    <p data-ja="ぬいと一緒に行きたい場所を自由におすすめしてください。公式の研修地とは別に、主任たちが自分で集めたスポットです。地図で地域を押すと、その地域のおすすめが新しい順に表示されます。">누이와 함께 가기 좋은 곳을 자유롭게 추천해 주세요. 공식 연수지와는 별개로, 주임님들이 직접 모은 장소예요. 지도에서 지역을 누르면 그 지역 추천이 시간순으로 보여요.</p>
   </div>
-  <div class="acct" id="acct"></div>
+  <div class="hdr-r"><button class="lang-sw" id="siteLang" type="button" hidden></button><div class="acct" id="acct"></div></div>
 </div></header>
 
 <main class="band"><div class="wrap">
   <div class="bar">
-    <button class="btn" type="button" id="homeBtn">🌏 지구로 돌아가기</button><button class="btn ghost" type="button" id="langBtn">한국어로 바꾸기</button><div class="seg" role="group" aria-label="나라" id="country"><button type="button" data-c="jp" aria-pressed="true">일본</button><button type="button" data-c="kr" aria-pressed="false">한국</button></div>
-    <button class="btn" type="button" id="newBtn">＋ 장소 추천하기</button>
+    <button class="btn" type="button" id="homeBtn" data-ja="🌏 地球に戻る">🌏 지구로 돌아가기</button><button class="btn ghost" type="button" id="langBtn" data-ja="日本語に戻す">한국어로 바꾸기</button><div class="seg" role="group" aria-label="나라" data-ja-aria="国" id="country"><button type="button" data-c="jp" aria-pressed="true" data-ja="日本">일본</button><button type="button" data-c="kr" aria-pressed="false" data-ja="韓国">한국</button></div>
+    <button class="btn" type="button" id="newBtn" data-ja="＋ スポットをおすすめする">＋ 장소 추천하기</button>
   </div>
-  <p class="note sum" id="sum">불러오는 중…</p>
+  <p class="note sum" id="sum" data-ja="読み込み中…">불러오는 중…</p>
   <div class="layout">
-    <section class="mapbox" aria-label="지역별 추천 수 지도">
-      <svg id="map" role="group" aria-label="지역 지도"></svg>
-      <div class="legend" aria-hidden="true">추천 수 <i style="background:var(--land)"></i>0 <i class="l1"></i>1 <i class="l2"></i>2~3 <i class="l3"></i>4~6 <i class="l4"></i>7+</div>
-      <div class="chips" id="chips" role="group" aria-label="추천이 있는 지역"></div>
+    <section class="mapbox" aria-label="지역별 추천 수 지도" data-ja-aria="地域別おすすめ数の地図">
+      <svg id="map" role="group" aria-label="지역 지도" data-ja-aria="地域の地図"></svg>
+      <div class="legend" aria-hidden="true"><span data-ja="おすすめ数">추천 수</span> <i style="background:var(--land)"></i>0 <i class="l1"></i>1 <i class="l2"></i>2~3 <i class="l3"></i>4~6 <i class="l4"></i>7+</div>
+      <div class="chips" id="chips" role="group" aria-label="추천이 있는 지역" data-ja-aria="おすすめがある地域"></div>
     </section>
     <section aria-live="polite">
-      <div class="side-head"><h2 id="sideTitle">타임라인</h2><button class="btn ghost sm" type="button" id="allBtn" hidden>전체 최근 추천 보기</button></div>
+      <div class="side-head"><h2 id="sideTitle" data-ja="タイムライン">타임라인</h2><button class="btn ghost sm" type="button" id="allBtn" hidden data-ja="最近のおすすめをすべて見る">전체 최근 추천 보기</button></div>
       <ol class="tl" id="tl"></ol>
     </section>
   </div>
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p>추천은 누구나 볼 수 있어요. 수정은 쓴 사람만, 삭제는 쓴 사람과 관리자만 할 수 있어요. 영업시간이나 촬영 가능 여부는 가기 전에 꼭 확인해 주세요. 다른 사람을 비방하는 글은 관리자가 지울 수 있어요.</p>
-  <p class="keep-ko">팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다.</p>
-  <p><a href="spots.html">연수지 제보함 →</a> · <a href="board.html">건의·후기함 →</a> · <a href="references.html">참고 자료 →</a></p>
+  <p data-ja="おすすめは誰でも見られます。編集は書いた人だけ、削除は書いた人と管理者だけができます。営業時間や撮影の可否は、行く前に必ず確認してください。他の人を誹謗する投稿は管理者が削除することがあります。">추천은 누구나 볼 수 있어요. 수정은 쓴 사람만, 삭제는 쓴 사람과 관리자만 할 수 있어요. 영업시간이나 촬영 가능 여부는 가기 전에 꼭 확인해 주세요. 다른 사람을 비방하는 글은 관리자가 지울 수 있어요.</p>
+  <p class="keep-ko" data-ja="ファンが作った非公式ファンサイトで、公式サイトではありません。">팬이 만든 비공식 팬사이트로, 공식 웹사이트가 아닙니다.</p>
+  <p><a href="spots.html" data-ja="研修地の投稿箱 →">연수지 제보함 →</a> · <a href="board.html" data-ja="ご意見・感想ボックス →">건의·후기함 →</a> · <a href="references.html" data-ja="参考資料 →">참고 자료 →</a></p>
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="formTitle">
   <form id="form" novalidate>
-    <h2 id="formTitle">장소 추천하기</h2>
-    <label class="f"><b>나라</b><select name="country"><option value="jp">일본</option><option value="kr">한국</option></select></label>
-    <label class="f"><b>지역</b><select name="region" required></select></label>
-    <label class="f"><b>장소 이름</b><input name="name" maxlength="60" required autocomplete="off"></label>
-    <label class="f"><span><b>주소·찾아가는 법</b> (선택)</span><input name="area" maxlength="100" autocomplete="off"></label>
-    <label class="f"><span><b>추천 포인트</b> (선택)</span><textarea name="note" maxlength="300"></textarea><span class="count" data-count="note">0 / 300</span></label>
-    <div class="f"><label class="f"><span><b>사진 1장</b> (선택)</span><input type="file" name="photo" accept="image/*"></label><div id="phPrev"></div><label class="chk" id="rmWrap" hidden><input type="checkbox" name="rm"> 올린 사진 지우기</label></div>
-    <label class="f"><span><b>닉네임</b> (선택, 비우면 ‘익명 주임’)</span><input name="nick" maxlength="20" autocomplete="nickname"></label>
-    <p class="note" style="margin:0">누구나 볼 수 있는 곳이에요. 개인정보나 다른 사람 얼굴이 나온 사진, 다른 사람이 찍은 사진이나 그린 그림은 올리지 말아 주세요.</p>
-    <div class="drow"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit" id="saveBtn">올리기</button></div>
+    <h2 id="formTitle" data-ja="スポットをおすすめする">장소 추천하기</h2>
+    <label class="f"><b data-ja="国">나라</b><select name="country"><option value="jp" data-ja="日本">일본</option><option value="kr" data-ja="韓国">한국</option></select></label>
+    <label class="f"><b data-ja="地域">지역</b><select name="region" required></select></label>
+    <label class="f"><b data-ja="場所の名前">장소 이름</b><input name="name" maxlength="60" required autocomplete="off"></label>
+    <label class="f"><span><b data-ja="住所・行き方">주소·찾아가는 법</b> <span data-ja="（任意）">(선택)</span></span><input name="area" maxlength="100" autocomplete="off"></label>
+    <label class="f"><span><b data-ja="おすすめポイント">추천 포인트</b> <span data-ja="（任意）">(선택)</span></span><textarea name="note" maxlength="300"></textarea><span class="count" data-count="note">0 / 300</span></label>
+    <div class="f"><label class="f"><span><b data-ja="写真1枚">사진 1장</b> <span data-ja="（任意）">(선택)</span></span><input type="file" name="photo" accept="image/*"></label><div id="phPrev"></div><label class="chk" id="rmWrap" hidden><input type="checkbox" name="rm"> <span data-ja="載せた写真を削除">올린 사진 지우기</span></label></div>
+    <label class="f"><span><b data-ja="ニックネーム">닉네임</b> <span data-ja="（任意、空欄なら「匿名の主任」）">(선택, 비우면 ‘익명 주임’)</span></span><input name="nick" maxlength="20" autocomplete="nickname"></label>
+    <p class="note" style="margin:0" data-ja="誰でも見られる場所です。個人情報や他の人の顔が写った写真、他の人が撮った写真や描いた絵は載せないでください。">누구나 볼 수 있는 곳이에요. 개인정보나 다른 사람 얼굴이 나온 사진, 다른 사람이 찍은 사진이나 그린 그림은 올리지 말아 주세요.</p>
+    <div class="drow"><button class="btn ghost" type="button" data-close data-ja="キャンセル">취소</button><button class="btn" type="submit" id="saveBtn" data-ja="投稿する">올리기</button></div>
   </form>
 </dialog>
 <div id="warp" aria-live="assertive"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="beam" d="M46,58L74,58L96,120L24,120Z"/><g class="ufo"><path d="M44,44C44,30 76,30 76,44Z" fill="#c9f7ff" opacity=".9"/><path d="M24,50C24,42 96,42 96,50C96,58 24,58 24,50Z" fill="#ff32c8"/><circle cx="40" cy="50" r="2.4" fill="#fff"/><circle cx="60" cy="52" r="2.4" fill="#fff"/><circle cx="80" cy="50" r="2.4" fill="#fff"/></g></svg><p id="warpMsg" style="margin:0"></p></div>
-<dialog id="photoDlg" aria-label="사진 크게 보기"><img id="bigImg" alt="추천 사진"><div class="drow" style="margin-top:12px"><button class="btn ghost" type="button" data-close>닫기</button></div></dialog>
+<dialog id="photoDlg" aria-label="사진 크게 보기" data-ja-aria="写真を大きく見る"><img id="bigImg" alt="추천 사진" data-ja-alt="おすすめの写真"><div class="drow" style="margin-top:12px"><button class="btn ghost" type="button" data-close data-ja="閉じる">닫기</button></div></dialog>
 
 <script type="module" src="js/pages/nuikatsu/main.js"></script>
 </body>
