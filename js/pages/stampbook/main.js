@@ -6,6 +6,8 @@ import {EVENTS} from '../../data/events.js';
 import {openCard,setCardSty,shareText} from './card.js';
 import {openTimelineImage} from './tlimage.js';
 import {evList,today} from './model.js';
+import {normCode,setPendingJoin} from './pair.js';
+import {initPair,pairChange,pairClick} from './pairview.js';
 import {IMGRE,render,renderEvents,renderHead} from './render.js';
 import {drop,put,savePrefs,setSty,setThm,st} from './state.js';
 import {attach,upload} from './sync.js';
@@ -21,7 +23,9 @@ $('dlg').addEventListener('click',async e=>{
 $('dlg').addEventListener('close',()=>{const t=$('toast');if(t.parentNode!==document.body)document.body.appendChild(t)});
 $('toast-undo').addEventListener('click',()=>{if(st.undo)st.undo();st.undo=null;$('toast').classList.remove('show')});
 function go(h){
-  if(h==='timeline'||h==='events'){st.view=h}
+  /* 초대 링크(#join=코드): 코드를 기억해 두고 주소에서는 지운다 (주소창을 그대로 공유해도 코드가 새지 않게) */
+  if(h.startsWith('join=')){setPendingJoin(normCode(h.slice(5)));history.replaceState(null,'',location.pathname+location.search+'#pair');h='pair'}
+  if(h==='timeline'||h==='events'||h==='pair'){st.view=h}
   else{st.view='class';st.who=null;st.cur=CLS.some(c=>c.id===h)?h:'asa'}
   st.filter='all';render();
 }
@@ -38,6 +42,7 @@ $('filters').addEventListener('input',e=>{if(e.target.id==='evq'){st.evq=e.targe
 $('filters').addEventListener('change',e=>{if(e.target.id==='evsort'){st.evsort=e.target.value;renderEvents()}});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.back){st.view='class';st.who=null;render();return}if(b.dataset.evf){st.evf=b.dataset.evf;render();return}st.filter=b.dataset.f;render()});
 $('view').addEventListener('click',e=>{
+  if(st.view==='pair'){pairClick(e);return}
   if(e.target.closest('[data-tlimg]')){openTimelineImage();return}
   if(e.target.closest('[data-evall]')){st.evf='all';render();return}
   const ev=e.target.closest('[data-ev]');if(ev){e.preventDefault();location.hash='events';setTimeout(()=>{const x=$('ev-'+ev.dataset.ev);if(x)x.scrollIntoView({behavior:smooth()})},50);return}
@@ -59,6 +64,7 @@ $('view').addEventListener('click',e=>{
   }
 });
 $('view').addEventListener('change',e=>{
+  if(st.view==='pair'){pairChange(e);return}
   const t=e.target;if(!t.dataset.act)return;const li=t.closest('.pl');if(!li)return;const id=li.dataset.id,v=st.S.visits[id];if(!v)return;
   if(t.dataset.act==='upload'){upload(t,id);return}
   if(t.dataset.act==='date')v.d=t.value;else v.m=t.value.slice(0,200);
@@ -77,9 +83,12 @@ $('add').addEventListener('submit',e=>{
   st.S.custom.push(p);put('c_'+p.id,p);f.name.value='';f.area.value='';f.note.value='';st.filter='all';render();toast(`‘${ko}’을(를) 추가했습니다.`,null);
 });
 
+initPair({render,renderHead});
 go(location.hash.slice(1));
 document.documentElement.classList.remove('booting');
 $('acct').addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b||!st.FB)return;(b.dataset.auth==='in'?st.FB.signIn():st.FB.signOut()).catch(err=>toast('로그인하지 못했습니다: '+(err&&err.code||''),null))});
 /* Firebase 붙이기. 테스트에서는 window.__fb 에 가짜를 미리 넣어 둔다 */
 if(window.__fb)attach(window.__fb);
-else connectStampbook().then(api=>{if(api){window.__fb=api;attach(api)}}).catch(()=>{/* 연결 실패: 로그인 없이 이 브라우저 저장만으로 계속 */});
+else connectStampbook().then(api=>{if(api){window.__fb=api;attach(api)}else noFB()}).catch(noFB);
+/* 연결 실패·설정 없음: 로그인 없이 이 브라우저 저장만으로 계속. 페어 연수 타임라인은 '쓸 수 없어요'로 (false = 시도했지만 없음) */
+function noFB(){st.FB=false;if(st.view==='pair')render()}

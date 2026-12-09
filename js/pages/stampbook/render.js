@@ -4,6 +4,8 @@ import {CLS,CO,COL,CT,clsVars} from '../../data/classes.js';
 import {CAT} from '../../data/events.js';
 import {DAYS,KIND} from '../../data/trips.js';
 import {ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,tripsOf,visitRows,whoOf} from './model.js';
+import {P} from './pair.js';
+import {renderPair} from './pairview.js';
 import {stampHtml} from './stamps.js';
 import {st} from './state.js';
 
@@ -56,17 +58,18 @@ export function renderHead(){
   document.querySelectorAll('#sty [data-sty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===st.sty));
   document.querySelectorAll('#thm [data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===st.thm));
   const hp=allPlaces('hama'),now=evList().filter(e=>evState(e)==='now').length,nv=Object.keys(st.S.visits).length;
-  $('tabs').innerHTML=[['hama',`요코하마·기타 성지 <small>${cnt(hp)}/${hp.length}</small>`],['timeline',`방문 타임라인 <small>${nv}</small>`],['events',`오프라인 행사${now?` <span class="dot" aria-hidden="true"></span><small>진행 중 ${now}</small>`:''}`],['card','순례 카드 만들기']].map(([k,l])=>`<button class="tab" data-tab="${k}" aria-current="${st.view===k||(k==='hama'&&st.view==='class'&&st.cur==='hama')}">${l}</button>`).join('')+'<a class="tab ext" href="spots.html">연수지 제보함 ↗</a><a class="tab ext" href="nuikatsu.html">누이카츠 추천 장소 ↗</a><a class="tab ext" href="board.html">건의·후기함 ↗</a>';
+  $('tabs').innerHTML=[['hama',`요코하마·기타 성지 <small>${cnt(hp)}/${hp.length}</small>`],['timeline',`방문 타임라인 <small>${nv}</small>`],['pair',`<span aria-hidden="true">👥</span> 페어 연수 타임라인${st.uid&&P.rooms&&P.rooms.length?` <small>${P.rooms.length}</small>`:''}`],['events',`오프라인 행사${now?` <span class="dot" aria-hidden="true"></span><small>진행 중 ${now}</small>`:''}`],['card','순례 카드 만들기']].map(([k,l])=>`<button class="tab" data-tab="${k}" aria-current="${st.view===k||(k==='hama'&&st.view==='class'&&st.cur==='hama')}">${l}</button>`).join('')+'<a class="tab ext" href="spots.html">연수지 제보함 ↗</a><a class="tab ext" href="nuikatsu.html">누이카츠 추천 장소 ↗</a><a class="tab ext" href="board.html">건의·후기함 ↗</a>';
 }
 
 export function render(){
   renderHead();
   const c=CLS.find(x=>x.id===st.cur)||CLS[0];
-  const solo=st.view==='timeline'||st.view==='events';
+  const solo=st.view==='timeline'||st.view==='events'||st.view==='pair';
   $('grid').classList.toggle('solo',solo);$('page').classList.toggle('solo',solo);
   $('add').hidden=solo||st.view==='chara';
   const pg=$('page').style;pg.setProperty('--c',solo?'var(--ink)':COL[c.id]);pg.setProperty('--ct',solo?'var(--ink)':CT[c.id]);pg.setProperty('--co',solo?'var(--on)':CO[c.id]);$('page').style.borderTopColor=!solo&&c.id==='hama'?'var(--lime)':'';
   if(st.view==='timeline')return renderTimeline();
+  if(st.view==='pair'){$('info').innerHTML='';$('filters').innerHTML='';return renderPair()}
   if(st.view==='events')return renderEvents();
   const ts=tripsOf(c.id),ps=allPlaces(c.id);
   $('info').innerHTML=`<div class="badge">${c.ko}${c.id!=='hama'?` <span class="jp">${c.jp}</span> · ${c.unit}`:''}</div>

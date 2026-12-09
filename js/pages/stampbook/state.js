@@ -8,7 +8,7 @@ export const SK='18trip-spots-v1',SPCLS=['asa','hiru','yu','yoru','hama'];
 export const STY=['ticket','postage','passport'];
 export const THM=['auto','light','dark'];
 
-/* 화면 상태: S = 방문·직접 추가 장소, EXTRA = 관리자가 고친 행사, FB = Firebase 창구, SPOTS = 승인된 제보 장소 */
+/* 화면 상태: S = 방문·직접 추가 장소, EXTRA = 관리자가 고친 행사, FB = Firebase 창구(null 연결 중, false 쓸 수 없음), SPOTS = 승인된 제보 장소 */
 export const st={S:{visits:{},custom:[]},EXTRA:{},FB:null,uid:null,isAdmin:false,PHC:{},cur:'asa',view:'class',filter:'all',who:null,evf:'up',evq:'',evsort:null,undo:null,SPOTS:[],sty:'ticket',thm:'auto'};
 try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s){st.S.visits=s.visits||{};st.S.custom=s.custom||[]}}catch(e){}
 try{st.SPOTS=(JSON.parse(localStorage.getItem(SK)||'[]')||[]).filter(p=>p&&/^s_[\w-]+$/.test(p.id)&&SPCLS.includes(p.cls))}catch(e){}

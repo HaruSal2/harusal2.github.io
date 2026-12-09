@@ -2,6 +2,7 @@
 import {$,esc,safeUrl} from '../../core/dom.js';
 import {shrink} from '../../core/image.js';
 import {spotOf,spotOk} from './model.js';
+import {pairUser} from './pair.js';
 import {MAXPH,render,renderHead} from './render.js';
 import {SK,put,saveLocal,savePrefs,setSty,setThm,st} from './state.js';
 import {toast} from './ui.js';
@@ -34,6 +35,7 @@ export function attach(api){
   st.FB.onUser(u=>{
     if(unsub){unsub();unsub=null}
     st.uid=u?u.uid:null;st.isAdmin=!!(u&&st.FB.admin&&u.uid===st.FB.admin);acct();
+    pairUser(st.uid);   // 내 페어 연수 방 목록 다시 불러오기 (로그아웃이면 닫기)
     if(!st.uid){$('sync').textContent='로그인하지 않으면 체크 기록은 이 브라우저에만 저장됩니다. Google로 로그인하면 계정에 저장돼 어느 기기에서나 이어서 쓸 수 있습니다.';render();return}
     let first=true;
     unsub=st.FB.watch('users/'+st.uid+'/items',docs=>{

@@ -21,6 +21,9 @@ DAY = 86400000
 FAKE_SUB = os.path.join(ROOT, 'tests/fakes/fake-sub.js')
 FAKE_MAIN = os.path.join(ROOT, 'tests/fakes/fake-main.js')
 FAKE_SDK = os.path.join(ROOT, 'tests/fakes/sdk')
+RULES_ROOMS = os.path.join(ROOT, 'tests/fakes/rules-rooms.js')   # 페어 연수 타임라인 규칙 (두 가짜가 같이 씀)
+# 방 코드(crypto.getRandomValues)도 장면마다 같게: 페이지마다 같은 순서로 나오는 수
+FIXED_CRYPTO = "(()=>{let s=7;crypto.getRandomValues=a=>{for(let i=0;i<a.length;i++){s=(s*1103515245+12345)%2147483648;a[i]=(s>>>16)&255}return a}})();"
 ADMIN_UID = 'A5pe5u3eeye6sy9LnzuZ0qMKVOc2'   # config.js 의 관리자
 
 SNAP_JS = """(()=>{const b=document.body.cloneNode(true);b.querySelectorAll('script').forEach(s=>s.remove());
@@ -103,6 +106,8 @@ class Run:
             init += f"localStorage.setItem('fakeSdkSeed',{json.dumps(json.dumps(sdkseed))});"
         # 첫 로드에만 초기화 (새로고침 장면에서 상태가 남도록)
         await pg.add_init_script("if(!sessionStorage.getItem('__init')){sessionStorage.setItem('__init','1');" + init + "}")
+        await pg.add_init_script(FIXED_CRYPTO)
+        await pg.add_init_script(path=RULES_ROOMS)
         if fake == 'sub':
             await pg.add_init_script(path=FAKE_SUB)
         elif fake == 'main':
@@ -172,6 +177,20 @@ LOGGED_ITEMS = {
     'users/u1/items/v_s_a1': {'d': '2026-11-20', 'm': '', 'ph': []},
     'users/u1/items/c_uxyz': {'cls': 'asa', 'trip': 'm1', 'ko': '내가 찾은 골목', 'jp': '', 'area': '고베', 'note': '메모'},
     'users/u1/photos/pA': {'full': 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'place': 'k1', 'at': NOW},
+}
+
+PAIR_CODE = 'K7MPQ2XA'   # 👥 페어 연수 타임라인 시드 (tests/pair_check.py 도 같이 씀)
+PAIR_ROOMS = {
+    f'rooms/{PAIR_CODE}': {'name': '고베 2박 3일', 'owner': 'u1', 'members': ['u1', 'u2'], 'nicks': {'u1': '하루', 'u2': '데이'},
+                      'start': '2026-12-07', 'end': '2026-12-09', 'locked': False, 'at': NOW - 3 * DAY},
+    f'rooms/{PAIR_CODE}/items/k1': {'ko': '메리켄 파크', 'jp': 'メリケンパーク', 'area': '주오구', 'dest': '고베 · 메인 스토리', 'cls': 'asa',
+                               'd': '2026-12-07', 'by': ['u1', 'u2'], 'memos': {'u2': '바람이 셌다'}, 'at': NOW - 2 * DAY},
+    f'rooms/{PAIR_CODE}/items/rx1': {'ko': '포트타워 앞 카페', 'jp': '', 'area': '고베', 'dest': '', 'cls': '',
+                                'd': '2026-12-08', 'by': ['u2'], 'memos': {}, 'at': NOW - DAY},
+    'rooms/JNPQ3456': {'name': '요코하마 당일치기', 'owner': 'u3', 'members': ['u3'], 'nicks': {'u3': '나기'}, 'start': '', 'end': '', 'locked': False, 'at': NOW - DAY},
+    'rooms/LCKD2222': {'name': '잠긴 방', 'owner': 'u3', 'members': ['u3'], 'nicks': {'u3': '나기'}, 'start': '', 'end': '', 'locked': True, 'at': NOW},
+    'rooms/FVLL6666': {'name': '꽉 찬 방', 'owner': 'u3', 'members': ['u3', 'a4', 'a5', 'a6', 'a7', 'a8'],
+                       'nicks': {u: u for u in ['u3', 'a4', 'a5', 'a6', 'a7', 'a8']}, 'start': '', 'end': '', 'locked': False, 'at': NOW},
 }
 
 
@@ -488,6 +507,28 @@ async def s_nui_xeno(R):
     await R.snap(pg, 'xeno-guest', full=False)
     await R.close(pg)
 
+
+async def s_main_pair(R):
+    # 👥 페어 연수 타임라인: 로그인 전, 방 목록·방(라이트), 방(다크 모바일). 동작 점검은 tests/pair_check.py
+    pg = await R.page('main-pair-guest', 'index.html#pair', fake='main', mainseed=MAIN_SEED)
+    await R.snap(pg, 'guest')
+    await R.close(pg)
+    seed = dict(MAIN_SEED, **LOGGED_ITEMS, **PAIR_ROOMS)
+    pg = await R.page('main-pair', 'index.html#pair', fake='main', uid='u1', mainseed=seed)
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'list')
+    await tap(pg, f'[data-room={PAIR_CODE}]')
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'room')
+    await tap(pg, '[data-pq=pick]')
+    await R.snap(pg, 'pick', full=False)
+    await R.close(pg)
+    pg = await R.page('main-pair-m', 'index.html#pair', fake='main', uid='u2', mainseed=seed, vw=(390, 844), scheme='dark')
+    await pg.wait_for_timeout(300)
+    await tap(pg, f'[data-room={PAIR_CODE}]')
+    await pg.wait_for_timeout(300)
+    await R.snap(pg, 'room')
+    await R.close(pg)
 
 async def s_board(R):
     for scheme, vw, uid in [('light', (1280, 900), 'u1'), ('dark', (390, 844), None)]:

@@ -1,5 +1,5 @@
 // Firebase 연결. SDK(gstatic)는 처음 필요할 때 한 번만 불러오고, 페이지 성격에 맞는 창구 두 개를 준다.
-//  - connectStampbook(): 스탬프북. 'users/{uid}/items/v_장소' 같은 문서 경로로 읽고 쓴다.
+//  - connectStampbook(): 스탬프북. 'users/{uid}/items/v_장소', 'rooms/{코드}' 같은 문서 경로로 읽고 쓴다.
 //  - connect(): 연수지 제보함·누이카츠 추천 장소·건의함. 컬렉션 단위로 목록·추가·수정·삭제·따봉.
 // 테스트에서는 window.__fb(스탬프북) / window.__fbTest(나머지)에 가짜를 넣어 바꿔 끼운다.
 
@@ -29,7 +29,12 @@ export async function connectStampbook(){
     set:(p,v)=>F.setDoc(F.doc(db,p),v),del:p=>F.deleteDoc(F.doc(db,p)),
     get:p=>F.getDoc(F.doc(db,p)).then(s=>s.exists()?s.data():null),
     query:(c,f,v)=>F.getDocs(F.query(F.collection(db,c),F.where(f,'==',v))).then(s=>s.docs.map(d=>[d.id,d.data()])),
-    watch:(p,cb,err)=>F.onSnapshot(F.collection(db,p),s=>cb(s.docs.map(d=>[d.id,d.data()])),e=>err&&err(e))};
+    watch:(p,cb,err)=>F.onSnapshot(F.collection(db,p),s=>cb(s.docs.map(d=>[d.id,d.data()])),e=>err&&err(e)),
+    /* 페어 연수 타임라인용: 몇 칸만 고치기('a.b' 는 안쪽 칸), 배열에 값이 든 문서 찾기, 문서 하나 지켜보기, 특수 값 */
+    update:(p,v)=>F.updateDoc(F.doc(db,p),v),
+    has:(c,f,v)=>F.getDocs(F.query(F.collection(db,c),F.where(f,'array-contains',v))).then(s=>s.docs.map(d=>[d.id,d.data()])),
+    watchDoc:(p,cb,err)=>F.onSnapshot(F.doc(db,p),s=>cb(s.exists()?s.data():null),e=>err&&err(e)),
+    ops:{union:x=>F.arrayUnion(x),remove:x=>F.arrayRemove(x),del:()=>F.deleteField(),now:()=>F.serverTimestamp()}};
   return api;
 }
 
