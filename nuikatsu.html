@@ -51,6 +51,62 @@
 .chk{display:flex;align-items:center;gap:8px;font-size:14px}
 .chk input{width:auto;min-height:0}
 .need{margin-top:6px}
+/* ---------- 고기찐빵 (이스터에그 입구) ---------- */
+.bun{cursor:pointer;opacity:.62;transition:opacity .2s}
+.bun:hover,.bun:focus-visible{opacity:1;outline:none}
+.bun .bun-b{fill:#fffaf2;stroke:#e6d3b8;stroke-width:.9}
+.bun .bun-p{fill:none;stroke:#e0c9a8;stroke-width:.9;stroke-linecap:round}
+.bun .bun-m{fill:#ff32c8}
+.bun .bun-bite{fill:var(--sea)}
+.bun .bun-s{fill:none;stroke:#fff;stroke-width:.9;stroke-linecap:round;opacity:.0;animation:steam 2.6s ease-in-out infinite}
+.bun .bun-s+.bun-s{animation-delay:1.3s}
+@keyframes steam{0%{opacity:0;transform:translateY(2px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-4px)}}
+
+/* ---------- 외계 모드: 프록시마 켄타우리 b ---------- */
+#homeBtn{display:none}
+body.alien #homeBtn{display:inline-flex}
+body.alien #country{display:none}
+body.alien{color-scheme:dark;--bg:#0b0618;--ink:#f6ecff;--mute:#bba8dc;--line:#33245a;--sea:transparent;--land:#5b3a8a;--landline:#0b0618;
+  --lime:#ff32c8;--lime-ink:#fff;--lime-soft:rgb(255 50 200 / .78);--sel:#ff32c8;--plane:#3ff5c8;
+  background:radial-gradient(1px 1px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 130px 90px,#ffd6f5 50%,transparent 51%),radial-gradient(1.6px 1.6px at 210px 170px,#c9f7ff 50%,transparent 51%),radial-gradient(1px 1px at 70px 200px,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 180px 20px,#fff 50%,transparent 51%),#0b0618;
+  background-size:240px 240px,240px 240px,240px 240px,240px 240px,240px 240px,auto}
+body.alien,body.alien :is(h1,h2,h3,button,input,select,textarea,label,.tag,.post time,.note,.btn,.like,.chips button),body.alien svg text{font-family:Orbit,SUIT,sans-serif!important}
+body.alien h1{letter-spacing:.02em;text-shadow:2px 0 #3ff5c8,-2px 0 #7b2cff;animation:glitch 3.2s steps(1) infinite}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(2px,-1px) skewX(-6deg)}95%{transform:translate(-2px,1px)}97%{transform:translate(1px,0) skewX(4deg)}}
+body.alien .top{background:linear-gradient(120deg,#ff32c8,#7b2cff 55%,#2b0a52);--ink:#fff;--mute:#ffe0f6;color:#fff}
+body.alien .top .btn:not(.ghost){background:#fff;border-color:#fff;color:#2b0a52}
+body.alien .top .btn.ghost{color:#fff;border-color:rgb(255 255 255 / .5)}
+body.alien .mapbox{background:radial-gradient(circle at 50% 50%,#1d0d3a,#0b0618 70%);box-shadow:0 0 0 1px #33245a,0 0 40px rgb(255 50 200 / .15) inset}
+body.alien .rg{fill:var(--base,var(--land));stroke:#0b0618;stroke-width:1.2}
+body.alien .rg[data-n="1"]{fill:color-mix(in srgb,#ff32c8 30%,var(--base,var(--land)))}
+body.alien .rg[data-n="2"]{fill:color-mix(in srgb,#ff32c8 55%,var(--base,var(--land)))}
+body.alien .rg[data-n="3"]{fill:color-mix(in srgb,#ff32c8 78%,var(--base,var(--land)))}
+body.alien .rg[data-n="4"]{fill:#ff32c8}
+body.alien .rg:hover,body.alien .rg[aria-pressed=true]{stroke:#3ff5c8}
+body.alien .bd rect{fill:#ff32c8}
+body.alien .bd text{fill:#fff}
+body.alien .bd .bp{stroke:#0b0618}
+.stars circle{fill:#fff;opacity:.7}
+.sunmark{fill:#fff3c4;filter:drop-shadow(0 0 6px #ffcf7a)}
+.pcb-lab{pointer-events:none}
+.pcb-lab text{fill:#fff;font-size:15px;text-anchor:middle;paint-order:stroke;stroke:rgb(11 6 24 / .75);stroke-width:3px;stroke-linejoin:round}
+body.alien .rgn{background:rgb(255 50 200 / .25);color:#fff}
+body.alien .post{border-color:#33245a}
+body.alien dialog{background:#140a2a;box-shadow:0 0 0 1px #ff32c8,0 0 40px rgb(255 50 200 / .35)}
+body.alien .alien-only{display:block}
+.alien-only{display:none}
+.coord{font-size:14px;color:var(--mute)}
+
+/* 순간이동 연출 */
+#warp{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,rgb(255 50 200 / .55),#0b0618 65%);color:#fff;font:700 18px Orbit,SUIT,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
+#warp.on{opacity:1;pointer-events:auto}
+#warp.home{background:radial-gradient(circle at 50% 45%,rgb(200 255 70 / .55),#0b1a10 65%)}
+#warp svg{width:120px;height:120px;overflow:visible}
+#warp .ufo{animation:hover 1.1s ease-in-out infinite alternate}
+#warp .beam{fill:rgb(63 245 200 / .35);transform-origin:60px 58px;animation:beam .6s ease-in-out infinite alternate}
+@keyframes hover{to{transform:translateY(-8px)}}
+@keyframes beam{from{transform:scaleX(.7);opacity:.4}to{transform:scaleX(1.1);opacity:1}}
+@media(prefers-reduced-motion:reduce){body.alien h1{animation:none}}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.mapbox{position:static}.mapbox svg{max-height:70vh}}
 @media(max-width:560px){.post{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
@@ -67,7 +123,7 @@
 
 <main class="band"><div class="wrap">
   <div class="bar">
-    <div class="seg" role="group" aria-label="나라" id="country"><button type="button" data-c="jp" aria-pressed="true">일본</button><button type="button" data-c="kr" aria-pressed="false">한국</button></div>
+    <button class="btn" type="button" id="homeBtn">🌏 지구로 돌아가기</button><div class="seg" role="group" aria-label="나라" id="country"><button type="button" data-c="jp" aria-pressed="true">일본</button><button type="button" data-c="kr" aria-pressed="false">한국</button></div>
     <button class="btn" type="button" id="newBtn">＋ 장소 제보하기</button>
   </div>
   <p class="note sum" id="sum">불러오는 중…</p>
@@ -103,16 +159,20 @@
     <div class="drow"><button class="btn ghost" type="button" data-close>취소</button><button class="btn" type="submit" id="saveBtn">올리기</button></div>
   </form>
 </dialog>
+<div id="warp" aria-live="assertive"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="beam" d="M46,58L74,58L96,120L24,120Z"/><g class="ufo"><path d="M44,44C44,30 76,30 76,44Z" fill="#c9f7ff" opacity=".9"/><path d="M24,50C24,42 96,42 96,50C96,58 24,58 24,50Z" fill="#ff32c8"/><circle cx="40" cy="50" r="2.4" fill="#fff"/><circle cx="60" cy="52" r="2.4" fill="#fff"/><circle cx="80" cy="50" r="2.4" fill="#fff"/></g></svg><p id="warpMsg" style="margin:0"></p></div>
 <dialog id="photoDlg" aria-label="사진 크게 보기"><img id="bigImg" alt="제보 사진"><div class="drow" style="margin-top:12px"><button class="btn ghost" type="button" data-close>닫기</button></div></dialog>
 
 <script type="module">
 import {$,esc,IMGRE,fmtDate,getNick,setNick,shrink,toast,connect,accountUI,errMsg,PLANE,likeHtml,toggleLike} from './common.js';
 import {JP,KR} from './maps-jk.js';
+import {PCB} from './maps-pcb.js';
 
-const MAP={jp:JP,kr:KR},ACC={jp:'var(--lime)',kr:'var(--lime)'},NAME={jp:'일본',kr:'한국'};
-const RN={};for(const c of ['jp','kr'])for(const r of MAP[c].regions)RN[c+':'+r.id]=r.ko;
+const MAP={jp:JP,kr:KR,pcb:PCB},ACC={jp:'var(--lime)',kr:'var(--lime)',pcb:'#ff32c8'},NAME={jp:'일본',kr:'한국',pcb:'프록시마 b'};
+const UFO='M-4.2,-2.6C-4.2,-7.4 4.2,-7.4 4.2,-2.6ZM-10,-0.6C-10,-3.6 10,-3.6 10,-0.6C10,2.8 -10,2.8 -10,-0.6Z';
+const BUN={x:352,y:306,s:1.05};
+const RN={};for(const c of ['jp','kr','pcb'])for(const r of MAP[c].regions)RN[c+':'+r.id]=r.ko;
 const rname=(c,r)=>RN[c+':'+r]||r;
-const S={uid:null,country:location.hash.slice(1)==='kr'?'kr':'jp',sel:null,posts:{},err:{},editing:null};
+const S={uid:null,country:location.hash.slice(1)==='kr'?'kr':'jp',sel:null,posts:{},err:{},editing:null,alien:false,bites:0,prev:'jp'};
 const PH=new Map();let api=null;
 const drawAcct=accountUI($('acct'),null,S);drawAcct();
 document.querySelectorAll('.legend i[class]').forEach((el,i)=>el.style.background=`color-mix(in srgb,${ACC[S.country]} ${[35,60,85,100][i]}%,var(--land))`);
@@ -143,9 +203,9 @@ function drawMap(){
   const m=MAP[S.country],n=counts(),svg=$('map');
   svg.setAttribute('viewBox',m.viewBox);document.body.style.setProperty('--acc',ACC[S.country]);
   const [,, w]=m.viewBox.split(' ').map(Number),R=w/46;
-  svg.innerHTML=m.regions.map(r=>{const k=n[r.id]||0;return `<path class="rg" d="${r.d}" data-r="${r.id}" data-n="${level(k)}" tabindex="0" role="button" aria-pressed="${S.sel===r.id}" aria-label="${esc(r.ko)}, 제보 ${k}곳"><title>${esc(r.ko)} · 제보 ${k}곳</title></path>`}).join('')+
+  svg.innerHTML=(m.deco||'')+m.regions.map(r=>{const k=n[r.id]||0;return `<path class="rg" d="${r.d}"${r.b?` style="--base:${r.b}"`:''} data-r="${r.id}" data-n="${level(k)}" tabindex="0" role="button" aria-pressed="${S.sel===r.id}" aria-label="${esc(r.ko)}, 제보 ${k}곳"><title>${esc(r.ko)} · 제보 ${k}곳</title></path>`}).join('')+(m.over||'')+
     badges(m.regions.filter(r=>n[r.id]),n,R).map(([r,x,y])=>{const t=n[r.id]>99?'99+':String(n[r.id]),ph=R*1.2,pw=R*(.75+.55*t.length),px=R*.55,py=-R*1.35;
-      return `<g class="bd" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path class="bp" d="${PLANE}" transform="rotate(45) scale(${(R/9.5).toFixed(3)})"/><rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="${(ph/2).toFixed(1)}"/><text x="${(px+pw/2).toFixed(1)}" y="${(py+ph*.72).toFixed(1)}" style="font-size:${(R*.95).toFixed(1)}px">${t}</text></g>`}).join('');
+      return `<g class="bd" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path class="bp" d="${S.country==='pcb'?UFO:PLANE}" transform="${S.country==='pcb'?'':'rotate(45) '}scale(${(R/9.5).toFixed(3)})"/><rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="${(ph/2).toFixed(1)}"/><text x="${(px+pw/2).toFixed(1)}" y="${(py+ph*.72).toFixed(1)}" style="font-size:${(R*.95).toFixed(1)}px">${t}</text></g>`}).join('')+(S.country==='jp'?bunSvg():'');
   const list=m.regions.filter(r=>n[r.id]).sort((a,b)=>n[b.id]-n[a.id]);
   $('chips').innerHTML=list.length?list.map(r=>`<button type="button" data-r="${r.id}" aria-pressed="${S.sel===r.id}">${esc(r.ko)}<small>${n[r.id]}</small></button>`).join(''):'';
   document.querySelectorAll('.legend i[class]').forEach((el,i)=>el.style.background=`color-mix(in srgb,${ACC[S.country]} ${[35,60,85,100][i]}%,var(--land))`);
@@ -160,7 +220,7 @@ function postHtml(p){
       ${p.area?`<p class="note">${esc(p.area)}</p>`:''}
       ${p.note?`<p>${esc(p.note)}</p>`:''}
       ${p.hasPhoto?`<button class="ph" type="button" data-ph="${esc(p.id)}" aria-label="${esc(p.name)} 사진 크게 보기"><img alt="" data-img="${esc(p.id)}"></button>`:''}
-      <p class="meta">${likeHtml(p,S.uid)}<span>${esc(p.nick||'익명 주임')}</span><a href="${esc(mapUrl(p))}" target="_blank" rel="noopener">지도에서 보기</a>
+      <p class="meta">${likeHtml(p,S.uid)}<span>${esc(p.nick||'익명 주임')}</span>${p.country==='pcb'?'<span class="coord">좌표: 지구에서 4.24광년</span>':`<a href="${esc(mapUrl(p))}" target="_blank" rel="noopener">지도에서 보기</a>`}
         ${mine(p)?`<button class="btn ghost sm" type="button" data-edit="${esc(p.id)}">수정</button>`:''}
         ${canDel(p)?`<button class="btn danger sm" type="button" data-del="${esc(p.id)}">삭제</button>`:''}</p>
     </div></li>`;
@@ -173,7 +233,7 @@ function drawList(){
   $('allBtn').hidden=!S.sel;
   if(S.err[S.country]){$('tl').innerHTML=`<li class="empty">${esc(S.err[S.country])}</li>`;return}
   if(!S.posts[S.country]){$('tl').innerHTML='<li class="empty">불러오는 중…</li>';return}
-  $('tl').innerHTML=shown.length?shown.map(postHtml).join(''):`<li class="empty">${S.sel?`아직 ${esc(rname(S.country,S.sel))} 제보가 없어요. 첫 제보를 남겨 주세요!`:'아직 제보가 없어요. 첫 제보를 남겨 주세요!'}</li>`;
+  $('tl').innerHTML=shown.length?shown.map(postHtml).join(''):`<li class="empty">${S.sel?`아직 ${esc(rname(S.country,S.sel))} 제보가 없어요. 첫 제보를 남겨 주세요!`:S.country==='pcb'?'아직 지구인의 제보가 없어요. 첫 외계 여행지를 알려 주세요!':'아직 제보가 없어요. 첫 제보를 남겨 주세요!'}</li>`;
   loadPhotos(shown.filter(p=>p.hasPhoto));
 }
 
@@ -202,14 +262,73 @@ async function load(c){
 
 function select(r){S.sel=S.sel===r?null:r;render();if(S.sel&&matchMedia('(max-width:900px)').matches)$('sideTitle').scrollIntoView({behavior:'smooth',block:'start'})}
 
-$('map').addEventListener('click',e=>{const p=e.target.closest('.rg');if(p)select(p.dataset.r)});
-$('map').addEventListener('keydown',e=>{const p=e.target.closest('.rg');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(p.dataset.r)}});
+$('map').addEventListener('click',e=>{if(e.target.closest('.bun')){bite();return}const p=e.target.closest('.rg');if(p)select(p.dataset.r)});
+$('map').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest('.bun')){e.preventDefault();bite();return}const p=e.target.closest('.rg');if(p){e.preventDefault();select(p.dataset.r)}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)select(b.dataset.r)});
 $('allBtn').addEventListener('click',()=>{S.sel=null;render()});
 $('country').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===S.country)return;S.country=b.dataset.c;S.sel=null;history.replaceState(null,'','#'+S.country);render();load(S.country)});
 
 /* ---------- 제보 폼 ---------- */
 const F=$('form'),dlg=$('dlg');
+
+/* ---------- 이스터에그: 바다에 숨은 고기찐빵을 세 입 먹으면 프록시마 켄타우리 b로 ---------- */
+function bunSvg(){
+  const bites=[[8.5,-3.5,4.2],[-8.5,-4.5,4],[1,-9.5,4]].slice(0,S.bites).map(([x,y,r])=>`<circle class="bun-bite" cx="${x}" cy="${y}" r="${r}"/>`).join('');
+  return `<g class="bun" transform="translate(${BUN.x} ${BUN.y}) scale(${BUN.s})" tabindex="0" role="button" aria-label="바다에 떠 있는 고기찐빵"><title>…고기찐빵?</title>
+    <path class="bun-s" d="M-3,-13c-2,-2 2,-4 0,-6"/><path class="bun-s" d="M3,-12c-2,-2 2,-4 0,-6"/>
+    <path class="bun-b" d="M-11,4C-11,-4 -6,-9 0,-9C6,-9 11,-4 11,4C11,7 7,8 0,8C-7,8 -11,7 -11,4Z"/>
+    <path class="bun-p" d="M0,-9L-3.5,-3.5M0,-9L3.5,-3.5M0,-9L0,-2.5M0,-9L-6.5,-2M0,-9L6.5,-2"/><circle class="bun-m" cx="0" cy="2.6" r="1.6"/>${bites}</g>`;
+}
+function bite(){
+  if(S.alien)return;
+  S.bites++;
+  if(S.bites>=3){S.bites=0;warp(true);return}
+  drawMap();
+  toast(S.bites===1?'냠.':'냠냠… 어디선가 삐리삐리 전파가 잡혀요.');
+  $('map').querySelector('.bun')?.focus();
+}
+const EARTH={},ALIEN={
+  title:'외계별 여행지 제보지 · 프록시마 켄타우리 b',
+  h1:'외계별 여행지 제보지',
+  lead:'삐리. 여기는 프록시마 켄타우리 b, 지구에서 4.24광년. 한쪽은 늘 낮이고 한쪽은 늘 밤이에요. 1년이 11.2일이라 생일이 자주 와요. 누이와 함께 가 보고 싶은 외계 여행지를 제보해 주세요.',
+  newBtn:'＋ 외계 여행지 제보하기',
+  foot:'외계 제보도 누구나 볼 수 있어요. 새로고침하거나 페이지를 나가면 지구로 돌아가요.'
+};
+const TXT=()=>({title:document,h1:document.querySelector('.top h1'),lead:document.querySelector('.top p'),newBtn:$('newBtn'),foot:document.querySelector('footer p')});
+function setCountryOpts(pcb){
+  const sel=F.country,has=[...sel.options].some(o=>o.value==='pcb');
+  if(pcb&&!has)sel.add(new Option('프록시마 b','pcb'));
+  if(!pcb&&has)sel.querySelector('option[value=pcb]').remove();
+  sel.closest('label').hidden=pcb;
+}
+function loadOrbit(){
+  if(document.getElementById('orbitFont'))return;
+  const l=document.createElement('link');l.id='orbitFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Orbit&display=swap';document.head.appendChild(l);
+}
+function setMode(alien){
+  const t=TXT();
+  if(alien){for(const k in t)EARTH[k]=k==='title'?document.title:t[k].textContent;S.prev=S.country}
+  for(const k in t){const v=alien?ALIEN[k]:EARTH[k];if(v==null)continue;if(k==='title')document.title=v;else t[k].textContent=v}
+  S.alien=alien;S.country=alien?'pcb':(S.prev||'jp');S.sel=null;
+  document.body.classList.toggle('alien',alien);
+  render();load(S.country);
+  scrollTo({top:0,behavior:'instant'});
+  (alien?$('homeBtn'):$('newBtn')).focus();
+}
+function warp(alien){
+  const w=$('warp'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(alien)loadOrbit();
+  $('warpMsg').textContent=alien?'삐리삐리… 4.24광년 너머로 전송 중':'지구로 귀환 중… 고기찐빵은 다 먹었어요';
+  w.classList.toggle('home',!alien);
+  if(still){setMode(alien);toast(alien?'프록시마 켄타우리 b에 도착했어요.':'지구에 돌아왔어요.');return}
+  w.classList.add('on');
+  setTimeout(()=>setMode(alien),700);
+  setTimeout(()=>{w.classList.remove('on');toast(alien?'프록시마 켄타우리 b에 도착했어요.':'지구에 돌아왔어요.')},1500);
+}
+$('homeBtn').addEventListener('click',()=>warp(false));
+/* 뒤로 가기로 돌아와도 지구에서 다시 시작 */
+addEventListener('pageshow',e=>{if(e.persisted&&S.alien)setMode(false)});
+
 function fillRegions(c,keep){F.region.innerHTML='<option value="">지역을 골라 주세요</option>'+MAP[c].regions.map(r=>`<option value="${r.id}">${esc(r.ko)}</option>`).join('');if(keep)F.region.value=keep}
 F.country.addEventListener('change',()=>fillRegions(F.country.value));
 F.note.addEventListener('input',()=>{document.querySelector('[data-count=note]').textContent=`${F.note.value.length} / 300`});
@@ -218,7 +337,8 @@ function openForm(p){
   if(!S.uid){toast('Google로 로그인하면 제보할 수 있어요.');$('acct').querySelector('button')?.focus();return}
   S.editing=p||null;F.reset();$('phPrev').innerHTML='';
   $('formTitle').textContent=p?'제보 수정하기':'장소 제보하기';$('saveBtn').textContent=p?'수정하기':'올리기';
-  const c=p?p.country:S.country;F.country.value=c;fillRegions(c,p?p.region:S.sel||'');
+  const c=p?p.country:S.country;setCountryOpts(c==='pcb');F.country.value=c;fillRegions(c,p?p.region:S.sel||'');
+  $('formTitle').textContent=c==='pcb'?(p?'외계 여행지 제보 고치기':'외계 여행지 제보하기'):$('formTitle').textContent;
   F.name.value=p?p.name:'';F.area.value=p?p.area||'':'';F.note.value=p?p.note||'':'';F.nick.value=p?p.nick||'':getNick();
   F.note.dispatchEvent(new Event('input'));
   $('rmWrap').hidden=!(p&&p.hasPhoto);
@@ -246,7 +366,7 @@ F.addEventListener('submit',async e=>{
       await api.update('nuikatsu',old.id,{...d,hasPhoto});
       PH.set(old.id,img||(hasPhoto?PH.get(old.id):null));
       const now=Date.now();
-      for(const c of ['jp','kr'])if(S.posts[c])S.posts[c]=S.posts[c].filter(p=>p.id!==old.id);
+      for(const c of ['jp','kr','pcb'])if(S.posts[c])S.posts[c]=S.posts[c].filter(p=>p.id!==old.id);
       if(S.posts[d.country])S.posts[d.country].push({...old,...d,hasPhoto,edited:now});
       toast('수정했어요.');
     }else{
@@ -265,7 +385,7 @@ F.addEventListener('submit',async e=>{
 $('tl').addEventListener('click',async e=>{
   const lk=e.target.closest('[data-like]');if(lk){const p=(S.posts[S.country]||[]).find(x=>x.id===lk.dataset.like);if(p)toggleLike(api,'nuikatsu',p,S.uid,drawList);return}
   const ph=e.target.closest('[data-ph]');if(ph){const img=PH.get(ph.dataset.ph);if(img){$('bigImg').src=img;$('photoDlg').showModal()}return}
-  const all=[...(S.posts.jp||[]),...(S.posts.kr||[])];
+  const all=[...(S.posts.jp||[]),...(S.posts.kr||[]),...(S.posts.pcb||[])];
   const ed=e.target.closest('[data-edit]');if(ed){const p=all.find(x=>x.id===ed.dataset.edit);if(p&&mine(p))openForm(p);return}
   const dl=e.target.closest('[data-del]');if(dl){
     const p=all.find(x=>x.id===dl.dataset.del);if(!p||!canDel(p))return;

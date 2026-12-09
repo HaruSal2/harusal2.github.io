@@ -29,10 +29,10 @@ service cloud.firestore {
       allow write: if request.auth != null && request.auth.uid == "A5pe5u3eeye6sy9LnzuZ0qMKVOc2";
     }
 
-    // 누이카츠 추천 장소: 누구나 읽기, 로그인하면 쓰기, 수정은 본인만, 삭제는 본인과 관리자
+    // 누이카츠 추천 장소 (pcb = 이스터에그 프록시마 켄타우리 b): 누구나 읽기, 로그인하면 쓰기, 수정은 본인만, 삭제는 본인과 관리자
     function nuiValid(d) {
       return d.keys().hasOnly(['country', 'region', 'name', 'area', 'note', 'nick', 'uid', 'hasPhoto', 'at', 'edited', 'likers'])
-        && d.country in ['jp', 'kr'] && str(d.region, 1, 30) && str(d.name, 1, 60)
+        && d.country in ['jp', 'kr', 'pcb'] && str(d.region, 1, 30) && str(d.name, 1, 60)
         && str(d.area, 0, 100) && str(d.note, 0, 300) && str(d.nick, 0, 20) && d.hasPhoto is bool;
     }
     match /nuikatsu/{id} {
