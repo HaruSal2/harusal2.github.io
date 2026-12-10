@@ -18,6 +18,22 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* 이사: 예전 주소에서 넘어오면 주소 끝 #move= 에 그 브라우저의 기록(로그인 안 한 스탬프북 기록·화면 설정)이 담겨 온다.
+   설정은 이 주소에 아직 없을 때만 넣고, 스탬프북 기록은 물어보고 합친다. 다 넣으면 #move= 는 주소에서 지운다 */
+try{if(location.hash.startsWith('#move=')){const ls=localStorage,str=(x,n)=>typeof x==='string'?x.slice(0,n):'';
+let j={};try{j=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6).replace(/-/g,'+').replace(/_/g,'/')))))||{}}catch(e){}
+const s=j.s&&typeof j.s==='object'?j.s:{},ok={'18trip-lang':/^(ko|ja)$/,'18trip-theme':/^(light|dark)$/,'18trip-stamp-style':/^[a-z]{1,20}$/,'18trip-card-style':/^[a-z]{1,20}$/,'18trip-pair-mirror':/^[01]$/,'18trip-nick':/^[^<>]{1,30}$/};
+for(const k in ok)if(typeof s[k]==='string'&&ok[k].test(s[k])&&ls.getItem(k)===null)ls.setItem(k,s[k]);
+const g=s.book&&typeof s.book==='object'?s.book:null,K='18trip-stampbook-v1';
+if(g){const vi={},cu=[],id=/^[\w-]{1,60}$/;
+  Object.entries(g.visits&&typeof g.visits==='object'?g.visits:{}).slice(0,3000).forEach(([k,v])=>{if(id.test(k)&&v&&typeof v==='object')vi[k]={d:str(v.d,10),m:str(v.m,2000),ph:[]}});
+  (Array.isArray(g.custom)?g.custom:[]).slice(0,500).forEach(p=>{if(p&&id.test(p.id))cu.push({id:p.id,cls:str(p.cls,20),trip:str(p.trip,40),ko:str(p.ko,60),jp:'',area:str(p.area,60),note:str(p.note,160)})});
+  let cur=null;try{cur=JSON.parse(ls.getItem(K)||'null')}catch(e){}
+  const n=Object.keys(vi).length,m=cu.length,ja=document.documentElement.lang==='ja'||ls.getItem('18trip-lang')==='ja'||(!ls.getItem('18trip-lang')&&/^ja\b/i.test(navigator.language||''));
+  if((n||m)&&!(cur&&cur.owner)&&confirm(ja?`前のアドレスで使っていたスタンプブックの記録（訪問${n}か所・自分で追加${m}か所）を、このアドレスに移しますか？`:`예전 주소에서 쓰던 스탬프북 기록(방문 ${n}곳 · 직접 추가 ${m}곳)을 이 주소로 가져올까요?`)){
+    const v=Object.assign({},vi,cur&&cur.visits||{}),c=(cur&&cur.custom||[]).slice(),has=new Set(c.map(p=>p.id));
+    cu.forEach(p=>{if(!has.has(p.id))c.push(p)});ls.setItem(K,JSON.stringify({visits:v,custom:c,owner:null}))}}
+history.replaceState(null,'',location.pathname+location.search+(typeof j.h==='string'&&j.h?'#'+j.h:''))}}catch(e){}</script>
 <script>try{const t=localStorage.getItem('18trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
 /* 첫 화면을 다 그릴 때까지 본문을 숨겨 빈 칸·폼이 잠깐 보이지 않게 (main.js 가 지움, 4초 뒤엔 무조건 보임) */
 document.documentElement.classList.add('booting');setTimeout(()=>document.documentElement.classList.remove('booting'),4000);</script>
