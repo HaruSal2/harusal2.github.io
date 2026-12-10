@@ -1,4 +1,4 @@
-// 세계 지도(등장방형 투영) 좌표 도구. 건의·후기함과 연수지 제보함이 같이 쓴다
+// 세계 지도(등장방형 투영) 좌표 도구. 자유 우편함과 연수지 제보함이 같이 쓴다
 import {WORLD} from '../data/maps/world.js';
 
 const VB=WORLD.viewBox.split(' ').map(Number);

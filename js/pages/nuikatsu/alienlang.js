@@ -26,7 +26,7 @@ const EN={...PLACE,
     "Beep. This is Proxima Centauri b, Netaro's hometown, 4.24 light-years from Earth. One side is always day and the other is always night. A year here is just 11.2 days, so birthdays come around a lot.",
   '외계 제보도 누구나 볼 수 있어요. 새로고침하거나 페이지를 나가면 지구로 돌아가요.':"Alien reports are open to everyone too. Refresh or leave this page and you'll be back on Earth.",
   '← 스탬프북으로':'← Back to the stamp book',
-  '연수지 제보함 →':'Trip spot reports →','건의·후기함 →':'Suggestions & reviews →','참고 자료 →':'References →',
+  '연수지 제보함 →':'Trip spot reports →','자유 우편함 →':'Free mailbox →','참고 자료 →':'References →',
   'Google로 로그인':'Sign in with Google','로그인됨':'Signed in','관리자로 로그인됨':'Signed in as admin','로그아웃':'Sign out','연결 중…':'Connecting…',
   /* 지도·목록 */
   '🌏 지구로 돌아가기':'🌏 Back to Earth','＋ 외계 여행지 제보하기':'＋ Report an alien travel spot','＋ 장소 추천하기':'＋ Recommend a spot',

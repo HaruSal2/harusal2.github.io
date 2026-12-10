@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-ja="ご意見・感想ボックス・18TRIP スタンプブック">건의·후기함 · 18TRIP 스탬프북</title>
+<title data-ja="なんでもポスト・18TRIP スタンプブック">자유 우편함 · 18TRIP 스탬프북</title>
 <!-- 링크 미리보기(썸네일). 페이지가 언어별로 나뉘지 않아서 한국어·일본어를 같이 적는다. og:url 은 넣지 않는다: 카카오톡은 og:url 이 보낸 주소와 다르면 그 주소 기준으로 읽어 미리보기가 꼬인다 -->
-<meta name="description" content="지도 아무 곳이나 눌러 비행기를 띄우고, 사이트에 바라는 점이나 써 본 후기를 남겨 주세요." data-ja-content="地図のどこでも押して飛行機を飛ばし、サイトへのご意見や使ってみた感想を残してください。">
+<meta name="description" content="지도 아무 곳이나 눌러 비행기를 띄우고, 하고 싶은 말을 자유롭게 남겨 주세요." data-ja-content="地図のどこでも押して飛行機を飛ばし、言いたいことを自由に残してください。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="18TRIP 스탬프북 / スタンプブック">
-<meta property="og:title" content="건의·후기함 / ご意見・感想ボックス · 18TRIP">
-<meta property="og:description" content="사이트에 바라는 점이나 후기를 남겨 주세요 / サイトへのご意見・感想をお寄せください">
+<meta property="og:title" content="자유 우편함 / なんでもポスト · 18TRIP">
+<meta property="og:description" content="하고 싶은 말을 자유롭게 남겨 주세요 / 言いたいことを自由に残してください">
 <meta property="og:image" content="https://harusal2.github.io/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -60,19 +60,18 @@ try{const l=localStorage.getItem('18trip-lang');if(l==='ja'||(!l&&/^ja\b/i.test(
 <header class="band top"><div class="wrap">
   <div>
     <a class="back" href="./" data-ja="← スタンプブックへ">← 스탬프북으로</a>
-    <h1 data-ja="ご意見・感想ボックス">건의·후기함</h1>
-    <p data-ja="地図のどこでも押して飛行機を飛ばし、サイトへのご意見や使ってみた感想を残してください。飛行機を押すとメモが見られます。">지도 아무 곳이나 눌러 비행기를 띄우고, 사이트에 바라는 점이나 써 본 후기를 남겨 주세요. 비행기를 누르면 메모가 보여요.</p>
+    <h1 data-ja="なんでもポスト">자유 우편함</h1>
+    <p data-ja="地図のどこでも押して飛行機を飛ばし、言いたいことを自由に残してください。サイトへのご意見でも、使ってみた感想でも、ただのひとことでも大歓迎です。飛行機を押すとメモが見られます。">지도 아무 곳이나 눌러 비행기를 띄우고, 하고 싶은 말을 자유롭게 남겨 주세요. 사이트에 바라는 점도, 써 본 후기도, 그냥 한마디도 좋아요. 비행기를 누르면 메모가 보여요.</p>
   </div>
   <div class="hdr-r"><button class="lang-sw" id="siteLang" type="button" hidden></button><div class="acct" id="acct"></div></div>
 </div></header>
 
 <main class="band"><div class="wrap">
   <div class="bar">
-    <div class="seg" role="group" aria-label="보기" data-ja-aria="表示" id="filter"><button type="button" data-f="all" aria-pressed="true" data-ja="すべて">전체</button><button type="button" data-f="idea" aria-pressed="false" data-ja="ご意見">건의</button><button type="button" data-f="review" aria-pressed="false" data-ja="感想">후기</button></div>
     <p class="note" id="sum" style="margin:0" data-ja="読み込み中…">불러오는 중…</p>
   </div>
   <div class="mapwrap" id="mapwrap"><svg id="map" aria-label="세계 지도. 누르면 그 자리에 비행기를 띄울 수 있어요" data-ja-aria="世界地図。押すとその場所に飛行機を飛ばせます"></svg></div>
-  <p class="note hint"><span class="key"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path fill="var(--lime)" stroke="var(--plane-line)" stroke-width=".8"/></svg><span data-ja="ご意見・感想の飛行機">건의·후기 비행기</span></span><span id="loginHint"></span></p>
+  <p class="note hint"><span class="key"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path fill="var(--lime)" stroke="var(--plane-line)" stroke-width=".8"/></svg><span data-ja="手紙の飛行機">편지 비행기</span></span><span id="loginHint"></span></p>
 
   <section class="cols" aria-labelledby="listTitle">
     <h2 id="listTitle" data-ja="タイムライン">타임라인</h2>
@@ -89,14 +88,13 @@ try{const l=localStorage.getItem('18trip-lang');if(l==='ja'||(!l&&/^ja\b/i.test(
 <dialog id="dlg" aria-labelledby="formTitle">
   <form id="form" novalidate>
     <h2 id="formTitle" data-ja="飛行機を飛ばす">비행기 띄우기</h2>
-    <div class="kinds" role="radiogroup" aria-label="종류" data-ja-aria="種類"><label><input type="radio" name="kind" value="idea" checked> <span data-ja="ご意見">건의</span></label><label><input type="radio" name="kind" value="review"> <span data-ja="感想">후기</span></label></div>
-    <label class="f"><b data-ja="メモ">메모</b><textarea name="text" maxlength="180" required placeholder="바라는 점이나 후기를 적어 주세요" data-ja-ph="ご意見や感想を書いてください"></textarea><span class="count" data-count="text">0 / 180</span></label>
+    <label class="f"><b data-ja="メモ">메모</b><textarea name="text" maxlength="180" required placeholder="하고 싶은 말을 자유롭게 적어 주세요" data-ja-ph="言いたいことを自由に書いてください"></textarea><span class="count" data-count="text">0 / 180</span></label>
     <label class="f"><span><b data-ja="ニックネーム">닉네임</b> <span data-ja="（任意、空欄なら「匿名の主任」）">(선택, 비우면 ‘익명 주임’)</span></span><input name="nick" maxlength="20" autocomplete="nickname"></label>
     <p class="note" style="margin:0" data-ja="誰でも見られる場所です。個人情報は書かないでください。">누구나 볼 수 있는 곳이에요. 개인정보는 적지 말아 주세요.</p>
     <div class="drow"><button class="btn ghost" type="button" data-close data-ja="キャンセル">취소</button><button class="btn" type="submit" id="saveBtn" data-ja="飛ばす">띄우기</button></div>
   </form>
 </dialog>
-<dialog id="view" aria-labelledby="viewTitle"><div id="viewBody"></div><div class="drow" id="viewAct" style="margin-top:16px"></div></dialog>
+<dialog id="view" aria-label="메모" data-ja-aria="メモ"><div id="viewBody"></div><div class="drow" id="viewAct" style="margin-top:16px"></div></dialog>
 
 <script type="module" src="js/pages/board.js"></script>
 </body>

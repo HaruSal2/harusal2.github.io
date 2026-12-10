@@ -535,9 +535,6 @@ async def s_board(R):
         pg = await R.page(f'board-{scheme}', 'board.html', vw=vw, scheme=scheme, fake='sub', uid=uid, seed=SUB_SEED)
         await pg.wait_for_timeout(300)
         await R.snap(pg, 'all')
-        await tap(pg, '#filter [data-f=review]')
-        await R.snap(pg, 'review', full=False)
-        await tap(pg, '#filter [data-f=all]')
         await tap(pg, '[data-open=f1]')
         await R.snap(pg, 'view', full=False)
         await tap(pg, '#viewAct [data-like]')
@@ -553,7 +550,6 @@ async def s_board_crud(R):
     await pg.mouse.click(bb['x'] + bb['width'] * 0.53, bb['y'] + bb['height'] * 0.25)
     await R.snap(pg, 'form', full=False)
     await pg.locator('#form [name=text]').fill('지도 좋아요')
-    await pg.locator('#form input[value=review]').check()
     await tap(pg, '#saveBtn')
     await pg.wait_for_timeout(300)
     await R.snap(pg, 'posted')
@@ -676,7 +672,7 @@ async def s_sdk_main(R):
 
 
 async def s_sdk_sub(R):
-    # 진짜 Firebase 연결 코드(가짜 SDK) — 건의함·제보함·누이카츠
+    # 진짜 Firebase 연결 코드(가짜 SDK) — 우편함·제보함·누이카츠
     pg = await R.page('sdk-board', 'board.html', uid='u1', sdkseed=sdk_seed())
     await pg.wait_for_timeout(500)
     await R.snap(pg, 'list')

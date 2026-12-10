@@ -1,6 +1,6 @@
 // Firebase 연결. SDK(gstatic)는 처음 필요할 때 한 번만 불러오고, 페이지 성격에 맞는 창구 두 개를 준다.
 //  - connectStampbook(): 스탬프북. 'users/{uid}/items/v_장소', 'rooms/{코드}' 같은 문서 경로로 읽고 쓴다.
-//  - connect(): 연수지 제보함·누이카츠 추천 장소·건의함. 컬렉션 단위로 목록·추가·수정·삭제·따봉.
+//  - connect(): 연수지 제보함·누이카츠 추천 장소·우편함. 컬렉션 단위로 목록·추가·수정·삭제·따봉.
 // 테스트에서는 window.__fb(스탬프북) / window.__fbTest(나머지)에 가짜를 넣어 바꿔 끼운다.
 
 /* 설정(config.js)은 필요할 때 불러온다. 파일이 없거나 깨져도 화면은 뜨고 로그인·저장만 빠진다 */
@@ -38,7 +38,7 @@ export async function connectStampbook(){
   return api;
 }
 
-/* 연수지 제보함·누이카츠 추천 장소·건의함용. 시각(at, edited)은 밀리초 숫자로 바꿔서 돌려준다 */
+/* 연수지 제보함·누이카츠 추천 장소·우편함용. 시각(at, edited)은 밀리초 숫자로 바꿔서 돌려준다 */
 export async function connect(){
   if(window.__fbTest)return window.__fbTest;
   const {FIREBASE_CONFIG,ADMIN_UID}=await loadConfig();
