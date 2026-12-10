@@ -5,7 +5,7 @@ import {shrink} from '../../core/image.js';
 import {spotOf,spotOk} from './model.js';
 import {pairUser} from './pair.js';
 import {MAXPH,render,renderHead} from './render.js';
-import {SK,put,saveLocal,savePrefs,setSty,setThm,st} from './state.js';
+import {SK,forgetAccount,put,saveLocal,savePrefs,setSty,setThm,st} from './state.js';
 import {toast} from './ui.js';
 
 export async function upload(input,id){
@@ -37,18 +37,22 @@ export function attach(api){
     if(unsub){unsub();unsub=null}
     st.uid=u?u.uid:null;st.isAdmin=!!(u&&st.FB.admin&&u.uid===st.FB.admin);acct();
     pairUser(st.uid);   // 내 페어 연수 방 목록 다시 불러오기 (로그아웃이면 닫기)
-    if(!st.uid){$('sync').textContent=L('로그인하지 않으면 체크 기록은 이 브라우저에만 저장됩니다. Google로 로그인하면 계정에 저장돼 어느 기기에서나 이어서 쓸 수 있습니다.','ログインしないと、チェックの記録はこのブラウザにだけ保存されます。Googleでログインするとアカウントに保存され、どの端末からでも続けて使えます。');render();return}
+    if(!st.uid){if(st.owner)forgetAccount();   // 로그아웃(또는 로그인이 풀림): 남아 있던 계정 기록은 화면과 이 브라우저에서 지운다
+      $('sync').textContent=L('로그인하지 않으면 체크 기록은 이 브라우저에만 저장됩니다. Google로 로그인하면 계정에 저장돼 어느 기기에서나 이어서 쓸 수 있습니다.','ログインしないと、チェックの記録はこのブラウザにだけ保存されます。Googleでログインするとアカウントに保存され、どの端末からでも続けて使えます。');render();return}
     let first=true;
     unsub=st.FB.watch('users/'+st.uid+'/items',docs=>{
-      if(first&&!docs.some(([id])=>id!=='prefs')&&(Object.keys(st.S.visits).length||st.S.custom.length)){
-        first=false;Object.entries(st.S.visits).forEach(([k,v])=>st.FB.set('users/'+st.uid+'/items/v_'+k,{d:v.d||'',m:v.m||'',ph:(v.ph||[]).filter(x=>x&&typeof x==='object')}).catch(()=>{}));st.S.custom.forEach(p=>st.FB.set('users/'+st.uid+'/items/c_'+p.id,p).catch(()=>{}));savePrefs();
+      /* 처음 로그인한 계정이 비어 있으면, 로그인하지 않고 이 브라우저에 남긴 기록(owner 없음)을 계정으로 옮긴다.
+         다른 계정의 복사본이 남아 있었으면 옮기지 않는다 */
+      if(first&&!st.owner&&!docs.some(([id])=>id!=='prefs')&&(Object.keys(st.S.visits).length||st.S.custom.length)){
+        first=false;Object.entries(st.S.visits).forEach(([k,v])=>st.FB.set('users/'+st.uid+'/items/v_'+k,{d:v.d||'',m:v.m||'',ph:(v.ph||[]).filter(x=>x&&typeof x==='object')}).catch(()=>{}));st.S.custom.forEach(p=>st.FB.set('users/'+st.uid+'/items/c_'+p.id,p).catch(()=>{}));savePrefs();st.owner=st.uid;saveLocal();
         toast(L('이 브라우저의 기록을 계정으로 옮겼습니다.','このブラウザの記録をアカウントに移しました。'),null);return;
       }
       first=false;const v={},cu=[];
       docs.forEach(([id,x])=>{if(id.startsWith('v_'))v[id.slice(2)]={d:String(x.d||''),m:String(x.m||''),ph:Array.isArray(x.ph)?x.ph.filter(p=>p&&typeof p==='object').slice(0,30):[]};else if(id.startsWith('c_'))cu.push({id:id.slice(2),cls:String(x.cls||''),trip:String(x.trip||''),ko:String(x.ko||''),jp:'',area:String(x.area||''),note:String(x.note||'')})});
       const pf=docs.find(([id])=>id==='prefs');
       if(pf){setSty(String(pf[1].sty||''));if(pf[1].thm)setThm(String(pf[1].thm))}else savePrefs();
-      st.S.visits=v;st.S.custom=cu;saveLocal();
+      if(st.owner!==st.uid)st.PHC={};   // 다른 계정(또는 손님) 기록에서 넘어오면 사진 캐시도 새로
+      st.S.visits=v;st.S.custom=cu;st.owner=st.uid;saveLocal();
       $('sync').textContent=L(`로그인됨 (${st.FB.name||'내 계정'}). 체크 기록과 사진은 계정에 저장되고 나만 볼 수 있습니다.${st.isAdmin?' 관리자 계정이라 오프라인 행사를 추가·수정할 수 있습니다.':' 계정 ID: '+st.uid}`,
         `ログイン中（${st.FB.name||'自分のアカウント'}）。チェックの記録と写真はアカウントに保存され、自分だけが見られます。${st.isAdmin?' 管理者アカウントです（イベントの追加・修正は韓国語の画面で）。':' アカウントID: '+st.uid}`);
       if(!document.activeElement||!document.activeElement.closest('.visit,#add,#evform'))render();

@@ -98,7 +98,10 @@ rooms/{코드}/items/{장소id}  {ko, jp, area, dest, cls, d, by:[찍은 uid…]
 ### 자주 하는 일
 
 - **연수지·장소 추가/수정**: `js/data/trips.js` 의 `RAW`. 장소 한 줄은 `[id, 한국어, 日本語, 지역, 화수, 메모, 's'(배경 추정)]`. 일본어 화면용 지역·메모는 `js/data/trips.ja.js` 의 `P` 에 같은 id 로 (연수지를 새로 넣으면 `T` 도).
-- **오프라인 행사 추가**: `js/data/events.js` 의 `EVENTS` (관리자는 사이트에서 바로 추가·수정도 가능). 일본어 화면용 장소·메모는 `js/data/events.ja.js` 의 `E` 에.
+- **오프라인 행사 추가**: `js/data/events.js` 의 `EVENTS` (관리자는 사이트에서 바로 추가·수정도 가능). 일본어 화면용 장소·메모는 `js/data/events.ja.js` 의 `E` 에. 고친 뒤 `npm run check:events` (설치 없이 node 만으로 날짜·분류·링크·일본어판 짝을 확인).
+- **오프라인 행사 자동 갱신**: 매일 밤(한국 시각 20:43) 예약 작업이 공식 사이트(이벤트·뉴스)와 콜라보 발표를 찾아보고, 목록에 없거나 바뀐 행사를 `events.js`·`events.ja.js` 에 직접 고쳐 main 에 올립니다.
+  규칙: 실제 장소에서 열리는 행사만(게임 안 이벤트·통판만·영상 발매 제외), 공식·주최 측 발표만, 새 id 는 가장 큰 `evNN` 다음, `title` 은 공식 일본어 그대로, 끝난 행사도 지우지 않음(취소는 note 에), 애매하면 고치지 않고 보고만,
+  `npm run check:events` 를 통과해야 올림. 커밋 메시지에 항목마다 출처 URL 이 남습니다.
 - **색 바꾸기**: `css/base.css` 의 `:root` 한 곳.
 - **도장 모양 추가**: `js/pages/stampbook/stamps.js` 의 `STAMP_HTML` 과 `card.js` 의 `STAMP_DRAW` 에 같은 이름으로 한 칸씩.
 
@@ -126,6 +129,8 @@ python3 tests/compare.py before after  # 비교
 
 페어 연수 타임라인은 `python3 tests/pair_check.py` 가 만들기·참가·찍기·가져오기·설정·나가기·삭제를 눌러 보며 저장된 내용을 하나씩 확인합니다.
 가짜 Firebase 는 `tests/fakes/rules-rooms.js`(firestore.rules 의 rooms 부분을 그대로 옮긴 것)로 읽고 쓰기를 검사하므로, 규칙이 거절할 쓰기를 화면이 하면 여기서 걸립니다. `rooms` 규칙을 고치면 이 파일도 같이 고쳐 주세요.
+
+로그인·로그아웃은 `python3 tests/logout_check.py` 가 손님 기록을 계정으로 옮기기, 로그아웃하면 계정 기록 복사본이 화면과 브라우저에서 사라지는지, 로그인이 풀린 채로 열기, 다른 계정으로 로그인, 손님 기록 유지를 확인합니다.
 
 일본어 화면은 `python3 tests/i18n_check.py` 가 언어 고르기(브라우저 언어·버튼·기억), 모든 페이지·창에 남은 한국어(시드의 사람이 쓴 글 제외), 좁은 화면 넘침, 일본어 화면 외계 모드가 한국어 화면과 같은 외계어를 내는지 확인합니다.
 

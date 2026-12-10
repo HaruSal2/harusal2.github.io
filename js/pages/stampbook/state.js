@@ -9,15 +9,19 @@ export const SK='18trip-spots-v1',SPCLS=['asa','hiru','yu','yoru','hama'];
 export const STY=['ticket','passport'];   // 예전에 고른 'postage'(우표, 없앰)는 저장돼 있어도 무시되고 승차권으로
 export const THM=['auto','light','dark'];
 
-/* 화면 상태: S = 방문·직접 추가 장소, EXTRA = 관리자가 고친 행사, FB = Firebase 창구(null 연결 중, false 쓸 수 없음), SPOTS = 승인된 제보 장소 */
-export const st={S:{visits:{},custom:[]},EXTRA:{},FB:null,uid:null,isAdmin:false,PHC:{},cur:'asa',view:'class',filter:'all',who:null,evf:'up',evq:'',evsort:null,undo:null,SPOTS:[],sty:'ticket',thm:'auto'};
-try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s){st.S.visits=s.visits||{};st.S.custom=s.custom||[]}}catch(e){}
+/* 화면 상태: S = 방문·직접 추가 장소, EXTRA = 관리자가 고친 행사, FB = Firebase 창구(null 연결 중, false 쓸 수 없음), SPOTS = 승인된 제보 장소
+   owner = S 가 누구의 기록인지. 로그인 중엔 계정 기록을 이 브라우저에도 복사해 두고(다음에 열 때 바로 보이게) 계정 uid 를 붙여 둔다.
+   null 이면 로그인하지 않고 이 브라우저에만 남긴 기록. 로그아웃하면 계정 기록 복사본은 지운다 (sync.js) */
+export const st={S:{visits:{},custom:[]},owner:null,EXTRA:{},FB:null,uid:null,isAdmin:false,PHC:{},cur:'asa',view:'class',filter:'all',who:null,evf:'up',evq:'',evsort:null,undo:null,SPOTS:[],sty:'ticket',thm:'auto'};
+try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s){st.S.visits=s.visits||{};st.S.custom=s.custom||[];st.owner=typeof s.owner==='string'?s.owner:null}}catch(e){}
 try{st.SPOTS=(JSON.parse(localStorage.getItem(SK)||'[]')||[]).filter(p=>p&&/^s_[\w-]+$/.test(p.id)&&SPCLS.includes(p.cls))}catch(e){}
 try{const v=localStorage.getItem('18trip-stamp-style');if(STY.includes(v))st.sty=v}catch(e){}
 try{const v=localStorage.getItem('18trip-theme');if(THM.includes(v))st.thm=v}catch(e){}
 
 /* 저장: 이 브라우저에 먼저, 로그인했으면 계정에도 */
-export const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(st.S))}catch(e){}};
+export const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({...st.S,owner:st.owner}))}catch(e){}};
+/* 로그아웃: 계정 기록 복사본·사진 캐시를 화면과 이 브라우저에서 지운다 */
+export const forgetAccount=()=>{st.S={visits:{},custom:[]};st.owner=null;st.PHC={};st.undo=null;try{localStorage.removeItem(LK)}catch(e){}};
 export const put=(key,val)=>{saveLocal();if(st.FB&&st.uid)st.FB.set('users/'+st.uid+'/items/'+key,val).catch(()=>{$('sync').textContent=t('저장에 실패했습니다. 이 브라우저에는 남아 있습니다.','保存できませんでした。このブラウザには残っています。')})};
 export const drop=key=>{saveLocal();if(st.FB&&st.uid)st.FB.del('users/'+st.uid+'/items/'+key).catch(()=>{})};
 /* 도장 모양·화면 모드 */

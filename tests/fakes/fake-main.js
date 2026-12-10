@@ -1,10 +1,15 @@
 // 스탬프북(메인)용 가짜 Firebase. 실제 window.__fb 와 같은 모양(set/del/get/query/watch + 페어용 update/has/watchDoc/ops)
 // localStorage 'fakeMainSeed' 에 {경로: 문서} 형태로 시작 데이터, 'fakeUid' 에 로그인 uid
+// 'fakeAuthLive' 가 있으면 로그인·로그아웃이 진짜처럼 동작하고(onUser 다시 알림, 로그인 uid 는 'fakeSignInUid' 또는 u1),
+// 저장소도 새로고침 뒤까지 남는다 (logout_check.py). 없으면 예전처럼 signIn/signOut 은 기록만 남긴다
 // rooms/ 아래(페어 연수 타임라인)는 rules-rooms.js 의 규칙으로 검사해서, 진짜 규칙이 거절할 요청은 permission-denied 로 거절한다
 (()=>{
   const seed=JSON.parse(localStorage.getItem('fakeMainSeed')||'{}');
   const docs=window.__mainStore=seed;            // 'events/ev1' -> {...}
-  const uid=localStorage.getItem('fakeUid')||null;
+  const live=!!localStorage.getItem('fakeAuthLive');
+  let uid=localStorage.getItem('fakeUid')||null;const users=[];
+  const tell=()=>{window.__fb.name=uid?'테스트 주임':'';users.forEach(cb=>setTimeout(()=>cb(uid?{uid}:null),30))};
+  const keep=()=>{if(live)localStorage.setItem('fakeMainSeed',JSON.stringify(docs))};
   const watchers=[],docWatchers=[];
   window.__calls=window.__calls||[];
   const log=(...a)=>window.__calls.push(a);
@@ -29,14 +34,15 @@
   const patch=(old,v)=>{const n=clone(old);for(const [k,x] of Object.entries(v)){const ks=k.split('.');let t=n;for(const q of ks.slice(0,-1)){if(!t[q]||typeof t[q]!=='object')t[q]={};t=t[q]}const last=ks[ks.length-1];if(x&&x.__op==='del')delete t[last];else t[last]=val(x,t[last])}return n};
   let seq=0;const stamp=d=>{for(const k in d)if(d[k]===TS)d[k]=Date.now()+(++seq);return d};   // 서버 시각은 쓴 순서대로 1ms씩
   window.__fb={admin:'ADMIN',name:uid?'테스트 주임':'',photo:'',
-    signIn:async()=>{log('signIn')},signOut:async()=>{log('signOut')},
-    onUser:cb=>setTimeout(()=>cb(uid?{uid}:null),30),
-    set:(p,v)=>{log('set',p,JSON.stringify(v).slice(0,300));const f=fail();if(f)return f;const o=docs[p]||null,n=top(v);if(!ok(o?'update':'create',p,o,n))return deny();docs[p]=stamp(n);notify(p);return Promise.resolve()},
-    del:p=>{log('del',p);const f=fail();if(f)return f;if(!ok('delete',p,docs[p]||null,null))return deny();delete docs[p];notify(p);return Promise.resolve()},
+    signIn:async()=>{log('signIn');if(live){uid=localStorage.getItem('fakeSignInUid')||'u1';localStorage.setItem('fakeUid',uid);tell()}},
+    signOut:async()=>{log('signOut');if(live){uid=null;localStorage.removeItem('fakeUid');tell()}},
+    onUser:cb=>{users.push(cb);setTimeout(()=>cb(uid?{uid}:null),30)},
+    set:(p,v)=>{log('set',p,JSON.stringify(v).slice(0,300));const f=fail();if(f)return f;const o=docs[p]||null,n=top(v);if(!ok(o?'update':'create',p,o,n))return deny();docs[p]=stamp(n);notify(p);keep();return Promise.resolve()},
+    del:p=>{log('del',p);const f=fail();if(f)return f;if(!ok('delete',p,docs[p]||null,null))return deny();delete docs[p];notify(p);keep();return Promise.resolve()},
     get:p=>ok('get',p,docs[p]||null,null)?Promise.resolve(docs[p]?clone(docs[p]):null):deny(),
     query:(c,f,v)=>{log('query',c,f,String(v));return Promise.resolve(list(c).filter(([,d])=>d[f]===v))},
     watch:(p,cb,err)=>{log('watch',p);const w={p,cb,err};watchers.push(w);setTimeout(()=>push(w),10);return()=>{const i=watchers.indexOf(w);if(i>=0)watchers.splice(i,1)}},
-    update:(p,v)=>{log('update',p,JSON.stringify(v).slice(0,300));const f=fail();if(f)return f;const o=docs[p];if(!o)return ok('update',p,null,null)?Promise.reject({code:'not-found'}):deny();const n=patch(o,v);if(!ok('update',p,o,n))return deny();docs[p]=stamp(n);notify(p);return Promise.resolve()},
+    update:(p,v)=>{log('update',p,JSON.stringify(v).slice(0,300));const f=fail();if(f)return f;const o=docs[p];if(!o)return ok('update',p,null,null)?Promise.reject({code:'not-found'}):deny();const n=patch(o,v);if(!ok('update',p,o,n))return deny();docs[p]=stamp(n);notify(p);keep();return Promise.resolve()},
     /* 방 목록 규칙: members array-contains 내 uid 로만 조회할 수 있다 */
     has:(c,f,v)=>{log('has',c,f,String(v));if(!uid||(c==='rooms'&&(f!=='members'||v!==uid)))return deny();return Promise.resolve(list(c).filter(([,d])=>Array.isArray(d[f])&&d[f].includes(v)))},
     watchDoc:(p,cb,err)=>{log('watchDoc',p);if(!ok('get',p,docs[p]||null,null)){setTimeout(()=>err&&err({code:'permission-denied'}),10);return()=>{}}const w={p,cb};docWatchers.push(w);setTimeout(()=>cb(docs[p]?clone(docs[p]):null),10);return()=>{const i=docWatchers.indexOf(w);if(i>=0)docWatchers.splice(i,1)}},
