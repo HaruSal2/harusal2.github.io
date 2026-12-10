@@ -20,7 +20,9 @@
 
 ## 폴더 구조
 
-빌드 과정 없이 브라우저가 바로 읽는 ES 모듈입니다. 파일을 올리면 GitHub Pages에 그대로 반영됩니다.
+빌드 과정 없이 브라우저가 바로 읽는 ES 모듈입니다.
+
+**배포:** 작업은 비공개 원본 저장소 `HaruSal2/stampbook-src` 에서 하고, 그 main 에 올리면 `.github/workflows/publish.yml` 이 공개 사이트 저장소 `HaruSal2/harusal2.github.io` 의 main 으로 그대로 복사합니다 (HaruSal2 의 토큰 `PUBLISH_TOKEN` 으로). 공개 저장소의 GitHub Pages 가 그걸 https://harusal2.github.io/ 로 내보냅니다. 공개 저장소에 직접 올리지 않습니다. 토큰이 만료되면 HaruSal2 계정에서 새로 만들어 원본 저장소의 Actions 비밀값을 바꿉니다.
 
 ```
 index.html  nuikatsu.html  board.html  spots.html  references.html   페이지(마크업만)
@@ -99,7 +101,7 @@ rooms/{코드}/items/{장소id}  {ko, jp, area, dest, cls, d, by:[찍은 uid…]
 
 - **연수지·장소 추가/수정**: `js/data/trips.js` 의 `RAW`. 장소 한 줄은 `[id, 한국어, 日本語, 지역, 화수, 메모, 's'(배경 추정)]`. 일본어 화면용 지역·메모는 `js/data/trips.ja.js` 의 `P` 에 같은 id 로 (연수지를 새로 넣으면 `T` 도).
 - **오프라인 행사 추가**: `js/data/events.js` 의 `EVENTS` (관리자는 사이트에서 바로 추가·수정도 가능). 일본어 화면용 장소·메모는 `js/data/events.ja.js` 의 `E` 에. 고친 뒤 `npm run check:events` (설치 없이 node 만으로 날짜·분류·링크·일본어판 짝을 확인).
-- **오프라인 행사 자동 갱신**: 매일 밤(한국 시각 20:43) 예약 작업이 공식 사이트(이벤트·뉴스)와 콜라보 발표를 찾아보고, 목록에 없거나 바뀐 행사를 `events.js`·`events.ja.js` 에 직접 고쳐 main 에 올립니다.
+- **오프라인 행사 자동 갱신**: 매일 밤(한국 시각 20:43) 예약 작업이 공식 사이트(이벤트·뉴스)와 콜라보 발표를 찾아보고, 목록에 없거나 바뀐 행사를 `events.js`·`events.ja.js` 에 직접 고쳐 원본 저장소 main 에 올립니다 (그러면 위의 배포로 사이트에 반영).
   규칙: 실제 장소에서 열리는 행사만(게임 안 이벤트·통판만·영상 발매 제외), 공식·주최 측 발표만, 새 id 는 가장 큰 `evNN` 다음, `title` 은 공식 일본어 그대로, 끝난 행사도 지우지 않음(취소는 note 에), 애매하면 고치지 않고 보고만,
   `npm run check:events` 를 통과해야 올림. 커밋 메시지에 항목마다 출처 URL 이 남습니다.
 - **색 바꾸기**: `css/base.css` 의 `:root` 한 곳.

@@ -1,0 +1,29 @@
+# 이 저장소(비공개 원본)의 main 을 공개 사이트 저장소 HaruSal2/harusal2.github.io 의 main 으로 그대로 복사한다.
+# 공개 저장소의 GitHub Pages 가 그걸 받아 https://harusal2.github.io/ 로 배포한다.
+# PUBLISH_TOKEN: HaruSal2 계정의 fine-grained 토큰 (harusal2.github.io 하나만, Contents·Workflows 읽기/쓰기)
+# 공개 저장소에도 이 파일이 같이 복사되지만, 거기서는 아래 if 때문에 아무것도 하지 않는다.
+name: publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: publish
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'HaruSal2/stampbook-src'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 공개 사이트 저장소로 복사
+        env:
+          TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "PUBLISH_TOKEN 비밀값이 없습니다"; exit 1; }
+          git push --force "https://HaruSal2:${TOKEN}@github.com/HaruSal2/harusal2.github.io.git" HEAD:refs/heads/main
