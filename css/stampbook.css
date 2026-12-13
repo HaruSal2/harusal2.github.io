@@ -157,6 +157,10 @@ input,select,textarea{font:16px SUIT,sans-serif;color:var(--ink);background:var(
 .tl li.v{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .tl time{font-family:"Do Hyeon",sans-serif;font-size:20px;white-space:nowrap}
 .tl .who{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--k)}
+/* 방문 타임라인: 같은 날 간 곳은 날짜 하나로 묶는다 (그날 둘째 줄부터 .same: 날짜는 화면엔 안 보이고 읽기 프로그램만 읽음) */
+.tl time small{display:block;font:600 13px/1.4 SUIT,"Noto Sans JP","Apple SD Gothic Neo",sans-serif;color:var(--mute);margin-top:2px}
+.tl li.v.same{border-top:1px dashed color-mix(in srgb,var(--line) 70%,transparent);padding-top:10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ev{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;padding:28px 0;border-top:1px solid var(--line)}
 .ev .when{font-family:"Do Hyeon",sans-serif;font-size:20px;line-height:1.2}
 .ev .when small{display:block;font:13px SUIT,sans-serif;color:var(--mute);margin-top:4px}
@@ -234,4 +238,4 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 /* 일본어는 이름표가 길어 좁은 화면에서 넘친다: 이름표는 줄바꿈, 계정 이름만 한 줄로 */
 html[lang=ja] .made span{white-space:normal}html[lang=ja] .made a{white-space:nowrap}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;overflow:visible}}
-@media(max-width:600px){.pform .two{grid-template-columns:minmax(0,1fr)}.bigcode{font-size:28px}.row{grid-template-columns:repeat(2,minmax(0,1fr))}.add{grid-template-columns:minmax(0,1fr)}.prefs{justify-content:flex-start}.ev,.tl li.v{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:600px){.pform .two{grid-template-columns:minmax(0,1fr)}.bigcode{font-size:28px}.row{grid-template-columns:repeat(2,minmax(0,1fr))}.add{grid-template-columns:minmax(0,1fr)}.prefs{justify-content:flex-start}.ev,.tl li.v{grid-template-columns:minmax(0,1fr);gap:4px}.tl time small{display:inline;margin:0 0 0 8px}.tl li.v.same time{position:absolute}}

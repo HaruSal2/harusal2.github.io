@@ -1,6 +1,7 @@
 // 방문 타임라인 이미지: 화면의 방문 타임라인을 세로로 긴 그림 한 장으로 그려 저장 창을 띄운다.
 // 색은 순례 카드처럼 지금 화면 모드(라이트/다크)를 따른다. 사진은 넣지 않는다.
 // 👥 페어 연수 타임라인도 같은 그림을 쓴다 (opt 로 제목·요약·날짜 묶음·파일 이름을 바꾸고, 기록마다 여러 줄 lines)
+// 같은 날 간 곳은 한 묶음: 날짜는 그날 첫 곳에만 적고(여러 곳이면 'N곳'도), 그날 안에서는 간격을 좁힌다
 import {JA,t as tr} from '../../core/i18n.js';
 import {COL} from '../../data/classes.js';
 import {KIND,fmt,today,visitRows} from './model.js';
@@ -32,17 +33,22 @@ const month=v=>v.d?tr(v.d.slice(0,4)+'년 '+Number(v.d.slice(5,7))+'월',v.d.sli
 
 /* 1단계: 자리 잡기(높이 계산). 2단계(drawTimeline)에서 그 자리에 그린다 */
 function layout(g,rows,group){
-  const items=[];let y=380,last='',cut=0;
+  const items=[];let y=380,last='',cut=0,lastD=null;
+  const dOf=i=>rows[i]?rows[i][1].d||'':null;
   for(let i=0;i<rows.length;i++){
     const [[p,t],v]=rows[i];
     const ym=group(v),head=ym!==last?96:0;
+    if(head)lastD=null;
+    const d=v.d||'',first=d!==lastD,next=i+1<rows.length&&dOf(i+1)===d&&group(rows[i+1][1])===ym;   // next: 다음 곳도 같은 날 (같은 묶음 안)
+    let n=0;if(first)for(let j=i;j<rows.length&&dOf(j)===d&&group(rows[j][1])===ym;j++)n++;
+    lastD=d;
     g.font=F.name;const name=wrap(g,p.ko,R-X);
     g.font=F.memo;const memo=v.lines?v.lines.flatMap(s=>wrap(g,s,R-X)):v.m?wrap(g,v.m,R-X):[];
-    const sub=(t.dest||'')+(t.kind?' · '+KIND[t.kind]:'');
-    const h=name.length*54+(p.jp?36:0)+(sub?38:0)+(memo.length?10+memo.length*40:0)+44;
+    const sub=(t.dest||'')+(t.kind?' · '+KIND[t.kind]:''),jp=p.jp&&p.jp!==p.ko?p.jp:'';   // 일본어 화면에선 이름이 이미 일본어라 같은 줄을 또 쓰지 않는다
+    const h=Math.max(name.length*54+(jp?36:0)+(sub?38:0)+(memo.length?10+memo.length*40:0),first&&n>1?70:0)+(next?24:44);   // 그날 안에서는 간격을 좁게
     if(y+head+h>MAXH-160){cut=rows.length-i;break}   // 너무 길면 남은 곳 수만 적는다
     if(head){items.push({month:ym,y});y+=head;last=ym}
-    items.push({p,v,name,memo,sub,y,cls:(t.cls&&t.cls[0])||'hama'});
+    items.push({p,v,name,memo,sub,jp,y,cls:(t.cls&&t.cls[0])||'hama',first,n});
     y+=h;
   }
   return {items,end:y,cut};
@@ -80,11 +86,13 @@ export async function drawTimeline(rows,opt={}){
       continue;
     }
     let y=it.y+44;
-    g.textAlign='left';g.fillStyle=ink;g.font=F.date;g.fillText(it.v.d?it.v.d.slice(5).replace('-','.'):'—',L,y);
+    g.textAlign='left';
+    if(it.first){g.fillStyle=ink;g.font=F.date;g.fillText(it.v.d?it.v.d.slice(5).replace('-','.'):'—',L,y);
+      if(it.n>1){g.fillStyle=mute;g.font=F.sub;g.fillText(tr(it.n+'곳',it.n+'か所'),L,y+36)}}
     g.fillStyle=resolved(COL[it.cls]||'var(--mute)');g.strokeStyle=bg;g.lineWidth=6;g.beginPath();g.arc(LX,it.y+28,13,0,Math.PI*2);g.fill();g.stroke();
     g.fillStyle=ink;g.font=F.name;for(const s of it.name){g.fillText(s,X,y);y+=54}
     y-=54;
-    if(it.p.jp){y+=36;g.fillStyle=mute;g.font=F.jp;g.fillText(it.p.jp,X,y)}
+    if(it.jp){y+=36;g.fillStyle=mute;g.font=F.jp;g.fillText(it.jp,X,y)}
     if(it.sub){y+=38;g.fillStyle=mute;g.font=F.sub;g.fillText(it.sub,X,y)}
     if(it.memo.length){y+=10;g.fillStyle=ink;g.font=F.memo;for(const s of it.memo){y+=40;g.fillText(s,X,y)}}
   }

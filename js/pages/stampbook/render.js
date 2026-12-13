@@ -107,13 +107,16 @@ export function renderTimeline(){
   const rows=visitRows();
   const H=`<h2>${L('방문 타임라인','訪問タイムライン')}</h2>`;
   if(!rows.length){$('view').innerHTML=H+`<p class="empty" style="margin-top:16px">${L('아직 방문 기록이 없어요. 장소의 동그라미를 누르면 여기에 날짜순으로 쌓입니다.','まだ訪問の記録がありません。場所の丸を押すと、ここに日付順で並びます。')}</p>`;return}
-  const first=esc(fmt(rows[rows.length-1][1].d)||L('날짜 없음','日付なし'));
+  const dated=rows.filter(r=>r[1].d),first=esc(fmt(dated.length?dated[dated.length-1][1].d:'')||L('날짜 없음','日付なし'));   // 날짜 없는 곳은 맨 뒤라서 날짜 있는 것 중 가장 이른 날
   let last='',h=H+'<p class="note">'+L(rows.length+'곳 방문 · 첫 방문 '+first,rows.length+'か所訪問・初訪問 '+first)+`</p><p class="tl-tools"><button class="btn" type="button" data-tlimg="1">${L('타임라인 이미지 내보내기','タイムラインを画像で保存')}</button></p><ul class="tl">`;
+  /* 같은 날 간 곳은 한 묶음: 날짜는 그날 첫 줄에만 (그날 몇 곳인지 함께), 나머지 줄은 날짜를 숨기고 붙여 그린다 */
+  const nDay=d=>rows.filter(r=>(r[1].d||'')===d).length;
+  let lastD=null;
   for(const [[p,t],v,id] of rows){
     const ym=v.d?L(v.d.slice(0,4)+'년 '+Number(v.d.slice(5,7))+'월',v.d.slice(0,4)+'年'+Number(v.d.slice(5,7))+'月'):L('날짜 없음','日付なし');
-    if(ym!==last){h+=`<li><h3>${esc(ym)}</h3></li>`;last=ym}
-    const k=(t.cls&&t.cls[0])||'hama';
-    h+=`<li class="v" style="--k:${COL[k]||'var(--mute)'}"><time>${esc(v.d?v.d.slice(5).replace('-','.'):'—')}</time><div><b>${esc(p.ko)}</b> <span class="jp note">${esc(p.jp&&p.jp!==p.ko?p.jp:'')}</span><br><span class="note"><span class="who"></span>${esc(t.dest||'')}${t.kind?' · '+KIND[t.kind]:''}</span>${v.m?`<p style="margin:4px 0 0">${esc(v.m)}</p>`:''}<div class="ph" data-tl="${esc(id)}">${photoHtml(v)}</div></div></li>`;
+    if(ym!==last){h+=`<li><h3>${esc(ym)}</h3></li>`;last=ym;lastD=null}
+    const k=(t.cls&&t.cls[0])||'hama',d=v.d||'',same=d===lastD,n=same?0:nDay(d),day=esc(d?d.slice(5).replace('-','.'):'—');lastD=d;
+    h+=`<li class="v${same?' same':''}" style="--k:${COL[k]||'var(--mute)'}"><time${d?` datetime="${esc(d)}"`:''}>${same?`<span class="vh">${day}</span>`:day+(n>1?`<small>${L(n+'곳',n+'か所')}</small>`:'')}</time><div><b>${esc(p.ko)}</b> <span class="jp note">${esc(p.jp&&p.jp!==p.ko?p.jp:'')}</span><br><span class="note"><span class="who"></span>${esc(t.dest||'')}${t.kind?' · '+KIND[t.kind]:''}</span>${v.m?`<p style="margin:4px 0 0">${esc(v.m)}</p>`:''}<div class="ph" data-tl="${esc(id)}">${photoHtml(v)}</div></div></li>`;
   }
   $('view').innerHTML=h+'</ul>';
 }
