@@ -153,6 +153,9 @@ input,select,textarea{font:16px SUIT,sans-serif;color:var(--ink);background:var(
 .tl-tools{margin:14px 0 22px}
 .tlimg{max-height:min(62vh,680px);overflow:auto;border:1px solid var(--line);border-radius:12px}
 .tlimg img{border-radius:0}
+/* 아이폰: 이미지를 꾹 눌러 사진 앱에 저장하라는 안내 (꾹 누르면 저장 메뉴가 뜨게 이미지는 막지 않는다) */
+.savehint{margin:10px 0 12px;padding:9px 13px;border-radius:12px;background:color-mix(in srgb,var(--lime) 32%,var(--bg));font-size:14px;line-height:1.6}
+#cardImg,#tlImg{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .tl h3{margin:24px 0 10px;font-size:22px}
 .tl li.v{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .tl time{font-family:"Do Hyeon",sans-serif;font-size:20px;white-space:nowrap}

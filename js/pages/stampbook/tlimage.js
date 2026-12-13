@@ -6,7 +6,7 @@ import {JA,t as tr} from '../../core/i18n.js';
 import {COL} from '../../data/classes.js';
 import {KIND,fmt,today,visitRows} from './model.js';
 import {resolved,rr} from './card.js';
-import {openDlg} from './ui.js';
+import {openDlg,saveHint,saveLink} from './ui.js';
 
 const W=1080,L=72,R=W-72,LX=214,X=254,MAXH=30000;   // LX: 세로선, X: 글 시작
 /* 일본어 화면: 글꼴 끝에 Noto Sans JP (한국어 글꼴엔 일본어 글자가 없어서) */
@@ -112,7 +112,7 @@ export async function openImage(rows,opt={}){
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   if(shown)URL.revokeObjectURL(shown);
   const url=shown=URL.createObjectURL(blob),label=opt.label||tr('방문 타임라인','訪問タイムライン');
-  openDlg(`<h3>${tr('타임라인 이미지','タイムライン画像')}</h3><p class="note">${tr(`${label}을 이미지 한 장으로 저장해요. 사진은 들어가지 않아요.`,`${label}を1枚の画像にして保存します。写真は入りません。`)}</p><div class="tlimg"><img id="tlImg" src="${url}" alt="${tr(`${label} 이미지`,`${label}の画像`)}"></div>`,
-    `<a class="btn" href="${url}" download="${opt.file||'18trip-timeline.png'}">${tr('이미지 저장','画像を保存')}</a><button class="btn ghost" data-close="1">${tr('닫기','閉じる')}</button>`);
+  openDlg(`<h3>${tr('타임라인 이미지','タイムライン画像')}</h3><p class="note">${tr(`${label}을 이미지 한 장으로 저장해요. 사진은 들어가지 않아요.`,`${label}を1枚の画像にして保存します。写真は入りません。`)}</p>${saveHint()}<div class="tlimg"><img id="tlImg" src="${url}" alt="${tr(`${label} 이미지`,`${label}の画像`)}"></div>`,
+    `${saveLink(url,opt.file||'18trip-timeline.png')}<button class="btn ghost" data-close="1">${tr('닫기','閉じる')}</button>`);
 }
 export const openTimelineImage=()=>openImage(visitRows());

@@ -5,7 +5,7 @@ import {CLS,COL,CO,CT} from '../../data/classes.js';
 import {allPlaces,cnt,every,today,tripsOf} from './model.js';
 import {TILT} from './stamps.js';
 import {STY,st} from './state.js';
-import {openDlg} from './ui.js';
+import {openDlg,saveHint,saveLink} from './ui.js';
 
 /* CSS 변수 색을 캔버스에서 쓸 수 있게 실제 색 값으로 바꾸기 */
 export function resolved(v){const e=document.createElement('i');e.style.color=v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c}
@@ -89,8 +89,8 @@ let cardSty=null;
 export async function openCard(){
   if(!cardSty){try{cardSty=localStorage.getItem('18trip-card-style')}catch(e){}if(!STY.includes(cardSty))cardSty=st.sty}
   const cv=await makeCard(cardSty),url=cv.toDataURL('image/png');
-  openDlg(`<h3>${L('순례 카드','巡礼カード')}</h3><p class="note">${L('X나 SNS에 올릴 수 있는 이미지입니다. 도장 모양을 골라서 저장할 수 있어요.','XやSNSに投稿できる画像です。スタンプの形を選んで保存できます。')}</p><div class="sty card-sty" role="group" aria-label="${L('카드 도장 모양','カードのスタンプの形')}">${L('도장 모양','スタンプの形')}${CSTY.map(([k,l])=>`<button type="button" data-csty="${k}" aria-pressed="${k===cardSty}">${l}</button>`).join('')}</div><img id="cardImg" src="${url}" alt="${L('순례 기록 요약 카드','巡礼の記録をまとめたカード')}">`,
-   `<a class="btn" id="cardDl" href="${url}" download="18trip-stampbook.png">${L('이미지 저장','画像を保存')}</a><button class="btn ghost" data-copy="1">${L('문구 복사','文章をコピー')}</button><a class="btn ghost" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">${L('X에 올리기','Xに投稿')}</a><button class="btn ghost" data-close="1">${L('닫기','閉じる')}</button>`);
+  openDlg(`<h3>${L('순례 카드','巡礼カード')}</h3><p class="note">${L('X나 SNS에 올릴 수 있는 이미지입니다. 도장 모양을 골라서 저장할 수 있어요.','XやSNSに投稿できる画像です。スタンプの形を選んで保存できます。')}</p><div class="sty card-sty" role="group" aria-label="${L('카드 도장 모양','カードのスタンプの形')}">${L('도장 모양','スタンプの形')}${CSTY.map(([k,l])=>`<button type="button" data-csty="${k}" aria-pressed="${k===cardSty}">${l}</button>`).join('')}</div>${saveHint()}<img id="cardImg" src="${url}" alt="${L('순례 기록 요약 카드','巡礼の記録をまとめたカード')}">`,
+   `${saveLink(url,'18trip-stampbook.png','cardDl')}<button class="btn ghost" data-copy="1">${L('문구 복사','文章をコピー')}</button><a class="btn ghost" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">${L('X에 올리기','Xに投稿')}</a><button class="btn ghost" data-close="1">${L('닫기','閉じる')}</button>`);
   $('dlg').dataset.png=url;
 }
 export async function setCardSty(v){
