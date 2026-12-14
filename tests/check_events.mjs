@@ -5,9 +5,16 @@
 import {CAT, EVENTS} from '../js/data/events.js';
 import {CAT as CAT_JA, E} from '../js/data/events.ja.js';
 import {RAW} from '../js/data/trips.js';
-import {KO_GIVEN, KO_NAME} from '../js/data/names.js';
+import {KO_CV, KO_GIVEN, KO_NAME} from '../js/data/names.js';
 
 const bad = [], HANGUL = /[가-힣]/, TRIPS = new Set(RAW.map(t => t.id));
+/* 한국어 칸에 남은 일본어 (가나·한자). 「」『』【】 안 공식 제목과 #해시태그는 원문 그대로 둬도 된다 */
+const JP = /[\u3040-\u30ff\u3400-\u9fff々ヶ]+/;
+const bare = v => String(v || '').replace(/「[^」]*」|『[^』]*』|【[^】]*】/g, '').replace(/#\S+/g, '');
+const jpLeft = v => { const m = bare(v).match(JP); if (!m) return '';
+  const k = [KO_NAME, KO_GIVEN, KO_CV].map(t => Object.keys(t).find(n => bare(v).includes(n) && t[n])).find(Boolean);
+  const ko = k && (KO_NAME[k] || KO_GIVEN[k] || KO_CV[k]);
+  return ko ? `일본어 이름 ${k} → 한국어 칸엔 '${ko}' (names.js)` : `일본어 ${m[0]} 가 남아 있음 → 한국어로 (고유명사는 한국어 표기, 공식 제목이면 「」로 묶기)`; };
 const fail = (id, msg) => bad.push(`${id}: ${msg}`);
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
 
@@ -24,12 +31,8 @@ for (const e of EVENTS) {
   if (!isDate(e.end || '')) fail(id, `end 날짜 모양이 틀림: ${e.end}`);
   if (isDate(e.start || '') && isDate(e.end || '') && e.end < e.start) fail(id, `end(${e.end})가 start(${e.start})보다 빠름`);
   if (typeof e.venue !== 'string' || !e.venue.trim()) fail(id, 'venue(장소)가 비었음');
-  /* 한국어 칸(ko·venue·note)의 캐릭터 이름은 한국어 위키 표기 (js/data/names.js). 「」『』【】 안 공식 제목은 일본어 그대로 둬도 된다 */
-  for (const f of ['ko', 'venue', 'note']) {
-    const v = String(e[f] || '').replace(/「[^」]*」|『[^』]*』|【[^】]*】/g, '');
-    const jn = Object.keys(KO_NAME).find(n => v.includes(n)) || Object.keys(KO_GIVEN).find(n => v.includes(n));
-    if (jn) fail(id, `${f} 에 일본어 이름 ${jn} → 한국어 칸엔 '${KO_NAME[jn] || KO_GIVEN[jn]}' (names.js)`);
-  }
+  /* 한국어 칸(ko·venue·note)엔 일본어를 남기지 않는다. 캐릭터·성우 이름은 js/data/names.js 표기 */
+  for (const f of ['ko', 'venue', 'note']) { const w = jpLeft(e[f]); if (w) fail(id, `${f} 에 ${w}`); }
   if (e.note != null && typeof e.note !== 'string') fail(id, 'note 는 글자');
   if (e.url != null && !/^https:\/\/[^\s'"<>]+$/.test(e.url)) fail(id, `url 은 https 주소: ${e.url}`);
   if (e.trips != null && (!Array.isArray(e.trips) || e.trips.some(t => !TRIPS.has(t)))) fail(id, `trips 에 없는 연수지 id: ${e.trips}`);
@@ -41,8 +44,13 @@ for (const e of EVENTS) {
     if (!j[1].trim() && (e.note || '').trim()) fail(id, '한국어 메모는 있는데 일본어 메모가 비었음');
   }
 }
+/* 연수지 데이터(trips.js)의 한국어 칸도 같은 규칙 (pair 는 짝 맞추기용 일본어, title 은 공식 제목) */
+for (const t of RAW) {
+  for (const f of ['dest', 'date', 'syn', 'info', 'spoil']) { const w = jpLeft(t[f]); if (w) fail(t.id, `${f} 에 ${w}`); }
+  for (const [pid, ko, , area, , note] of t.places) for (const [f, v] of [['이름', ko], ['지역', area], ['메모', note]]) { const w = jpLeft(v); if (w) fail(pid, `${f} 에 ${w}`); }
+}
 for (const id of Object.keys(E)) if (!seen.has(id)) fail(id, 'events.ja.js 에만 있음 (events.js 에 없음)');
 for (const k of Object.keys(CAT)) if (!(k in CAT_JA)) fail(k, '분류 일본어 이름이 없음');
 
 if (bad.length) { console.log('행사 데이터 문제 ' + bad.length + '개'); bad.forEach(x => console.log(' - ' + x)); process.exit(1); }
-console.log(`행사 ${EVENTS.length}개 이상 없음`);
+console.log(`행사 ${EVENTS.length}개 · 연수지 ${RAW.length}개 이상 없음`);
