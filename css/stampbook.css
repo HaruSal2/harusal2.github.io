@@ -19,7 +19,7 @@ a{color:inherit}
 .top{background:var(--lime);--bg:var(--lime);--ink:var(--lime-ink);--mute:#3b4626;--line:rgb(21 25 13 / .28);--on:var(--lime);color:var(--ink)}
 .top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px}
 .top p{margin:8px 0 0;color:var(--mute);max-width:62ch}
-.top .unoff{margin:2px 0 0;font-size:14px;font-weight:600}   /* 제목 밑 작은 안내: 공식 사이트로 오해받지 않게 */
+.top .unoff{margin:2px 0 0;font-size:14px;font-weight:600;color:#62675c}   /* 연한 회색 (연두 바탕에서 대비 4.9:1, 작은 글자 기준 통과) */   /* 제목 밑 작은 안내: 공식 사이트로 오해받지 않게 */
 .total{font-family:"Do Hyeon",sans-serif;font-size:clamp(28px,4vw,40px);white-space:nowrap}
 .hr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
 .acct{display:flex;align-items:center;gap:8px;font-size:14px}
