@@ -2,7 +2,7 @@
 import {$,esc,safeUrl} from '../../core/dom.js';
 import {JA,t as L} from '../../core/i18n.js';
 import {CLS,CO,COL,CT,clsVars} from '../../data/classes.js';
-import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,tripsOf,visitRows,whoOf} from './model.js';
+import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
 import {P} from './pair.js';
 import {renderPair} from './pairview.js';
 import {stampHtml} from './stamps.js';
@@ -19,7 +19,7 @@ export function placeHtml(p,t){
   return `<li class="pl${v?' on':''}" data-id="${id}">
   <button class="chk" data-act="toggle" aria-pressed="${!!v}" aria-label="${esc(p.ko)} ${v?L('방문 취소','訪問を取り消す'):L('방문 체크','訪問をチェック')}">${v?L('방문','訪問'):''}</button>
   <div><h4>${esc(p.ko)}${p.jp&&p.jp!==p.ko?`<span class="jp">${esc(p.jp)}</span>`:''}</h4>
-  <div>${ep}${p.guess?`<span class="tag t-guess">${L('배경 추정','背景の推定')}</span>`:''}${p.area?`<span class="note">${esc(p.area)}</span>`:''}<a class="map" href="${mapQ(p,t)}" target="_blank" rel="noopener">${L('지도','地図')}</a></div>
+  <div>${ep}${p.gone?`<span class="tag t-gone">${esc(p.gone)}</span>`:''}${p.guess?`<span class="tag t-guess">${L('배경 추정','背景の推定')}</span>`:''}${p.area?`<span class="note">${esc(p.area)}</span>`:''}<a class="map" href="${mapQ(p,t)}" target="_blank" rel="noopener">${L('지도','地図')}</a></div>
   ${p.note?`<p>${esc(p.note)}</p>`:''}
   ${v?`<div class="visit"><label for="d-${id}">${L('방문일','訪問日')}</label><input type="date" id="d-${id}" data-act="date" value="${esc(v.d)}"><input type="text" id="m-${id}" data-act="memo" placeholder="${L('메모 (같이 간 사람, 찍은 구도…)','メモ（一緒に行った人、撮った構図…）')}" value="${esc(v.m)}" maxlength="200" aria-label="${L('메모','メモ')}"></div>
   <div class="ph">${photoHtml(v)}${st.uid?((v.ph||[]).length<MAXPH?`<label class="up">${L('사진 추가','写真を追加')} (${(v.ph||[]).length}/${MAXPH})<input type="file" accept="image/*" multiple data-act="upload"></label>`:`<span class="note">${L(`사진은 장소마다 ${MAXPH}장까지 올릴 수 있어요`,`写真は1か所につき${MAXPH}枚までです`)}</span>`):`<span class="note">${L('로그인하면 사진을 붙일 수 있어요','ログインすると写真を付けられます')}</span>`}</div>`:''}
@@ -52,6 +52,9 @@ export function tripHtml(t,list,skipEmpty){
 /* 행사 이름: 한국어 화면은 한국어 이름(없으면 공식 이름), 일본어 화면은 공식 일본어 이름. 관리 편집은 한국어 화면에서만 */
 const evName=e=>JA?e.title:(e.ko||e.title);
 
+/* 목록에서 빼기를 켰으면 개수 아래에 무엇을 뺐는지 적는다 */
+const hideNote=()=>{const h=[st.hide.abroad&&L('일본 밖 연수지','日本国外の研修地'),st.hide.gone&&L('지금 못 가는 곳','今は行けない場所')].filter(Boolean);
+  return h.length?`<p class="note" style="margin:4px 0 0">${L('목록에서 뺀 것: '+h.join(', '),'一覧から外しています：'+h.join('、'))}</p>`:''};
 export function renderHead(){
   const ev=every();
   $('total').innerHTML=`${cnt(ev)} / ${ev.length}<small>${L('곳 방문','か所訪問')}</small>`;
@@ -59,6 +62,7 @@ export function renderHead(){
   $('stamps').dataset.style=st.sty;
   document.querySelectorAll('#sty [data-sty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===st.sty));
   document.querySelectorAll('#thm [data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===st.thm));
+  document.querySelectorAll('#hide [data-hide]').forEach(b=>b.setAttribute('aria-pressed',!!st.hide[b.dataset.hide]));
   const hp=allPlaces('hama'),now=evList().filter(e=>evState(e)==='now').length,nv=Object.keys(st.S.visits).length;
   $('tabs').innerHTML=[['hama',`${L('요코하마·기타 성지','横浜・その他の聖地')} <small>${cnt(hp)}/${hp.length}</small>`],['timeline',`${L('방문 타임라인','訪問タイムライン')} <small>${nv}</small>`],['pair',`<span aria-hidden="true">👥</span> ${L('페어 연수 타임라인','ペア研修タイムライン')}${st.uid&&P.rooms&&P.rooms.length?` <small>${P.rooms.length}</small>`:''}`],['events',`${L('오프라인 행사','リアルイベント')}${now?` <span class="dot" aria-hidden="true"></span><small>${L('진행 중','開催中')} ${now}</small>`:''}`],['card',L('순례 카드 만들기','巡礼カードを作る')]].map(([k,l])=>`<button class="tab" data-tab="${k}" aria-current="${st.view===k||(k==='hama'&&st.view==='class'&&st.cur==='hama')}">${l}</button>`).join('')+`<a class="tab ext" href="spots.html">${L('연수지 제보함','研修地の投稿箱')} ↗</a><a class="tab ext" href="nuikatsu.html">${L('누이카츠 추천 장소','ぬい活おすすめスポット')} ↗</a><a class="tab ext" href="board.html">${L('자유 우편함','なんでもポスト')} ↗</a>`;
 }
@@ -77,7 +81,7 @@ export function render(){
   $('info').innerHTML=`<div class="badge">${c.ko}${c.id!=='hama'?`${JA?'':` <span class="jp">${c.jp}</span>`} · ${c.unit}`:''}</div>
     <h2>${c.id==='hama'?L('요코하마·기타 성지','横浜・その他の聖地'):L(c.ko+' 연수지',c.ko+'の研修地')}</h2>
     <div class="bar" aria-hidden="true"><i style="width:${ps.length?cnt(ps)/ps.length*100:0}%"></i></div>
-    <p class="note">${L(`장소 ${ps.length}곳 중 ${cnt(ps)}곳 방문`,`${ps.length}か所中 ${cnt(ps)}か所訪問`)}</p>
+    <p class="note">${L(`장소 ${ps.length}곳 중 ${cnt(ps)}곳 방문`,`${ps.length}か所中 ${cnt(ps)}か所訪問`)}</p>${hideNote()}
     ${c.members.length?`<p class="note" style="margin:10px 0 0">${L('멤버를 누르면 그 캐릭터의 연수지와 카드 배경만 모아 봅니다.','メンバーを押すと、そのキャラクターの研修地とカードの背景だけをまとめて見られます。')}</p><div class="members">${c.members.map(m=>`<button class="mem" data-who="${m}" aria-pressed="${st.who===m}">${m}</button>`).join('')}</div>`:''}
     <div class="card"><h3>${L('목록','一覧')}</h3><ul class="idx">${ts.map(t=>{const k=cnt(t.places),n=t.places.length;return `<li><a href="#${c.id}" data-go="t-${t.id}" class="${n&&k===n?'full':''}"><b>${esc(t.dest)}</b><small>${KIND[t.kind]}${n?' · '+k+'/'+n:''}</small></a></li>`}).join('')}</ul></div>`;
   if(st.view==='chara')return renderChara(c);
@@ -86,7 +90,7 @@ export function render(){
   $('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${l}</button>`).join('');
   const shown=ts.filter(t=>st.filter==='all'||st.filter==='todo'||t.kind===st.filter);
   let html=shown.map(t=>tripHtml(t,st.filter==='todo'?t.places.filter(p=>!st.S.visits[p.id]):t.places,st.filter==='todo')).join('');
-  if(c.id!=='hama'&&st.filter==='all'){const unk=TRIPS.filter(t=>!t.cls.length);if(unk.length)html+=`<h3 style="margin:36px 0 6px">${L('반을 확인하지 못한 연수지','班が分からない研修地')}</h3><p class="note" style="margin:0 0 14px">${L('페어가 밝혀지면 해당 반으로 옮기겠습니다. 여기서도 체크는 됩니다.','ペアが分かったらその班に移します。ここでもチェックできます。')}</p>`+unk.map(t=>tripHtml(t,t.places,false)).join('')}
+  if(c.id!=='hama'&&st.filter==='all'){const unk=TRIPS.filter(t=>!t.cls.length&&shownTrip(t)).map(t=>({...t,places:t.places.filter(shownPlace)}));if(unk.length)html+=`<h3 style="margin:36px 0 6px">${L('반을 확인하지 못한 연수지','班が分からない研修地')}</h3><p class="note" style="margin:0 0 14px">${L('페어가 밝혀지면 해당 반으로 옮기겠습니다. 여기서도 체크는 됩니다.','ペアが分かったらその班に移します。ここでもチェックできます。')}</p>`+unk.map(t=>tripHtml(t,t.places,false)).join('')}
   $('view').innerHTML=html||`<p class="empty">${st.filter==='todo'?L('여기 장소는 모두 다녀왔어요.','ここの場所はすべて訪れました。'):L('해당하는 연수지가 없습니다.','該当する研修地がありません。')}</p>`;
   const sel=$('f-trip'),keep=sel.value;
   sel.innerHTML=TRIPS.filter(t=>t.cls.includes(c.id)).map(t=>`<option value="${t.id}">${esc(t.dest)} · ${KIND[t.kind]}</option>`).join('')+`<option value="">${L('기타 (연수지 미정)','その他（研修地未定）')}</option>`;
@@ -95,8 +99,8 @@ export function render(){
 
 export function renderChara(c){
   $('filters').innerHTML=`<button class="chip" data-back="1">← ${L(`${c.ko} 전체 보기`,`${c.ko}をすべて見る`)}</button>`;
-  const mine=TRIPS.filter(t=>(t.cls.includes(c.id)&&t.kind!=='pair')||(t.kind==='pair'&&(t.pair||'').includes(st.who)));
-  const cards=TRIPS.flatMap(t=>t.places.map(p=>[p,t])).filter(([p])=>whoOf(p).includes(st.who));
+  const mine=TRIPS.filter(t=>shownTrip(t)&&((t.cls.includes(c.id)&&t.kind!=='pair')||(t.kind==='pair'&&(t.pair||'').includes(st.who)))).map(t=>({...t,places:t.places.filter(shownPlace)}));
+  const cards=TRIPS.filter(shownTrip).flatMap(t=>t.places.filter(shownPlace).map(p=>[p,t])).filter(([p])=>whoOf(p).includes(st.who));
   $('view').innerHTML=`<h2 class="jp" style="margin-bottom:6px">${esc(st.who)}</h2><p class="note" style="margin:0 0 20px">${L(`연수지 ${mine.length}곳 · 카드·장면 배경 ${cards.length}곳`,`研修地 ${mine.length}か所・カードや場面の背景 ${cards.length}か所`)}</p>`+
     (cards.length?`<section class="trip"><header><span class="kind k-kv">${L('카드·장면 배경','カード・場面の背景')}</span><h3>${L(`${esc(st.who)}이(가) 직접 나온 배경`,`${esc(st.who)}が登場する背景`)}</h3></header><ul class="places">${cards.map(([p,t])=>placeHtml(p,t)).join('')}</ul></section>`:'')+
     mine.map(t=>tripHtml({...t,places:t.places},t.places,false)).join('');

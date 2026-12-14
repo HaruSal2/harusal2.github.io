@@ -10,7 +10,7 @@ import {evList,today} from './model.js';
 import {normCode,setPendingJoin} from './pair.js';
 import {initPair,pairChange,pairClick} from './pairview.js';
 import {IMGRE,render,renderEvents,renderHead} from './render.js';
-import {drop,put,savePrefs,setSty,setThm,st} from './state.js';
+import {drop,put,savePrefs,setHide,setSty,setThm,st} from './state.js';
 import {attach,upload} from './sync.js';
 import {openDlg,smooth,toast} from './ui.js';
 
@@ -32,6 +32,7 @@ function go(h){
 }
 $('sty').addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(!b)return;setSty(b.dataset.sty);savePrefs();renderHead()});
 $('thm').addEventListener('click',e=>{const b=e.target.closest('[data-thm]');if(!b)return;setThm(b.dataset.thm);savePrefs();renderHead()});
+$('hide').addEventListener('click',e=>{const b=e.target.closest('[data-hide]');if(!b)return;setHide(b.dataset.hide);render()});   // 목록·개수를 다시 그린다 (render 가 renderHead 도 부름)
 $('stamps').addEventListener('click',e=>{const b=e.target.closest('.stamp');if(!b)return;if(location.hash.slice(1)===b.dataset.cls)go(b.dataset.cls);else location.hash=b.dataset.cls;$('page').scrollIntoView({behavior:smooth()})});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b||!b.dataset.tab)return;const k=b.dataset.tab;if(k==='card'){openCard();return}if(location.hash.slice(1)===k)go(k);else location.hash=k;$('page').scrollIntoView({behavior:smooth()})});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));

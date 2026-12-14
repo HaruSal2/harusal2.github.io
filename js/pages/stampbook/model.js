@@ -3,7 +3,7 @@ import {JA,t} from '../../core/i18n.js';
 import {CLS} from '../../data/classes.js';
 import {CAT as CAT0,EVENTS as EV0} from '../../data/events.js';
 import * as EJ from '../../data/events.ja.js';
-import {DAYS as DAYS0,KIND as KIND0,MQ,RAW} from '../../data/trips.js';
+import {ABROAD,DAYS as DAYS0,GONE,KIND as KIND0,MQ,RAW} from '../../data/trips.js';
 import * as TJ from '../../data/trips.ja.js';
 import {SPCLS,st} from './state.js';
 
@@ -19,16 +19,20 @@ export const ALLM=CLS.flatMap(c=>c.members.map(m=>[m,c.id]));
 /* 장소의 ko 는 화면에 크게 쓰는 이름 (일본어 화면에선 일본어 이름), jp 는 원래 일본어 이름(지도 검색에도 씀) */
 export const TRIPS=RAW.map(r=>({...r,...(JA?TJ.T[r.id]:null),mq:MQ[r.id]||'',places:r.places.map(([id,ko,jp,area,ep,note,f])=>{
   const pj=JA&&TJ.P[id];
-  return {id,ko:JA?(TJ.N[id]||jp||ko):ko,jp,area:pj?pj[0]:area,ep:JA?TJ.epJa(ep):ep,note:pj?pj[1]:note,guess:f==='s',trip:r.id};
+  return {id,ko:JA?(TJ.N[id]||jp||ko):ko,jp,area:pj?pj[0]:area,ep:JA?TJ.epJa(ep):ep,note:pj?pj[1]:note,guess:f==='s',trip:r.id,gone:(JA?TJ.GONE:GONE)[id]||''};
 })}));
 export const whoOf=p=>ALLM.filter(([m])=>((p.note||'')+(p.ep||'')).includes(m)).map(([m])=>m);
 export const normQ=v=>String(v||'').toLowerCase().normalize('NFKC').replace(/\s+/g,'');
 export const spotOk=([id,x])=>/^[\w-]+$/.test(id)&&x&&x.ok===true&&SPCLS.includes(x.cls)&&typeof x.name==='string'&&x.name;
 export const spotOf=([id,x])=>({id:'s_'+id,ko:String(x.name).slice(0,60),jp:'',area:String(x.area||'').slice(0,100),ep:String(x.src||'').slice(0,80),note:String(x.note||'').slice(0,300),cls:x.cls,spot:true,lat:Number(x.lat),lon:Number(x.lon),by:String(x.nick||'').slice(0,20)});
 export const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* 목록에서 빼기(st.hide): 빼면 목록과 모든 개수(전체·반별·카드 이미지)에서 빠진다. 방문 기록은 지우지 않아서 다시 켜면 그대로 보인다 */
+export const shownTrip=t=>!(st.hide.abroad&&ABROAD.has(t.id));
+export const shownPlace=p=>!(st.hide.gone&&p.gone);
 export const tripsOf=cid=>{
-  const ts=TRIPS.filter(t=>t.cls.includes(cid)).map(t=>({...t,places:t.places.concat(st.S.custom.filter(p=>p.cls===cid&&p.trip===t.id).map(p=>({...p,mine:true})))}));
-  const loose=st.S.custom.filter(p=>p.cls===cid&&!ts.some(t=>t.id===p.trip)).map(p=>({...p,mine:true}));
+  const all=TRIPS.filter(t=>t.cls.includes(cid));
+  const ts=all.filter(shownTrip).map(t=>({...t,places:t.places.filter(shownPlace).concat(st.S.custom.filter(p=>p.cls===cid&&p.trip===t.id).map(p=>({...p,mine:true})))}));
+  const loose=st.S.custom.filter(p=>p.cls===cid&&!all.some(t=>t.id===p.trip)).map(p=>({...p,mine:true}));   // 뺀 연수지에 붙인 장소는 같이 빠진다
   if(loose.length)ts.push({id:'mine-'+cid,cls:[cid],kind:'mine',dest:t('내가 추가한 장소','自分で追加した場所'),title:'',date:'',syn:'',mq:'',places:loose});
   const sp=st.SPOTS.filter(p=>p.cls===cid).map(p=>({...p,trip:'spot-'+cid}));
   if(sp.length)ts.push({id:'spot-'+cid,cls:[cid],kind:'spot',dest:t('제보로 추가된 장소','投稿から追加された場所'),title:'',date:'',syn:'',mq:'',info:t('연수지 제보함에서 관리자가 승인한 장소예요.','研修地の投稿箱から、管理者が承認した場所です。'),places:sp});
@@ -36,7 +40,7 @@ export const tripsOf=cid=>{
 };
 export const uniq=ps=>[...new Map(ps.map(p=>[p.id,p])).values()];
 export const allPlaces=cid=>uniq(tripsOf(cid).flatMap(t=>t.places));
-export const every=()=>uniq(CLS.flatMap(c=>allPlaces(c.id)).concat(TRIPS.filter(t=>!t.cls.length).flatMap(t=>t.places)));
+export const every=()=>uniq(CLS.flatMap(c=>allPlaces(c.id)).concat(TRIPS.filter(t=>!t.cls.length&&shownTrip(t)).flatMap(t=>t.places.filter(shownPlace))));
 export const cnt=ps=>ps.filter(p=>st.S.visits[p.id]).length;
 /* 방문 기록을 최근 날짜부터: [[장소, 연수지], 방문 기록, 장소 id]. 방문 타임라인 화면과 타임라인 이미지가 같이 쓴다 */
 export function visitRows(){

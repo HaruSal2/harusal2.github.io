@@ -12,11 +12,15 @@ export const THM=['auto','light','dark'];
 /* 화면 상태: S = 방문·직접 추가 장소, EXTRA = 관리자가 고친 행사, FB = Firebase 창구(null 연결 중, false 쓸 수 없음), SPOTS = 승인된 제보 장소
    owner = S 가 누구의 기록인지. 로그인 중엔 계정 기록을 이 브라우저에도 복사해 두고(다음에 열 때 바로 보이게) 계정 uid 를 붙여 둔다.
    null 이면 로그인하지 않고 이 브라우저에만 남긴 기록. 로그아웃하면 계정 기록 복사본은 지운다 (sync.js) */
-export const st={S:{visits:{},custom:[]},owner:null,EXTRA:{},FB:null,uid:null,isAdmin:false,PHC:{},cur:'asa',view:'class',filter:'all',who:null,evf:'up',evq:'',evsort:null,undo:null,SPOTS:[],sty:'ticket',thm:'auto'};
+export const st={S:{visits:{},custom:[]},owner:null,EXTRA:{},FB:null,uid:null,isAdmin:false,PHC:{},cur:'asa',view:'class',filter:'all',who:null,evf:'up',evq:'',evsort:null,undo:null,SPOTS:[],sty:'ticket',thm:'auto',hide:{abroad:false,gone:false}};
 try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s){st.S.visits=s.visits||{};st.S.custom=s.custom||[];st.owner=typeof s.owner==='string'?s.owner:null}}catch(e){}
 try{st.SPOTS=(JSON.parse(localStorage.getItem(SK)||'[]')||[]).filter(p=>p&&/^s_[\w-]+$/.test(p.id)&&SPCLS.includes(p.cls))}catch(e){}
 try{const v=localStorage.getItem('18trip-stamp-style');if(STY.includes(v))st.sty=v}catch(e){}
 try{const v=localStorage.getItem('18trip-theme');if(THM.includes(v))st.thm=v}catch(e){}
+/* 목록에서 빼기: abroad = 일본 밖 연수지, gone = 지금 못 가는 곳. 이 브라우저에만 저장 (기본은 다 보임) */
+export const HIDE='18trip-hide';
+try{(localStorage.getItem(HIDE)||'').split(',').forEach(k=>{if(k in st.hide)st.hide[k]=true})}catch(e){}
+export const setHide=k=>{if(!(k in st.hide))return;st.hide[k]=!st.hide[k];try{const v=Object.keys(st.hide).filter(x=>st.hide[x]).join(',');if(v)localStorage.setItem(HIDE,v);else localStorage.removeItem(HIDE)}catch(e){}};
 
 /* 저장: 이 브라우저에 먼저, 로그인했으면 계정에도 */
 export const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({...st.S,owner:st.owner}))}catch(e){}};
