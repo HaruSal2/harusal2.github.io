@@ -80,21 +80,20 @@ export async function makeCard(style){
   /* 목록에서 빼기를 켰으면 무엇을 빼고 센 숫자인지 날짜 오른쪽에 적는다 (보는 사람이 전체 개수로 오해하지 않게). 자리가 모자라면 글자를 줄인다 */
   const hl=hideLabel();if(hl){const dw=g.measureText(day).width;let fs=30;g.font='600 '+fs+'px SUIT'+JF;while(fs>20&&72+dw+40+g.measureText(hl).width>W-72){fs-=2;g.font='600 '+fs+'px SUIT'+JF}g.textAlign='right';g.fillText(hl,W-72,196);g.textAlign='left'}
   drawGauge(g,d,ev.length,ink,mute);
-  /* 반이 다른 둘이 간 페어 연수 장소는 두 반 칸에 다 들어가서 반 칸을 더하면 전체보다 많다. 전체 숫자 밑에 한 줄로 적어 둔다 */
-  const o=overlap();if(o.shared){g.textAlign='left';g.fillStyle=mute;let fs=26;const tx=318,s=L(`반이 다른 둘이 간 페어 연수 장소 ${o.shared}곳은 전체에서 한 번만 셌어요`,`班をまたぐペア研修の場所${o.shared}か所は、全体では1回だけ数えています`);
-    g.font='500 '+fs+'px SUIT'+JF;while(fs>18&&tx+g.measureText(s).width>W-72){fs-=1;g.font='500 '+fs+'px SUIT'+JF}g.fillText(s,tx,474)}
   CLS.slice(0,4).forEach((c,i)=>drawStamp(g,STY.includes(style)?style:'ticket',c,72+(i%2)*496,488+Math.floor(i/2)*376,440,330,bg));
   const hp=allPlaces('hama');g.textAlign='left';g.fillStyle=ink;g.font='500 34px SUIT'+JF;g.fillText(L('요코하마·기타 성지 ','横浜・その他の聖地 ')+cnt(hp)+' / '+hp.length,72,1290);
   g.textAlign='right';g.fillStyle=mute;g.font='500 26px SUIT'+JF;g.fillText(L('팬이 만든 비공식 사이트','ファンが作った非公式サイト'),W-72,1290);   // 공식 이미지로 오해받지 않게
   return cv;
 }
+/* 반이 다른 둘이 간 페어 연수 장소는 두 반 칸에 다 들어가서 반 칸을 더하면 전체보다 많다. 카드 이미지엔 넣지 않고 창의 도장 모양 밑에 적는다 */
+const dupLine=()=>{const o=overlap();return o.shared?`<p class="note dupcard">${L(`반이 다른 둘이 간 페어 연수 장소 ${o.shared}곳은 전체에서 한 번만 셌어요.`,`班をまたぐペア研修の場所${o.shared}か所は、全体では1回だけ数えています。`)}</p>`:''};
 export function shareText(){const ev=every(),hl=hideLabel();return L(`18TRIP 연수지 순례 ${cnt(ev)}/${ev.length}곳 방문${hl?` (${hl})`:''}! `,`18TRIP 研修地巡礼 ${cnt(ev)}/${ev.length}か所訪問${hl?`（${hl}）`:''}！ `)+CLS.slice(0,4).map(c=>{const p=allPlaces(c.id);return c.unit+' '+cnt(p)+'/'+p.length}).join(' · ')+' #エイトリ #18TRIP'}
 export const CSTY=[['ticket',L('승차권','乗車券')],['passport',L('여권 도장','パスポートスタンプ')]];
 let cardSty=null;
 export async function openCard(){
   if(!cardSty){try{cardSty=localStorage.getItem('18trip-card-style')}catch(e){}if(!STY.includes(cardSty))cardSty=st.sty}
   const cv=await makeCard(cardSty),url=cv.toDataURL('image/png');
-  openDlg(`<h3>${L('순례 카드','巡礼カード')}</h3><p class="note">${L('X나 SNS에 올릴 수 있는 이미지입니다. 도장 모양을 골라서 저장할 수 있어요.','XやSNSに投稿できる画像です。スタンプの形を選んで保存できます。')}${hideLabel()?' '+L(`카드 숫자도 화면 위 '목록에서 빼기'를 따라서, 이미지에 '${hideLabel()}'라고 함께 적혀요.`,`カードの数も画面上の「一覧から外す」に合わせて数え、画像に「${hideLabel()}」と書き添えます。`):''}</p><div class="sty card-sty" role="group" aria-label="${L('카드 도장 모양','カードのスタンプの形')}">${L('도장 모양','スタンプの形')}${CSTY.map(([k,l])=>`<button type="button" data-csty="${k}" aria-pressed="${k===cardSty}">${l}</button>`).join('')}</div>${saveHint()}<img id="cardImg" src="${url}" alt="${L('순례 기록 요약 카드','巡礼の記録をまとめたカード')}">`,
+  openDlg(`<h3>${L('순례 카드','巡礼カード')}</h3><p class="note">${L('X나 SNS에 올릴 수 있는 이미지입니다. 도장 모양을 골라서 저장할 수 있어요.','XやSNSに投稿できる画像です。スタンプの形を選んで保存できます。')}${hideLabel()?' '+L(`카드 숫자도 화면 위 '목록에서 빼기'를 따라서, 이미지에 '${hideLabel()}'라고 함께 적혀요.`,`カードの数も画面上の「一覧から外す」に合わせて数え、画像に「${hideLabel()}」と書き添えます。`):''}</p><div class="sty card-sty" role="group" aria-label="${L('카드 도장 모양','カードのスタンプの形')}">${L('도장 모양','スタンプの形')}${CSTY.map(([k,l])=>`<button type="button" data-csty="${k}" aria-pressed="${k===cardSty}">${l}</button>`).join('')}</div>${dupLine()}${saveHint()}<img id="cardImg" src="${url}" alt="${L('순례 기록 요약 카드','巡礼の記録をまとめたカード')}">`,
    `${saveLink(url,'18trip-stampbook.png','cardDl')}<button class="btn ghost" data-copy="1">${L('문구 복사','文章をコピー')}</button><a class="btn ghost" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">${L('X에 올리기','Xに投稿')}</a><button class="btn ghost" data-close="1">${L('닫기','閉じる')}</button>`);
   $('dlg').dataset.png=url;
 }
