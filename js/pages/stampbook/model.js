@@ -3,6 +3,7 @@ import {JA,t} from '../../core/i18n.js';
 import {CLS} from '../../data/classes.js';
 import {CAT as CAT0,EVENTS as EV0} from '../../data/events.js';
 import * as EJ from '../../data/events.ja.js';
+import {KO_NAME} from '../../data/names.js';
 import {ABROAD,DAYS as DAYS0,GONE,KIND as KIND0,MQ,RAW} from '../../data/trips.js';
 import * as TJ from '../../data/trips.ja.js';
 import {SPCLS,st} from './state.js';
@@ -21,7 +22,8 @@ export const TRIPS=RAW.map(r=>({...r,...(JA?TJ.T[r.id]:null),mq:MQ[r.id]||'',pla
   const pj=JA&&TJ.P[id];
   return {id,ko:JA?(TJ.N[id]||jp||ko):ko,jp,area:pj?pj[0]:area,ep:JA?TJ.epJa(ep):ep,note:pj?pj[1]:note,guess:f==='s',trip:r.id,gone:(JA?TJ.GONE:GONE)[id]||''};
 })}));
-export const whoOf=p=>ALLM.filter(([m])=>((p.note||'')+(p.ep||'')).includes(m)).map(([m])=>m);
+/* 장소 메모·화수에 멤버 이름(일본어, 또는 한국어 화면이면 한국어 위키 표기)이 통째로 들어 있으면 그 멤버의 장소 */
+export const whoOf=p=>{const s=(p.note||'')+(p.ep||'');return ALLM.filter(([m])=>s.includes(m)||(KO_NAME[m]&&s.includes(KO_NAME[m]))).map(([m])=>m)};
 export const normQ=v=>String(v||'').toLowerCase().normalize('NFKC').replace(/\s+/g,'');
 export const spotOk=([id,x])=>/^[\w-]+$/.test(id)&&x&&x.ok===true&&SPCLS.includes(x.cls)&&typeof x.name==='string'&&x.name;
 export const spotOf=([id,x])=>({id:'s_'+id,ko:String(x.name).slice(0,60),jp:'',area:String(x.area||'').slice(0,100),ep:String(x.src||'').slice(0,80),note:String(x.note||'').slice(0,300),cls:x.cls,spot:true,lat:Number(x.lat),lon:Number(x.lon),by:String(x.nick||'').slice(0,20)});

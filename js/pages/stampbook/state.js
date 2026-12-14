@@ -17,7 +17,7 @@ try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s){st.S.visits=s.vis
 try{st.SPOTS=(JSON.parse(localStorage.getItem(SK)||'[]')||[]).filter(p=>p&&/^s_[\w-]+$/.test(p.id)&&SPCLS.includes(p.cls))}catch(e){}
 try{const v=localStorage.getItem('18trip-stamp-style');if(STY.includes(v))st.sty=v}catch(e){}
 try{const v=localStorage.getItem('18trip-theme');if(THM.includes(v))st.thm=v}catch(e){}
-/* 목록에서 빼기: abroad = 일본 밖 연수지, gone = 지금 못 가는 곳. 이 브라우저에만 저장 (기본은 다 보임) */
+/* 목록에서 빼기: abroad = JPN 외 연수지, gone = 지금 못 가는 곳. 이 브라우저에만 저장 (기본은 다 보임) */
 export const HIDE='18trip-hide';
 try{(localStorage.getItem(HIDE)||'').split(',').forEach(k=>{if(k in st.hide)st.hide[k]=true})}catch(e){}
 export const setHide=k=>{if(!(k in st.hide))return;st.hide[k]=!st.hide[k];try{const v=Object.keys(st.hide).filter(x=>st.hide[x]).join(',');if(v)localStorage.setItem(HIDE,v);else localStorage.removeItem(HIDE)}catch(e){}};

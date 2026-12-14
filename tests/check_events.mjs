@@ -5,6 +5,7 @@
 import {CAT, EVENTS} from '../js/data/events.js';
 import {CAT as CAT_JA, E} from '../js/data/events.ja.js';
 import {RAW} from '../js/data/trips.js';
+import {KO_GIVEN, KO_NAME} from '../js/data/names.js';
 
 const bad = [], HANGUL = /[가-힣]/, TRIPS = new Set(RAW.map(t => t.id));
 const fail = (id, msg) => bad.push(`${id}: ${msg}`);
@@ -23,6 +24,12 @@ for (const e of EVENTS) {
   if (!isDate(e.end || '')) fail(id, `end 날짜 모양이 틀림: ${e.end}`);
   if (isDate(e.start || '') && isDate(e.end || '') && e.end < e.start) fail(id, `end(${e.end})가 start(${e.start})보다 빠름`);
   if (typeof e.venue !== 'string' || !e.venue.trim()) fail(id, 'venue(장소)가 비었음');
+  /* 한국어 칸(ko·venue·note)의 캐릭터 이름은 한국어 위키 표기 (js/data/names.js). 「」『』【】 안 공식 제목은 일본어 그대로 둬도 된다 */
+  for (const f of ['ko', 'venue', 'note']) {
+    const v = String(e[f] || '').replace(/「[^」]*」|『[^』]*』|【[^】]*】/g, '');
+    const jn = Object.keys(KO_NAME).find(n => v.includes(n)) || Object.keys(KO_GIVEN).find(n => v.includes(n));
+    if (jn) fail(id, `${f} 에 일본어 이름 ${jn} → 한국어 칸엔 '${KO_NAME[jn] || KO_GIVEN[jn]}' (names.js)`);
+  }
   if (e.note != null && typeof e.note !== 'string') fail(id, 'note 는 글자');
   if (e.url != null && !/^https:\/\/[^\s'"<>]+$/.test(e.url)) fail(id, `url 은 https 주소: ${e.url}`);
   if (e.trips != null && (!Array.isArray(e.trips) || e.trips.some(t => !TRIPS.has(t)))) fail(id, `trips 에 없는 연수지 id: ${e.trips}`);

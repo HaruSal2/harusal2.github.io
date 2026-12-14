@@ -1,7 +1,7 @@
 // 화면 그리기. 상태(st)를 보고 HTML 을 만들어 넣기만 하고, 이벤트 연결은 main.js 에서
 import {$,esc,safeUrl} from '../../core/dom.js';
 import {JA,t as L} from '../../core/i18n.js';
-import {CLS,CO,COL,CT,clsVars} from '../../data/classes.js';
+import {CLS,CO,COL,CT,clsVars,nameOf} from '../../data/classes.js';
 import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
 import {P} from './pair.js';
 import {renderPair} from './pairview.js';
@@ -41,7 +41,7 @@ export function tripHtml(t,list,skipEmpty){
   return `<section class="trip" id="t-${t.id}"><header>
     <span class="kind k-${t.kind}">${KIND[t.kind]}</span>${t.date?`<span class="note">${esc(t.date)}</span>`:''}
     <h3>${esc(t.dest)}${t.title?`<span class="jp">${esc(t.title)}</span>`:''}</h3>
-    ${t.pair?`<p class="meta">${L('페어','ペア')} <span class="jp">${esc(t.pair)}</span></p>`:''}
+    ${t.pair?`<p class="meta">${L('페어','ペア')} <span${JA?' class="jp"':''}>${esc(t.pair.split(' · ').map(nameOf).join(' · '))}</span></p>`:''}
     ${t.info?`<p class="meta">${esc(t.info)}</p>`:''}
     ${t.guess?`<p class="warn">${esc(t.guess)}</p>`:''}
     ${t.syn?`<details><summary>${L('줄거리 보기','あらすじを見る')} · ${t.spoil?esc(t.spoil):L('스포일러 주의','ネタバレ注意')}</summary><p>${esc(t.syn)}</p></details>`:''}
@@ -53,7 +53,7 @@ export function tripHtml(t,list,skipEmpty){
 const evName=e=>JA?e.title:(e.ko||e.title);
 
 /* 목록에서 빼기를 켰으면 개수 아래에 무엇을 뺐는지 적는다 */
-const hideNote=()=>{const h=[st.hide.abroad&&L('일본 밖 연수지','日本国外の研修地'),st.hide.gone&&L('지금 못 가는 곳','今は行けない場所')].filter(Boolean);
+const hideNote=()=>{const h=[st.hide.abroad&&L('JPN 외 연수지','JPN外の研修地'),st.hide.gone&&L('지금 못 가는 곳','今は行けない場所')].filter(Boolean);
   return h.length?`<p class="note" style="margin:4px 0 0">${L('목록에서 뺀 것: '+h.join(', '),'一覧から外しています：'+h.join('、'))}</p>`:''};
 export function renderHead(){
   const ev=every();
@@ -82,7 +82,7 @@ export function render(){
     <h2>${c.id==='hama'?L('요코하마·기타 성지','横浜・その他の聖地'):L(c.ko+' 연수지',c.ko+'の研修地')}</h2>
     <div class="bar" aria-hidden="true"><i style="width:${ps.length?cnt(ps)/ps.length*100:0}%"></i></div>
     <p class="note">${L(`장소 ${ps.length}곳 중 ${cnt(ps)}곳 방문`,`${ps.length}か所中 ${cnt(ps)}か所訪問`)}</p>${hideNote()}
-    ${c.members.length?`<p class="note" style="margin:10px 0 0">${L('멤버를 누르면 그 캐릭터의 연수지와 카드 배경만 모아 봅니다.','メンバーを押すと、そのキャラクターの研修地とカードの背景だけをまとめて見られます。')}</p><div class="members">${c.members.map(m=>`<button class="mem" data-who="${m}" aria-pressed="${st.who===m}">${m}</button>`).join('')}</div>`:''}
+    ${c.members.length?`<p class="note" style="margin:10px 0 0">${L('멤버를 누르면 그 캐릭터의 연수지와 카드 배경만 모아 봅니다.','メンバーを押すと、そのキャラクターの研修地とカードの背景だけをまとめて見られます。')}</p><div class="members">${c.members.map(m=>`<button class="mem" data-who="${m}" aria-pressed="${st.who===m}">${esc(nameOf(m))}</button>`).join('')}</div>`:''}
     <div class="card"><h3>${L('목록','一覧')}</h3><ul class="idx">${ts.map(t=>{const k=cnt(t.places),n=t.places.length;return `<li><a href="#${c.id}" data-go="t-${t.id}" class="${n&&k===n?'full':''}"><b>${esc(t.dest)}</b><small>${KIND[t.kind]}${n?' · '+k+'/'+n:''}</small></a></li>`}).join('')}</ul></div>`;
   if(st.view==='chara')return renderChara(c);
   const A=[['all',L('전체','すべて')],['todo',L('안 가 본 곳','未訪問')]];
@@ -101,8 +101,9 @@ export function renderChara(c){
   $('filters').innerHTML=`<button class="chip" data-back="1">← ${L(`${c.ko} 전체 보기`,`${c.ko}をすべて見る`)}</button>`;
   const mine=TRIPS.filter(t=>shownTrip(t)&&((t.cls.includes(c.id)&&t.kind!=='pair')||(t.kind==='pair'&&(t.pair||'').includes(st.who)))).map(t=>({...t,places:t.places.filter(shownPlace)}));
   const cards=TRIPS.filter(shownTrip).flatMap(t=>t.places.filter(shownPlace).map(p=>[p,t])).filter(([p])=>whoOf(p).includes(st.who));
-  $('view').innerHTML=`<h2 class="jp" style="margin-bottom:6px">${esc(st.who)}</h2><p class="note" style="margin:0 0 20px">${L(`연수지 ${mine.length}곳 · 카드·장면 배경 ${cards.length}곳`,`研修地 ${mine.length}か所・カードや場面の背景 ${cards.length}か所`)}</p>`+
-    (cards.length?`<section class="trip"><header><span class="kind k-kv">${L('카드·장면 배경','カード・場面の背景')}</span><h3>${L(`${esc(st.who)}이(가) 직접 나온 배경`,`${esc(st.who)}が登場する背景`)}</h3></header><ul class="places">${cards.map(([p,t])=>placeHtml(p,t)).join('')}</ul></section>`:'')+
+  const who=nameOf(st.who),ga=/[가-힣]$/.test(who)&&(who.charCodeAt(who.length-1)-0xAC00)%28?'이':'가';   // 한국어 이름 끝 받침에 맞춘 조사
+  $('view').innerHTML=`<h2${JA?' class="jp"':''} style="margin-bottom:6px">${esc(who)}</h2><p class="note" style="margin:0 0 20px">${L(`연수지 ${mine.length}곳 · 카드·장면 배경 ${cards.length}곳`,`研修地 ${mine.length}か所・カードや場面の背景 ${cards.length}か所`)}</p>`+
+    (cards.length?`<section class="trip"><header><span class="kind k-kv">${L('카드·장면 배경','カード・場面の背景')}</span><h3>${L(`${esc(who)}${ga} 직접 나온 배경`,`${esc(who)}が登場する背景`)}</h3></header><ul class="places">${cards.map(([p,t])=>placeHtml(p,t)).join('')}</ul></section>`:'')+
     mine.map(t=>tripHtml({...t,places:t.places},t.places,false)).join('');
 }
 
