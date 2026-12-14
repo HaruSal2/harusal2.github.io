@@ -113,6 +113,7 @@ a.tab{text-decoration:none}
 .rel{margin:8px 0 0;font-size:14px}
 .cards{margin:8px 0 0;font-size:14px;line-height:1.6}
 .cards .cl{display:block;padding-left:5.4em;text-indent:-5.4em}
+.cards .t-evk+.cl{margin-top:8px}
 .cards .cl b{display:inline-block;min-width:5.1em;text-indent:0;color:var(--mute);font-weight:600}
 .cards .rr{font:700 12px/1 SUIT,sans-serif;color:var(--ct,var(--ink))}
 .rel a{font-weight:500}
