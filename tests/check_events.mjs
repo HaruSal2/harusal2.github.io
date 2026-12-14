@@ -1,7 +1,7 @@
 // 오프라인 행사 데이터 점검 (설치할 것 없이 node 만으로)
 //   node tests/check_events.mjs
 // events.js(한국어·원본)와 events.ja.js(일본어판)가 짝이 맞는지, 날짜·분류·링크 모양이 맞는지 본다.
-// 매일 행사를 자동으로 갱신하는 예약 작업도 고친 뒤 이걸 통과해야 올린다.
+// 매주 행사를 자동으로 갱신하는 예약 작업도 고친 뒤 이걸 통과해야 올린다.
 import {CAT, EVENTS} from '../js/data/events.js';
 import {CAT as CAT_JA, E} from '../js/data/events.ja.js';
 import {RAW} from '../js/data/trips.js';
