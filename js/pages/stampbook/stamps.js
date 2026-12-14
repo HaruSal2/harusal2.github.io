@@ -10,7 +10,7 @@ const STAMP_HTML={
   ticket:(c,{lab,pct,tn})=>`<span class="tk-top"><span>${c.unit}</span>${JA?'':`<span class="jp">${c.jp}</span>`}</span><span class="tk-body"><span class="k">${c.ko}</span><span class="s-bar"><i style="width:${pct}%"></i></span><span class="s-foot"><span>${lab}</span><span>${t(`연수지 ${tn}곳`,`研修地 ${tn}か所`)}</span></span></span>`,
 };
 export function stampHtml(c){
-  const ps=allPlaces(c.id),n=ps.length,d=cnt(ps),full=n>0&&d===n,tn=tripsOf(c.id).filter(t=>t.kind!=='kv'&&t.kind!=='mine'&&t.kind!=='spot').length;
+  const ps=allPlaces(c.id),n=ps.length,d=cnt(ps),full=n>0&&d===n,tn=tripsOf(c.id).filter(t=>t.kind!=='mine'&&t.kind!=='spot').length;
   const lab=full?`<span class="done">${t('순례 완료','巡礼完了')}</span>`:d+' / '+n,pct=n?Math.round(d/n*100):0;
   return (STAMP_HTML[st.sty]||STAMP_HTML.ticket)(c,{d,lab,pct,tn});
 }

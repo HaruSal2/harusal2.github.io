@@ -121,10 +121,6 @@ export const RAW=[
 {id:'x1',cls:['hiru','yoru'],kind:'pair',dest:'이집트',title:'Ancient Mysteries',date:'2026.10.02',pair:'衣川季肋 · 白光糖衣',
  cards:{pair:['衣川季肋','白光糖衣','夏焼千弥','笛吹也千代']},
  places:[['x1a','룩소르 왕가의 계곡','王家の谷','룩소르','2화',''],['x1b','기자 피라미드','Pyramids of Giza','기자','',''],['x1c','칸 엘 칼릴리 시장','Khan el-Khalili','카이로','','']]},
-/* 유닛 키 비주얼 */
-{id:'v2',cls:['hiru'],kind:'kv',dest:'가가와 · 고토히라',title:'Day2 유닛 키 비주얼',date:'',places:[['v2a','곤피라 오모테산도','こんぴら表参道','고토히라정','','','s']]},
-{id:'v3',cls:['yu'],kind:'kv',dest:'와카야마 · 유라',title:'Ev3ns 유닛 키 비주얼',date:'',places:[['v3a','시라사키 해양공원 전망대','白崎海洋公園展望台','유라정','','','s']]},
-{id:'v4',cls:['yoru'],kind:'kv',dest:'야마가타 · 긴잔 온천',title:'L4mps 유닛 키 비주얼',date:'',places:[['v4a','긴잔 온천','銀山温泉','오바나자와시','','정리한 사람은 아오모리 이벤트 장소일 수도 있다고 봅니다.','s']]},
 /* 요코하마·기타 성지 */
 {id:'hm',cls:['hama'],kind:'hama',dest:'요코하마 · 메인 스토리 장면',title:'000~003',date:'',
  info:'HAMA 투어즈의 본거지 요코하마에서 메인 스토리 프롤로그부터 Chapter 3까지 나온 장소입니다.',
@@ -183,7 +179,7 @@ export const RAW=[
 /* 목록에서 뺄 수 있는 것 (화면 위 '목록에서 빼기'): JPN 외 연수지, 지금 못 가는 곳(폐관·폐점·휴관·철거 → 장소 옆 딱지). 일본어판은 trips.ja.js 의 GONE */
 export const ABROAD=new Set(['p1','p2','p3','p4','p5','p6','p7','p8','x1']);
 export const GONE={e8c:'폐관',hm4:'폐점',hm12:'휴관',hm14:'철거'};
-export const MQ={m1:'神戸',m2:'小豆島',m3:'大分',m4:'函館',e1:'長野',e2:'鳥取',e3:'金沢',e4:'青森',e5:'和歌山 白浜',e6:'山梨',e7:'種子島',e8:'福岡',e9:'福井',e10:'島根',e11:'浜松',e12:'福島 飯野',p2:'Singapore',p3:'Estonia',p4:'Netherlands',p5:'London',p6:'Rovaniemi',p7:'Las Vegas',p8:'Australia',x1:'Egypt',v2:'香川 琴平',v3:'和歌山 由良',v4:'山形 尾花沢',hm:'横浜',hc:'横浜',ho:''};
+export const MQ={m1:'神戸',m2:'小豆島',m3:'大分',m4:'函館',e1:'長野',e2:'鳥取',e3:'金沢',e4:'青森',e5:'和歌山 白浜',e6:'山梨',e7:'種子島',e8:'福岡',e9:'福井',e10:'島根',e11:'浜松',e12:'福島 飯野',p2:'Singapore',p3:'Estonia',p4:'Netherlands',p5:'London',p6:'Rovaniemi',p7:'Las Vegas',p8:'Australia',x1:'Egypt',hm:'横浜',hc:'横浜',ho:''};
 /* 같은 날 돌 수 있는 곳 */
 export const DAYS={
  m1:[['하버랜드 · 메리켄 파크 · 크루즈',['k1','k2','m1a']],['난킨마치 · 기타노 (시티 루프 버스로 이동)',['k3','k4','k5']],['롯코산 (케이블카 + 산상 버스, 반나절)',['k6','k7']]],
@@ -195,4 +191,4 @@ export const DAYS={
  e8:[['하카타 · 나카스',['e8a','e8c']],['다자이후',['e8b']],['모모치하마',['e8d','e8e']]],
  e10:[['이즈모 대사 주변',['e10a','e10b','e10e']],['다마쓰쿠리 온천 (마쓰에)',['e10c','e10d']]],
  hm:[['미나토미라이 · 바샤미치 · 간나이',['hm1','hm12','hm3','hm13','hm15','hm5','hm9']],['중화가 · 모토마치',['hm11','hm2','hm4']],['요코하마역 주변',['hm7','hm8','hm14']]]};
-export const KIND={main:'메인 스토리',event:'반 이벤트',pair:'페어 연수',kv:'키 비주얼',hama:'요코하마·기타',mine:'내가 추가',spot:'연수지 제보'};
+export const KIND={main:'메인 스토리',event:'반 이벤트',pair:'페어 연수',hama:'요코하마·기타',mine:'내가 추가',spot:'연수지 제보'};

@@ -46,7 +46,7 @@ const STAMP_DRAW={
   },
 };
 export function drawStamp(g,style,c,x,y,w,h,bgc){
-  const ps=allPlaces(c.id),n=ps.length,k=cnt(ps),full=n>0&&k===n,tn=tripsOf(c.id).filter(t=>t.kind!=='kv'&&t.kind!=='mine'&&t.kind!=='spot').length;
+  const ps=allPlaces(c.id),n=ps.length,k=cnt(ps),full=n>0&&k===n,tn=tripsOf(c.id).filter(t=>t.kind!=='mine'&&t.kind!=='spot').length;
   const col=resolved(COL[c.id]),ct=resolved(CT[c.id]),co=resolved(CO[c.id]),ink=resolved('var(--ink)'),mute=resolved('var(--mute)');
   const tint=resolved(`color-mix(in srgb,${COL[c.id]} 9%,var(--bg))`),soft=resolved(`color-mix(in srgb,${COL[c.id]} 45%,var(--bg))`),trk=resolved(`color-mix(in srgb,${COL[c.id]} 20%,var(--bg))`);
   const lab=k+' / '+n,cx=x+w/2;
