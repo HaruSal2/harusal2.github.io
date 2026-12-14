@@ -2,7 +2,7 @@
 import {$} from '../../core/dom.js';
 import {JA,t as L} from '../../core/i18n.js';
 import {CLS,COL,CO,CT} from '../../data/classes.js';
-import {allPlaces,cnt,every,today,tripsOf} from './model.js';
+import {allPlaces,cnt,every,hideLabel,today,tripsOf} from './model.js';
 import {TILT} from './stamps.js';
 import {STY,st} from './state.js';
 import {openDlg,saveHint,saveLink} from './ui.js';
@@ -76,20 +76,22 @@ export async function makeCard(style){
   g.fillStyle=bg;g.fillRect(0,0,W,H);
   g.fillStyle='#c8ff46';g.fillRect(0,0,W,236);g.fillStyle=resolved('var(--lime-ink)');g.font='72px "Do Hyeon"'+JF;g.fillText(L('18TRIP 스탬프북','18TRIP スタンプブック'),72,140);
   const ev=every(),d=cnt(ev);
-  g.font='500 34px SUIT'+JF;g.fillStyle='#3b4626';g.fillText(today().replace(/-/g,'.')+L(' 기준',' 時点'),72,196);
+  g.font='500 34px SUIT'+JF;g.fillStyle='#3b4626';const day=today().replace(/-/g,'.')+L(' 기준',' 時点');g.fillText(day,72,196);
+  /* 목록에서 빼기를 켰으면 무엇을 빼고 센 숫자인지 날짜 오른쪽에 적는다 (보는 사람이 전체 개수로 오해하지 않게). 자리가 모자라면 글자를 줄인다 */
+  const hl=hideLabel();if(hl){const dw=g.measureText(day).width;let fs=30;g.font='600 '+fs+'px SUIT'+JF;while(fs>20&&72+dw+40+g.measureText(hl).width>W-72){fs-=2;g.font='600 '+fs+'px SUIT'+JF}g.textAlign='right';g.fillText(hl,W-72,196);g.textAlign='left'}
   drawGauge(g,d,ev.length,ink,mute);
   CLS.slice(0,4).forEach((c,i)=>drawStamp(g,STY.includes(style)?style:'ticket',c,72+(i%2)*496,488+Math.floor(i/2)*376,440,330,bg));
   const hp=allPlaces('hama');g.textAlign='left';g.fillStyle=ink;g.font='500 34px SUIT'+JF;g.fillText(L('요코하마·기타 성지 ','横浜・その他の聖地 ')+cnt(hp)+' / '+hp.length,72,1290);
   g.textAlign='right';g.fillStyle=mute;g.font='500 26px SUIT'+JF;g.fillText(L('팬이 만든 비공식 사이트','ファンが作った非公式サイト'),W-72,1290);   // 공식 이미지로 오해받지 않게
   return cv;
 }
-export function shareText(){const ev=every();return L(`18TRIP 연수지 순례 ${cnt(ev)}/${ev.length}곳 방문! `,`18TRIP 研修地巡礼 ${cnt(ev)}/${ev.length}か所訪問！ `)+CLS.slice(0,4).map(c=>{const p=allPlaces(c.id);return c.unit+' '+cnt(p)+'/'+p.length}).join(' · ')+' #エイトリ #18TRIP'}
+export function shareText(){const ev=every(),hl=hideLabel();return L(`18TRIP 연수지 순례 ${cnt(ev)}/${ev.length}곳 방문${hl?` (${hl})`:''}! `,`18TRIP 研修地巡礼 ${cnt(ev)}/${ev.length}か所訪問${hl?`（${hl}）`:''}！ `)+CLS.slice(0,4).map(c=>{const p=allPlaces(c.id);return c.unit+' '+cnt(p)+'/'+p.length}).join(' · ')+' #エイトリ #18TRIP'}
 export const CSTY=[['ticket',L('승차권','乗車券')],['passport',L('여권 도장','パスポートスタンプ')]];
 let cardSty=null;
 export async function openCard(){
   if(!cardSty){try{cardSty=localStorage.getItem('18trip-card-style')}catch(e){}if(!STY.includes(cardSty))cardSty=st.sty}
   const cv=await makeCard(cardSty),url=cv.toDataURL('image/png');
-  openDlg(`<h3>${L('순례 카드','巡礼カード')}</h3><p class="note">${L('X나 SNS에 올릴 수 있는 이미지입니다. 도장 모양을 골라서 저장할 수 있어요.','XやSNSに投稿できる画像です。スタンプの形を選んで保存できます。')}</p><div class="sty card-sty" role="group" aria-label="${L('카드 도장 모양','カードのスタンプの形')}">${L('도장 모양','スタンプの形')}${CSTY.map(([k,l])=>`<button type="button" data-csty="${k}" aria-pressed="${k===cardSty}">${l}</button>`).join('')}</div>${saveHint()}<img id="cardImg" src="${url}" alt="${L('순례 기록 요약 카드','巡礼の記録をまとめたカード')}">`,
+  openDlg(`<h3>${L('순례 카드','巡礼カード')}</h3><p class="note">${L('X나 SNS에 올릴 수 있는 이미지입니다. 도장 모양을 골라서 저장할 수 있어요.','XやSNSに投稿できる画像です。スタンプの形を選んで保存できます。')}${hideLabel()?' '+L(`카드 숫자도 화면 위 '목록에서 빼기'를 따라서, 이미지에 '${hideLabel()}'라고 함께 적혀요.`,`カードの数も画面上の「一覧から外す」に合わせて数え、画像に「${hideLabel()}」と書き添えます。`):''}</p><div class="sty card-sty" role="group" aria-label="${L('카드 도장 모양','カードのスタンプの形')}">${L('도장 모양','スタンプの形')}${CSTY.map(([k,l])=>`<button type="button" data-csty="${k}" aria-pressed="${k===cardSty}">${l}</button>`).join('')}</div>${saveHint()}<img id="cardImg" src="${url}" alt="${L('순례 기록 요약 카드','巡礼の記録をまとめたカード')}">`,
    `${saveLink(url,'18trip-stampbook.png','cardDl')}<button class="btn ghost" data-copy="1">${L('문구 복사','文章をコピー')}</button><a class="btn ghost" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">${L('X에 올리기','Xに投稿')}</a><button class="btn ghost" data-close="1">${L('닫기','閉じる')}</button>`);
   $('dlg').dataset.png=url;
 }

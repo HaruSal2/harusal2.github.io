@@ -31,6 +31,8 @@ export const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.g
 /* 목록에서 빼기(st.hide): 빼면 목록과 모든 개수(전체·반별·카드 이미지)에서 빠진다. 방문 기록은 지우지 않아서 다시 켜면 그대로 보인다 */
 export const shownTrip=t=>!(st.hide.abroad&&ABROAD.has(t.id));
 export const shownPlace=p=>!(st.hide.gone&&p.gone);
+/* 뺀 것을 한 줄로 ('JPN 외 연수지·지금 못 가는 곳 제외'). 안 뺐으면 ''. 순례 카드 이미지·공유 문구에 기준으로 적는다 */
+export const hideLabel=()=>{const h=[st.hide.abroad&&t('JPN 외 연수지','JPN外の研修地'),st.hide.gone&&t('지금 못 가는 곳','今は行けない場所')].filter(Boolean);return h.length?t(h.join('·')+' 제외',h.join('・')+'を除く'):''};
 export const tripsOf=cid=>{
   const all=TRIPS.filter(t=>t.cls.includes(cid));
   const ts=all.filter(shownTrip).map(t=>({...t,places:t.places.filter(shownPlace).concat(st.S.custom.filter(p=>p.cls===cid&&p.trip===t.id).map(p=>({...p,mine:true})))}));
