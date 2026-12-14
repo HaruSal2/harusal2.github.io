@@ -46,7 +46,7 @@ for (const e of EVENTS) {
 }
 /* 연수지 데이터(trips.js)의 한국어 칸도 같은 규칙 (pair 는 짝 맞추기용 일본어, title 은 공식 제목) */
 for (const t of RAW) {
-  for (const f of ['dest', 'date', 'syn', 'info', 'spoil']) { const w = jpLeft(t[f]); if (w) fail(t.id, `${f} 에 ${w}`); }
+  for (const f of ['dest', 'date', 'info']) { const w = jpLeft(t[f]); if (w) fail(t.id, `${f} 에 ${w}`); }
   for (const [pid, ko, , area, , note] of t.places) for (const [f, v] of [['이름', ko], ['지역', area], ['메모', note]]) { const w = jpLeft(v); if (w) fail(pid, `${f} 에 ${w}`); }
 }
 for (const id of Object.keys(E)) if (!seen.has(id)) fail(id, 'events.ja.js 에만 있음 (events.js 에 없음)');

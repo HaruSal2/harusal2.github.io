@@ -37,15 +37,18 @@ export const tripsOf=cid=>{
   const all=TRIPS.filter(t=>t.cls.includes(cid));
   const ts=all.filter(shownTrip).map(t=>({...t,places:t.places.filter(shownPlace).concat(st.S.custom.filter(p=>p.cls===cid&&p.trip===t.id).map(p=>({...p,mine:true})))}));
   const loose=st.S.custom.filter(p=>p.cls===cid&&!all.some(t=>t.id===p.trip)).map(p=>({...p,mine:true}));   // 뺀 연수지에 붙인 장소는 같이 빠진다
-  if(loose.length)ts.push({id:'mine-'+cid,cls:[cid],kind:'mine',dest:t('내가 추가한 장소','自分で追加した場所'),title:'',date:'',syn:'',mq:'',places:loose});
+  if(loose.length)ts.push({id:'mine-'+cid,cls:[cid],kind:'mine',dest:t('내가 추가한 장소','自分で追加した場所'),title:'',date:'',mq:'',places:loose});
   const sp=st.SPOTS.filter(p=>p.cls===cid).map(p=>({...p,trip:'spot-'+cid}));
-  if(sp.length)ts.push({id:'spot-'+cid,cls:[cid],kind:'spot',dest:t('제보로 추가된 장소','投稿から追加された場所'),title:'',date:'',syn:'',mq:'',info:t('연수지 제보함에서 관리자가 승인한 장소예요.','研修地の投稿箱から、管理者が承認した場所です。'),places:sp});
+  if(sp.length)ts.push({id:'spot-'+cid,cls:[cid],kind:'spot',dest:t('제보로 추가된 장소','投稿から追加された場所'),title:'',date:'',mq:'',info:t('연수지 제보함에서 관리자가 승인한 장소예요.','研修地の投稿箱から、管理者が承認した場所です。'),places:sp});
   return ts;
 };
 export const uniq=ps=>[...new Map(ps.map(p=>[p.id,p])).values()];
 export const allPlaces=cid=>uniq(tripsOf(cid).flatMap(t=>t.places));
 export const every=()=>uniq(CLS.flatMap(c=>allPlaces(c.id)).concat(TRIPS.filter(t=>!t.cls.length&&shownTrip(t)).flatMap(t=>t.places.filter(shownPlace))));
 export const cnt=ps=>ps.filter(p=>st.S.visits[p.id]).length;
+/* 반이 다른 둘이 간 페어 연수 장소는 두 반 목록에 다 들어 있다. 반 카드(+요코하마·기타)를 더한 수(sum)와 겹친 곳을 한 번만 센 전체(n)가 달라지는 까닭을 적으려고 센다 */
+export const overlap=()=>{const seen=new Map();let sum=0;CLS.forEach(c=>{const ps=allPlaces(c.id);sum+=ps.length;ps.forEach(p=>seen.set(p.id,(seen.get(p.id)||0)+1))});
+  return {shared:[...seen.values()].filter(v=>v>1).length,sum,n:every().length}};
 /* 방문 기록을 최근 날짜부터: [[장소, 연수지], 방문 기록, 장소 id]. 방문 타임라인 화면과 타임라인 이미지가 같이 쓴다 */
 export function visitRows(){
   const idx=new Map();TRIPS.forEach(r=>r.places.forEach(p=>idx.set(p.id,[p,r])));st.S.custom.forEach(p=>idx.set(p.id,[{...p,mine:true},TRIPS.find(r=>r.id===p.trip)||{dest:t('내가 추가','自分で追加'),cls:[p.cls],id:''}]));

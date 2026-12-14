@@ -2,7 +2,7 @@
 import {$} from '../../core/dom.js';
 import {JA,t as L} from '../../core/i18n.js';
 import {CLS,COL,CO,CT} from '../../data/classes.js';
-import {allPlaces,cnt,every,hideLabel,today,tripsOf} from './model.js';
+import {allPlaces,cnt,every,hideLabel,overlap,today,tripsOf} from './model.js';
 import {TILT} from './stamps.js';
 import {STY,st} from './state.js';
 import {openDlg,saveHint,saveLink} from './ui.js';
@@ -80,6 +80,9 @@ export async function makeCard(style){
   /* 목록에서 빼기를 켰으면 무엇을 빼고 센 숫자인지 날짜 오른쪽에 적는다 (보는 사람이 전체 개수로 오해하지 않게). 자리가 모자라면 글자를 줄인다 */
   const hl=hideLabel();if(hl){const dw=g.measureText(day).width;let fs=30;g.font='600 '+fs+'px SUIT'+JF;while(fs>20&&72+dw+40+g.measureText(hl).width>W-72){fs-=2;g.font='600 '+fs+'px SUIT'+JF}g.textAlign='right';g.fillText(hl,W-72,196);g.textAlign='left'}
   drawGauge(g,d,ev.length,ink,mute);
+  /* 반이 다른 둘이 간 페어 연수 장소는 두 반 칸에 다 들어가서 반 칸을 더하면 전체보다 많다. 전체 숫자 밑에 한 줄로 적어 둔다 */
+  const o=overlap();if(o.shared){g.textAlign='left';g.fillStyle=mute;let fs=26;const tx=318,s=L(`반이 다른 둘이 간 페어 연수 장소 ${o.shared}곳은 전체에서 한 번만 셌어요`,`班をまたぐペア研修の場所${o.shared}か所は、全体では1回だけ数えています`);
+    g.font='500 '+fs+'px SUIT'+JF;while(fs>18&&tx+g.measureText(s).width>W-72){fs-=1;g.font='500 '+fs+'px SUIT'+JF}g.fillText(s,tx,474)}
   CLS.slice(0,4).forEach((c,i)=>drawStamp(g,STY.includes(style)?style:'ticket',c,72+(i%2)*496,488+Math.floor(i/2)*376,440,330,bg));
   const hp=allPlaces('hama');g.textAlign='left';g.fillStyle=ink;g.font='500 34px SUIT'+JF;g.fillText(L('요코하마·기타 성지 ','横浜・その他の聖地 ')+cnt(hp)+' / '+hp.length,72,1290);
   g.textAlign='right';g.fillStyle=mute;g.font='500 26px SUIT'+JF;g.fillText(L('팬이 만든 비공식 사이트','ファンが作った非公式サイト'),W-72,1290);   // 공식 이미지로 오해받지 않게

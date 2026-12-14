@@ -26,6 +26,7 @@ a{color:inherit}
 .acct img{width:32px;height:32px;border-radius:50%}
 .total small{font:500 14px SUIT,sans-serif;color:var(--mute);margin-left:6px}
 .stamps{padding-top:28px;padding-bottom:44px}
+.dupnote{margin:14px 0 0;font-size:13px;line-height:1.55;max-width:760px}
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
 .prefs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px 24px;margin-bottom:24px}
 .sty{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
