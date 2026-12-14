@@ -44,8 +44,19 @@ export function tripHtml(t,list,skipEmpty){
     ${t.pair?`<p class="meta">${L('페어','ペア')} <span${JA?' class="jp"':''}>${esc(t.pair.split(' · ').map(nameOf).join(' · '))}</span></p>`:''}
     ${t.info?`<p class="meta">${esc(t.info)}</p>`:''}
     ${t.guess?`<p class="warn">${esc(t.guess)}</p>`:''}
+    ${cardsHtml(t)}
     ${evs.length?`<p class="rel">${L('관련 오프라인 행사','関連リアルイベント')}: ${evs.map(e=>`<a href="#events" data-ev="${esc(e.id)}">${esc(evName(e))}</a> (${ST[evState(e)]})`).join(', ')}</p>`:''}
   </header>${body}</section>`;
+}
+
+/* 이벤트 종류와 카드 주인 (trips.js 의 cards). 반 이벤트는 보상·리크루트 카드, 페어 연수는 SR 둘·R 둘 */
+const nm=a=>a.map(x=>esc(nameOf(x))).join(JA?'、':', ');
+const rare=(r,a)=>a.length?`<span class="rr">${r}</span> ${nm(a)}`:'';
+const cardRow=(lab,[ssr,sr,...rs])=>`<span class="cl"><b>${lab}</b> ${[rare('SSR',[ssr]),rare('SR',[sr]),rare('R',rs)].filter(Boolean).join(' · ')}</span>`;
+function cardsHtml(t){
+  const c=t.cards;if(!c)return '';
+  if(c.pair)return `<p class="cards"><span class="tag t-evk">${L('페어 연수 이벤트','ペア研修イベント')}</span> ${rare('SR',c.pair.slice(0,2))} · ${rare('R',c.pair.slice(2))}</p>`;
+  return `<p class="cards"><span class="tag t-evk">${L('피처 이벤트(하코)','区長フィーチャーイベント（箱）')}</span>${cardRow(L('보상','報酬'),c.rew)}${cardRow(L('리크루트','リクルート'),c.rec)}</p>`;
 }
 
 /* 행사 이름: 한국어 화면은 한국어 이름(없으면 공식 이름), 일본어 화면은 공식 일본어 이름. 관리 편집은 한국어 화면에서만 */

@@ -110,6 +110,10 @@ a.tab{text-decoration:none}
 .meta{margin:6px 0 0;font-size:15px}
 .warn{font-size:14px;color:var(--ct);margin:6px 0 0}
 .rel{margin:8px 0 0;font-size:14px}
+.cards{margin:8px 0 0;font-size:14px;line-height:1.6}
+.cards .cl{display:block;padding-left:5.4em;text-indent:-5.4em}
+.cards .cl b{display:inline-block;min-width:5.1em;text-indent:0;color:var(--mute);font-weight:600}
+.cards .rr{font:700 12px/1 SUIT,sans-serif;color:var(--ct,var(--ink))}
 .rel a{font-weight:500}
 details{margin-top:6px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
@@ -131,6 +135,7 @@ ul.places{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .t-ep{background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--ink)}
 .t-tour{border:1px solid var(--ct);color:var(--ct)}
 .t-guess{border:1px dashed var(--mute);color:var(--mute)}
+.t-evk{border:1px solid var(--line);color:var(--ink);background:var(--card,transparent)}
 .t-gone{background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--ink)}   /* 지금 못 가는 곳: 폐관·폐점·휴관·철거 */
 .map{font-size:14px;font-weight:500;color:var(--ct);margin-left:4px;white-space:nowrap}
 .pl p{margin:4px 0 0;font-size:15px}
