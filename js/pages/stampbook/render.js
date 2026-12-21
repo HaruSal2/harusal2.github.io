@@ -2,7 +2,7 @@
 import {$,esc,safeUrl} from '../../core/dom.js';
 import {JA,t as L} from '../../core/i18n.js';
 import {CLS,CO,COL,CT,clsVars,nameOf} from '../../data/classes.js';
-import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,overlap,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
+import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
 import {P} from './pair.js';
 import {renderPair} from './pairview.js';
 import {stampHtml} from './stamps.js';
@@ -70,9 +70,6 @@ export function renderHead(){
   $('total').innerHTML=`${cnt(ev)} / ${ev.length}<small>${L('곳 방문','か所訪問')}</small>`;
   $('stamps').innerHTML=CLS.slice(0,4).map(x=>`<button class="stamp" style="${clsVars(x.id)}" data-cls="${x.id}" aria-current="${st.view==='class'&&x.id===st.cur}" aria-label="${L(`${x.ko} 장소 ${allPlaces(x.id).length}곳 중 ${cnt(allPlaces(x.id))}곳 방문`,`${x.ko} ${allPlaces(x.id).length}か所中 ${cnt(allPlaces(x.id))}か所訪問`)}">${stampHtml(x)}</button>`).join('');
   $('stamps').dataset.style=st.sty;
-  const o=overlap(),dn=$('dupNote');dn.hidden=!o.shared;
-  if(o.shared)dn.textContent=L(`반이 다른 둘이 같이 간 페어 연수 장소 ${o.shared}곳은 두 반 카드에 다 들어가 있어요. 그래서 반 카드와 요코하마·기타 성지 숫자를 모두 더하면 ${o.sum}곳이고, 위의 전체 숫자는 같은 곳을 한 번만 센 ${o.n}곳이에요.`,
-    `班の違う2人が一緒に行ったペア研修の場所${o.shared}か所は、両方の班のカードに入っています。そのため班のカードと横浜・その他の聖地の数を全部足すと${o.sum}か所、上の全体の数は同じ場所を1回だけ数えた${o.n}か所です。`);
   document.querySelectorAll('#sty [data-sty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===st.sty));
   document.querySelectorAll('#thm [data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===st.thm));
   document.querySelectorAll('#hide [data-hide]').forEach(b=>b.setAttribute('aria-pressed',!!st.hide[b.dataset.hide]));
