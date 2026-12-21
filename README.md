@@ -32,7 +32,7 @@ config.js                     Firebase 설정값과 관리자 계정 ID
 firestore.rules               Firestore 보안 규칙
 og.jpg                        링크 보낼 때 뜨는 썸네일 (1200×630, 한국어·일본어, 각 페이지 head 의 og:image)
 favicon.svg  favicon-32.png  apple-touch-icon.png   탭 아이콘(형광 연두 비행기), 홈 화면 아이콘
-fonts/xeno036.woff2           외계어 글꼴 (폰트 디자인 @18TRIP_036 제공). 누이카츠 외계 모드에서 외계어로 볼 때만 씀
+fonts/fixel036.woff2          외계어 글꼴 Fixel036 (폰트 디자인 @18TRIP_036 제공). 누이카츠 외계 모드에서 외계어로 볼 때만 씀
 
 css/
   base.css                    모든 페이지 공통: 색 토큰(라이트/다크), 기본 글꼴

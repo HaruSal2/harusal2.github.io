@@ -22,7 +22,7 @@ const TXT=()=>({title:document,h1:document.querySelector('.top h1'),lead:documen
 function loadOrbit(){
   if(document.getElementById('orbitFont'))return;
   const l=document.createElement('link');l.id='orbitFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Orbit&display=swap';document.head.appendChild(l);
-  document.fonts?.load('16px Xeno036').catch(()=>{});   // 워프하는 동안 외계어 글꼴도 미리 받아 둔다
+  document.fonts?.load('16px Fixel036').catch(()=>{});   // 워프하는 동안 외계어 글꼴도 미리 받아 둔다
 }
 
 /* page: 누이카츠 페이지가 넘겨주는 상태와 함수 {S, F(제보 폼), render, load, drawMap} */
