@@ -17,9 +17,11 @@ export function cardLab(g,x,y,full,txt,align,col,font){
   const t=L('순례 완료','巡礼完了'),w=g.measureText(t).width+32,lx=align==='left'?x:align==='right'?x-w:x-w/2;
   g.fillStyle='#c8ff46';rr(g,lx,y-34,w,46,23);g.fill();g.fillStyle=resolved('var(--lime-ink)');g.textAlign='left';g.fillText(t,lx+16,y);
 }
-/* 일본어 화면: 캔버스 글꼴 끝에 Noto Sans JP 를 붙이고(한국어 글꼴엔 일본어 글자가 없어서), 그릴 글자로 미리 받아 둔다 */
+/* 일본어 화면: 캔버스 글꼴 끝에 Noto Sans JP 를 붙인다(한국어 글꼴엔 일본어 글자가 없어서).
+   웹 글꼴은 글자 묶음별로 쪼개져 있어서, 카드에 그릴 글자를 SAMPLE 로 모두 미리 받아 둔다. 빠진 글자는 처음 그릴 때 다른 글꼴로 나온다. 카드 문구를 바꾸면 여기도 같이 고칠 것 */
 const JF=JA?',"Noto Sans JP"':'';
-const SAMPLE=()=>CLS.map(c=>c.ko+c.unit).join('')+'巡礼完了研修地か所これまでに押したスタンプ時点横浜・その他の聖地ファンが作った非公式サイト18TRIP0123456789/';
+const SAMPLE=()=>CLS.map(c=>c.ko+c.unit+c.jp).join('')+hideLabel()+L('18TRIP 스탬프북 기준순례 완료연수지곳지금까지 찍은 도장요코하마·기타 성지팬이 만든 비공식 사이트','18TRIP スタンプブック時点巡礼完了研修地か所これまでに押したスタンプ横浜・その他の聖地ファンが作った非公式サイト')+'0123456789/%. ·';
+const FONTS=['72px "Do Hyeon"','500 34px SUIT','600 30px SUIT','700 28px SUIT'].map(f=>f+JF).concat('700 28px "Noto Sans JP"');
 /* 카드 배치: 양옆 여백 m, 도장 한 칸 w×h, 위아래 칸 사이 gap, 첫 칸 위치 top. 좌우 칸은 양옆 여백에 붙여서 가운데가 빈다 */
 const LAY={m:84,w:416,h:300,gap:60,top:538};
 /* 도장 모양별 카드 그림 (Strategy). 화면 쪽 짝은 stamps.js 의 STAMP_HTML */
@@ -72,7 +74,7 @@ function drawGauge(g,d,n,ink,mute){
   g.restore();
 }
 export async function makeCard(style){
-  try{await Promise.all(['72px "Do Hyeon"'+JF,'500 34px SUIT'+JF,'700 28px SUIT'+JF,'700 28px "Noto Sans JP"'].map(f=>document.fonts.load(f,JA?SAMPLE():'가朝')));await document.fonts.ready}catch(e){}
+  try{await Promise.all(FONTS.map(f=>document.fonts.load(f,SAMPLE())));await document.fonts.ready}catch(e){}
   const W=1080,H=1350,M=LAY.m,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const bg=resolved('var(--bg)'),ink=resolved('var(--ink)'),mute=resolved('var(--mute)');
   g.fillStyle=bg;g.fillRect(0,0,W,H);
