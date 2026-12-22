@@ -26,6 +26,8 @@
 
 **배포:** 작업은 비공개 원본 저장소 `HaruSal2/stampbook-src` 에서 하고, 그 main 에 올리면 `.github/workflows/publish.yml` 이 공개 사이트 저장소 `HaruSal2/harusal2.github.io` 의 main 으로 복사합니다. 복사 직전에 `tools/stamp.mjs` 가 파일 주소에 버전(`?v=커밋`)을 붙여서, 업데이트 직후 브라우저에 남은 옛 파일과 섞이지 않게 합니다(원본 파일에는 붙이지 않음). 복사에는 HaruSal2 의 토큰 `PUBLISH_TOKEN` 을 씁니다. 공개 저장소의 GitHub Pages 가 그걸 https://harusal2.github.io/ 로 내보냅니다. 공개 저장소에 직접 올리지 않습니다. 토큰이 만료되면 HaruSal2 계정에서 새로 만들어 원본 저장소의 Actions 비밀값을 바꿉니다.
 
+`log/` 는 스탬프북과 상관없는 별도 페이지(로그 책장)입니다. 스탬프북 코드와 서로 쓰지 않으며, 설명은 `log/README.md` 에 있습니다.
+
 ```
 index.html  nuikatsu.html  board.html  spots.html  references.html   페이지(마크업만)
 config.js                     Firebase 설정값과 관리자 계정 ID

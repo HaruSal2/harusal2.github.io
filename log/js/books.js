@@ -4,7 +4,7 @@ import { esc, uid, hash, isGray, safeImg, ls } from './util.js';
 
 const SPEAKER = ['#c2452d', '#1c6ea4', '#a06a00', '#8d2f73', '#00836f', '#5a55b8', '#a8324e', '#5c7d14', '#855a34', '#33617d'];
 export const nameOf = c => c.a || c.n;
-export const short = n => (n.replace(/\(.*?\)/g, '').trim() || n).split(' ').pop().slice(0, 2); // 무라쿠모 텐 → 텐
+export const short = n => (n.replace(/\(.*?\)/g, '').trim() || n).split(' ').pop().slice(0, 2); // 성과 이름이 있으면 이름만
 
 export function excerpt(b) {
   let s = '';
