@@ -55,10 +55,11 @@ function layout(g,rows,group){
 }
 
 export async function drawTimeline(rows,opt={}){
-  /* 일본어 화면은 그릴 글자로 글꼴을 받아 둔다 (Noto Sans JP 는 글자 묶음별로 나눠 받으므로) */
-  const sample=JA?[opt.kicker,opt.title,opt.summary,'訪問タイムライン18TRIPスタンプブックか所訪問時点初訪問最終訪問日付なし年月ほかの画像に入りきりませんでしたファンが作った非公式サイト0123456789',
-    ...rows.flatMap(([[p,t],v])=>[p.ko,p.jp,t.dest,t.kind?KIND[t.kind]:'',...(v.lines||[v.m||'']),(opt.group||month)(v)])].join('').slice(0,6000):'가朝A1';
-  try{await Promise.all(Object.values(F).map(f=>document.fonts.load(f,sample)));await document.fonts.ready}catch(e){}
+  /* 웹 글꼴은 글자 묶음별로 쪼개져 있어서, 그릴 글자를 모두 미리 받아 둔다. 빠진 글자는 처음 그릴 때 다른 글꼴로 나온다. 이미지 문구를 바꾸면 여기도 같이 고칠 것 */
+  const words=tr('18TRIP 스탬프북방문 타임라인곳 방문 기준첫 방문마지막 방문날짜 없음년월그 밖에곳은 이미지에 다 들어가지 않았어요팬이 만든 비공식 사이트','18TRIP スタンプブック訪問タイムラインか所訪問時点初訪問最終訪問日付なし年月ほかの画像に入りきりませんでした。ファンが作った非公式サイト');
+  const sample=[...new Set([words,'0123456789.-/·・…— harusal2.github.io',opt.kicker,opt.title,opt.summary,
+    ...rows.flatMap(([[p,t],v])=>[p.ko,p.jp,t.dest,t.kind?KIND[t.kind]:'',...(v.lines||[v.m||'']),(opt.group||month)(v)])].join(''))].join('');
+  try{await Promise.all([...Object.values(F),'700 30px SUIT'+JF].map(f=>document.fonts.load(f,sample)));await document.fonts.ready}catch(e){}
   const m=document.createElement('canvas').getContext('2d');
   const {items,end,cut}=layout(m,rows,opt.group||month);
   const H=end+(cut?60:0)+140,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
