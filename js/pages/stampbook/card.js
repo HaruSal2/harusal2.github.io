@@ -20,11 +20,13 @@ export function cardLab(g,x,y,full,txt,align,col,font){
 /* 일본어 화면: 캔버스 글꼴 끝에 Noto Sans JP 를 붙이고(한국어 글꼴엔 일본어 글자가 없어서), 그릴 글자로 미리 받아 둔다 */
 const JF=JA?',"Noto Sans JP"':'';
 const SAMPLE=()=>CLS.map(c=>c.ko+c.unit).join('')+'巡礼完了研修地か所これまでに押したスタンプ時点横浜・その他の聖地ファンが作った非公式サイト18TRIP0123456789/';
+/* 카드 배치: 양옆 여백 m, 도장 한 칸 w×h, 위아래 칸 사이 gap, 첫 칸 위치 top. 좌우 칸은 양옆 여백에 붙여서 가운데가 빈다 */
+const LAY={m:84,w:416,h:300,gap:60,top:538};
 /* 도장 모양별 카드 그림 (Strategy). 화면 쪽 짝은 stamps.js 의 STAMP_HTML */
 const STAMP_DRAW={
-  passport(g,c,{y,w,h,k,full,ct:col,lab,cx}){   // 여권 도장은 잉크라 글자용 진한 색(ct)으로
-    const deg=parseFloat(TILT[c.id])||0,bw=w-60,bh=h-70;
-    g.translate(cx,y+h/2);g.rotate(deg*Math.PI/180);if(!k)g.globalAlpha=.65;
+  passport(g,c,{y,w,h,k,full,ct:col,lab,cx}){   // 여권 도장은 잉크라 글자용 진한 색(ct)으로. 440×330 칸 기준으로 그리고 칸 크기에 맞춰 통째로 줄인다
+    const deg=parseFloat(TILT[c.id])||0,bw=380,bh=260,z=Math.min(w/440,h/330);
+    g.translate(cx,y+h/2);g.scale(z,z);g.rotate(deg*Math.PI/180);if(!k)g.globalAlpha=.65;
     g.strokeStyle=col;g.lineWidth=6;rr(g,-bw/2,-bh/2,bw,bh,24);g.stroke();g.lineWidth=2;rr(g,-bw/2-10,-bh/2-10,bw+20,bh+20,32);g.stroke();
     g.fillStyle=col;g.textAlign='center';g.font='700 28px SUIT'+JF;const ut=JA?c.unit:c.unit+' · ',cj=JA?'':c.jp;const jw=(g.font='700 28px "Noto Sans JP"',g.measureText(cj).width);g.font='700 28px SUIT'+JF;const uw=g.measureText(ut).width;
     g.textAlign='left';g.fillText(ut,-(uw+jw)/2,-bh/2+56);g.font='700 28px "Noto Sans JP"';g.fillText(cj,-(uw+jw)/2+uw,-bh/2+56);
@@ -33,16 +35,16 @@ const STAMP_DRAW={
     cardLab(g,0,bh/2-34,full,lab,'center',col,'700 32px SUIT'+JF);
   },
   ticket(g,c,{x,y,w,h,bgc,n,k,full,tn,col,ink,mute,co:on,tint,soft,trk,lab}){
-    const top=84,r=28,body=y+top;
+    const top=76,r=28,body=y+top;
     g.fillStyle=tint;rr(g,x,y,w,h,r);g.fill();
     g.save();rr(g,x,y,w,h,r);g.clip();g.fillStyle=col;g.fillRect(x,y,w,top);g.restore();
-    g.fillStyle=on;g.font='700 30px SUIT'+JF;g.textAlign='left';g.fillText(c.unit,x+28,y+54);g.font='700 30px "Noto Sans JP"';g.textAlign='right';if(!JA)g.fillText(c.jp,x+w-28,y+54);
+    g.fillStyle=on;g.font='700 30px SUIT'+JF;g.textAlign='left';g.fillText(c.unit,x+28,y+49);g.font='700 30px "Noto Sans JP"';g.textAlign='right';if(!JA)g.fillText(c.jp,x+w-28,y+49);
     g.strokeStyle=soft;g.lineWidth=3;g.setLineDash([12,8]);g.beginPath();g.moveTo(x+22,body);g.lineTo(x+w-22,body);g.stroke();g.setLineDash([]);
     g.fillStyle=bgc;g.beginPath();g.arc(x,body,16,0,7);g.arc(x+w,body,16,0,7);g.fill();
-    g.fillStyle=ink;g.textAlign='left';g.font='88px "Do Hyeon"'+JF;g.fillText(c.ko,x+28,body+116);
-    const by=body+152,bwid=w-56;g.fillStyle=trk;rr(g,x+28,by,bwid,12,6);g.fill();if(k){g.fillStyle=col;rr(g,x+28,by,Math.max(12,bwid*k/n),12,6);g.fill()}
-    cardLab(g,x+28,by+58,full,lab,'left',mute,'500 28px SUIT'+JF);
-    g.fillStyle=mute;g.font='500 28px SUIT'+JF;g.textAlign='right';g.fillText(L('연수지 '+tn+'곳','研修地 '+tn+'か所'),x+w-28,by+58);
+    g.fillStyle=ink;g.textAlign='left';g.font='82px "Do Hyeon"'+JF;g.fillText(c.ko,x+28,body+106);
+    const by=body+136,bwid=w-56;g.fillStyle=trk;rr(g,x+28,by,bwid,12,6);g.fill();if(k){g.fillStyle=col;rr(g,x+28,by,Math.max(12,bwid*k/n),12,6);g.fill()}
+    cardLab(g,x+28,by+56,full,lab,'left',mute,'500 28px SUIT'+JF);
+    g.fillStyle=mute;g.font='500 28px SUIT'+JF;g.textAlign='right';g.fillText(L('연수지 '+tn+'곳','研修地 '+tn+'か所'),x+w-28,by+56);
   },
 };
 export function drawStamp(g,style,c,x,y,w,h,bgc){
@@ -57,32 +59,32 @@ export function drawStamp(g,style,c,x,y,w,h,bgc){
 /* 카드 위쪽 요약: 왼쪽 원형 게이지에 달성률, 오른쪽에 '지금까지 찍은 도장 N / 전체곳' */
 function drawGauge(g,d,n,ink,mute){
   const pct=d>=n?100:d?Math.min(99,Math.max(1,Math.round(d/n*100))):0;   // 하나라도 찍었으면 1%부터, 다 찍기 전엔 99%까지
-  const x=168,y=366,r=86,tx=x+r+64;
+  const r=86,x=LAY.m+r+14,y=388,tx=x+r+64;
   g.save();
   g.lineCap='round';g.lineWidth=28;
   g.strokeStyle=resolved('color-mix(in srgb,#c8ff46 28%,var(--line))');g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke();
   if(d){g.strokeStyle='#c8ff46';g.beginPath();g.arc(x,y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,d/n));g.stroke()}
   g.textAlign='center';g.fillStyle=ink;g.font=(pct===100?'50px':'60px')+' "Do Hyeon"';g.fillText(pct+'%',x,y+(pct===100?17:20));
-  g.textAlign='left';g.fillStyle=mute;g.font='500 32px SUIT'+JF;g.fillText(L('지금까지 찍은 도장','これまでに押したスタンプ'),tx,318);
-  g.fillStyle=ink;g.font='124px "Do Hyeon"'+JF;g.fillText(String(d),tx,432);
+  g.textAlign='left';g.fillStyle=mute;g.font='500 32px SUIT'+JF;g.fillText(L('지금까지 찍은 도장','これまでに押したスタンプ'),tx,y-48);
+  g.fillStyle=ink;g.font='124px "Do Hyeon"'+JF;g.fillText(String(d),tx,y+66);
   const w=g.measureText(String(d)).width;
-  g.fillStyle=mute;g.font='60px "Do Hyeon"'+JF;g.fillText(L('/ '+n+'곳','/ '+n+'か所'),tx+w+16,432);
+  g.fillStyle=mute;g.font='60px "Do Hyeon"'+JF;g.fillText(L('/ '+n+'곳','/ '+n+'か所'),tx+w+16,y+66);
   g.restore();
 }
 export async function makeCard(style){
   try{await Promise.all(['72px "Do Hyeon"'+JF,'500 34px SUIT'+JF,'700 28px SUIT'+JF,'700 28px "Noto Sans JP"'].map(f=>document.fonts.load(f,JA?SAMPLE():'가朝')));await document.fonts.ready}catch(e){}
-  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const W=1080,H=1350,M=LAY.m,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const bg=resolved('var(--bg)'),ink=resolved('var(--ink)'),mute=resolved('var(--mute)');
   g.fillStyle=bg;g.fillRect(0,0,W,H);
-  g.fillStyle='#c8ff46';g.fillRect(0,0,W,236);g.fillStyle=resolved('var(--lime-ink)');g.font='72px "Do Hyeon"'+JF;g.fillText(L('18TRIP 스탬프북','18TRIP スタンプブック'),72,140);
+  g.fillStyle='#c8ff46';g.fillRect(0,0,W,236);g.fillStyle=resolved('var(--lime-ink)');g.font='72px "Do Hyeon"'+JF;g.fillText(L('18TRIP 스탬프북','18TRIP スタンプブック'),M,140);
   const ev=every(),d=cnt(ev);
-  g.font='500 34px SUIT'+JF;g.fillStyle='#3b4626';const day=today().replace(/-/g,'.')+L(' 기준',' 時点');g.fillText(day,72,196);
+  g.font='500 34px SUIT'+JF;g.fillStyle='#3b4626';const day=today().replace(/-/g,'.')+L(' 기준',' 時点');g.fillText(day,M,196);
   /* 목록에서 빼기를 켰으면 무엇을 빼고 센 숫자인지 날짜 오른쪽에 적는다 (보는 사람이 전체 개수로 오해하지 않게). 자리가 모자라면 글자를 줄인다 */
-  const hl=hideLabel();if(hl){const dw=g.measureText(day).width;let fs=30;g.font='600 '+fs+'px SUIT'+JF;while(fs>20&&72+dw+40+g.measureText(hl).width>W-72){fs-=2;g.font='600 '+fs+'px SUIT'+JF}g.textAlign='right';g.fillText(hl,W-72,196);g.textAlign='left'}
+  const hl=hideLabel();if(hl){const dw=g.measureText(day).width;let fs=30;g.font='600 '+fs+'px SUIT'+JF;while(fs>20&&M+dw+40+g.measureText(hl).width>W-M){fs-=2;g.font='600 '+fs+'px SUIT'+JF}g.textAlign='right';g.fillText(hl,W-M,196);g.textAlign='left'}
   drawGauge(g,d,ev.length,ink,mute);
-  CLS.slice(0,4).forEach((c,i)=>drawStamp(g,STY.includes(style)?style:'ticket',c,72+(i%2)*496,488+Math.floor(i/2)*376,440,330,bg));
-  const hp=allPlaces('hama');g.textAlign='left';g.fillStyle=ink;g.font='500 34px SUIT'+JF;g.fillText(L('요코하마·기타 성지 ','横浜・その他の聖地 ')+cnt(hp)+' / '+hp.length,72,1290);
-  g.textAlign='right';g.fillStyle=mute;g.font='500 26px SUIT'+JF;g.fillText(L('팬이 만든 비공식 사이트','ファンが作った非公式サイト'),W-72,1290);   // 공식 이미지로 오해받지 않게
+  CLS.slice(0,4).forEach((c,i)=>drawStamp(g,STY.includes(style)?style:'ticket',c,LAY.m+(i%2)*(W-2*LAY.m-LAY.w),LAY.top+Math.floor(i/2)*(LAY.h+LAY.gap),LAY.w,LAY.h,bg));
+  const hp=allPlaces('hama');g.textAlign='left';g.fillStyle=ink;g.font='500 34px SUIT'+JF;g.fillText(L('요코하마·기타 성지 ','横浜・その他の聖地 ')+cnt(hp)+' / '+hp.length,M,1290);
+  g.textAlign='right';g.fillStyle=mute;g.font='500 26px SUIT'+JF;g.fillText(L('팬이 만든 비공식 사이트','ファンが作った非公式サイト'),W-M,1290);   // 공식 이미지로 오해받지 않게
   return cv;
 }
 /* 반이 다른 둘이 간 페어 연수 장소는 두 반 칸에 다 들어가서 반 칸을 더하면 전체보다 많다. 카드 이미지엔 넣지 않고 창의 도장 모양 밑에 적는다 */
