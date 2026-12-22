@@ -69,7 +69,10 @@ export async function drawTimeline(rows,opt={}){
   g.fillStyle=lime;g.fillRect(0,0,W,252);
   const VIS=tr('곳 방문','か所訪問');g.font='500 32px SUIT'+JF;const uw=g.measureText(VIS).width;g.font='100px "Do Hyeon"'+JF;const nw=g.measureText(String(rows.length)).width;
   g.textAlign='left';g.fillStyle=limeInk;g.font='700 30px SUIT'+JF;g.fillText(fit(g,opt.kicker||tr('18TRIP 스탬프북','18TRIP スタンプブック'),R-L-260),L,96);
-  g.font='84px "Do Hyeon"'+JF;g.fillText(fit(g,opt.title||tr('방문 타임라인','訪問タイムライン'),R-L-uw-nw-48),L,190);   // 긴 방 이름은 오른쪽 숫자에 닿기 전에 자른다
+  /* 제목이 오른쪽 숫자에 닿으면 글자를 60px 까지 줄이고, 그래도 넘치는 긴 방 이름만 끝을 자른다 */
+  const title=opt.title||tr('방문 타임라인','訪問タイムライン'),tw=R-L-uw-nw-48;let ts=84;
+  const tf=()=>{g.font=ts+'px "Do Hyeon"'+JF};tf();while(ts>60&&g.measureText(title).width>tw){ts-=2;tf()}
+  g.fillText(fit(g,title,tw),L,190);
   g.textAlign='right';g.font='500 26px SUIT'+JF;g.fillStyle='#3b4626';g.fillText(today().replace(/-/g,'.')+tr(' 기준',' 時点'),R,96);
   g.fillStyle=limeInk;g.font='500 32px SUIT'+JF;g.fillText(VIS,R,190);
   g.font='100px "Do Hyeon"'+JF;g.fillText(String(rows.length),R-uw-12,190);
