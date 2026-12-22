@@ -1,4 +1,5 @@
-# 이 저장소(비공개 원본)의 main 을 공개 사이트 저장소 HaruSal2/harusal2.github.io 의 main 으로 그대로 복사한다.
+# 이 저장소(비공개 원본)의 main 을 공개 사이트 저장소 HaruSal2/harusal2.github.io 의 main 으로 복사한다.
+# 복사하기 직전에 tools/stamp.mjs 로 파일 주소에 버전(?v=커밋)을 붙인 커밋을 하나 얹는다. 원본에는 남지 않는다.
 # 공개 저장소의 GitHub Pages 가 그걸 받아 https://harusal2.github.io/ 로 배포한다.
 # PUBLISH_TOKEN: HaruSal2 계정의 fine-grained 토큰 (harusal2.github.io 하나만, Contents·Workflows 읽기/쓰기)
 # 공개 저장소에도 이 파일이 같이 복사되지만, 거기서는 아래 if 때문에 아무것도 하지 않는다.
@@ -21,6 +22,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: 파일 주소에 버전 표시 붙이기
+        run: |
+          V=$(git rev-parse --short=8 HEAD)
+          node tools/stamp.mjs "$V"
+          git -c user.name=HaruSal2 -c user.email="$(git log -1 --author=HaruSal2 --format=%ae)" commit -qam "배포: 파일 주소에 버전 표시 ($V)"
       - name: 공개 사이트 저장소로 복사
         env:
           TOKEN: ${{ secrets.PUBLISH_TOKEN }}
