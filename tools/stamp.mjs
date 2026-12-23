@@ -7,28 +7,24 @@ import {join} from 'node:path';
 const [ver, root = '.'] = process.argv.slice(2);
 if (!/^[0-9a-z]{4,40}$/.test(ver || '')) { console.error('버전이 없거나 이상합니다:', ver); process.exit(1); }
 const Q = `?v=${ver}`;
-// 버전을 붙일 사이트들과, 적어도 이만큼은 붙어야 한다는 수. 스탬프북(.)과 TRPG 책장(log)은 서로 다른 페이지 묶음이다
-const SITES = [['.', 50], ['log', 40]];
+const ls = (d, ext) => readdirSync(join(root, d), {recursive: true}).filter(f => f.endsWith(ext)).map(f => join(d, f));
+const html = readdirSync(root).filter(f => f.endsWith('.html'));
+const js = ls('js', '.js'), css = ls('css', '.css');
 
 const HTML = /((?:src|href)=")((?!https?:|\/\/)[^"?#]+\.(?:js|css))(")/g;
 const JS = /((?:\bfrom\s*|\bimport\s*\(?\s*)['"])(\.{1,2}\/[^'"?]+\.js)(['"])/g;
 const CSS = /(url\(['"]?)(\.{1,2}\/[^'")?]+)(['"]?\))/g;
-function stamp(site, least) {
-  const dir = join(root, site), ls = (d, ext) => readdirSync(join(dir, d), {recursive: true}).filter(f => f.endsWith(ext)).map(f => join(d, f));
-  const html = readdirSync(dir).filter(f => f.endsWith('.html')), js = ls('js', '.js'), css = ls('css', '.css');
-  let n = 0;
-  const run = (files, re) => { for (const f of files) {
-    const p = join(dir, f), a = readFileSync(p, 'utf8');
-    const b = a.replace(re, (m, x, u, y) => { n++; return x + u + Q + y; });
-    if (b !== a) writeFileSync(p, b);
-  } };
-  run(html, HTML); run(js, JS); run(css, CSS);
+let n = 0;
+const run = (files, re) => { for (const f of files) {
+  const p = join(root, f), a = readFileSync(p, 'utf8');
+  const b = a.replace(re, (m, x, u, y) => { n++; return x + u + Q + y; });
+  if (b !== a) writeFileSync(p, b);
+} };
+run(html, HTML); run(js, JS); run(css, CSS);
 
-  // 하나라도 빠지면 같은 파일이 두 번 불려서 화면이 깨지므로, 남은 게 있으면 배포를 멈춘다
-  const left = [];
-  for (const f of html) for (const m of readFileSync(join(dir, f), 'utf8').matchAll(HTML)) left.push(`${f}: ${m[2]}`);
-  for (const f of js) for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/['"`](\.{1,2}\/[^'"`]*\.js)['"`]/g)) left.push(`${f}: ${m[1]}`);
-  if (left.length || n < least) { console.error(`${site}: 버전 표시가 빠진 곳 (붙인 수 ${n}):`, left); process.exit(1); }
-  console.log(`${site}: 버전 ${ver} ${n}곳에 붙임`);
-}
-for (const [site, least] of SITES) stamp(site, least);
+// 하나라도 빠지면 같은 파일이 두 번 불려서 화면이 깨지므로, 남은 게 있으면 배포를 멈춘다
+const left = [];
+for (const f of html) for (const m of readFileSync(join(root, f), 'utf8').matchAll(HTML)) left.push(`${f}: ${m[2]}`);
+for (const f of js) for (const m of readFileSync(join(root, f), 'utf8').matchAll(/['"`](\.{1,2}\/[^'"`]*\.js)['"`]/g)) left.push(`${f}: ${m[1]}`);
+if (left.length || n < 50) { console.error(`버전 표시가 빠진 곳 (붙인 수 ${n}):`, left); process.exit(1); }
+console.log(`버전 ${ver}: ${n}곳에 붙임`);
