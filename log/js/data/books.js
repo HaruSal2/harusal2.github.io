@@ -1,6 +1,6 @@
 // 책 한 권의 정보(meta) 만들기, 표지, 견본
-import { parseLog, isNar, txt, Book } from './parser.js';
-import { esc, uid, hash, isGray, safeImg, ls } from './util.js';
+import { parseLog, isNar, txt, Book } from '../core/parser.js';
+import { esc, uid, hash, isGray, safeImg, ls } from '../core/util.js';
 
 const SPEAKER = ['#c2452d', '#1c6ea4', '#a06a00', '#8d2f73', '#00836f', '#5a55b8', '#a8324e', '#5c7d14', '#855a34', '#33617d'];
 export const nameOf = c => c.a || c.n;
@@ -38,6 +38,7 @@ export const LAYOUT = ['사진과 제목', '세로 제목', '본문과 제목', 
 export const autoCover = h => ({ l: h % 6, p: (h >>> 3) % 8, ph: (h >>> 6) % 6 + 1 });
 export const photo = m => safeImg(m.cover) || `img/${m.cv?.ph || 1}.jpg`;
 const cast = m => m.chars.filter(c => c.r !== 'nar').sort((a, b) => b.cnt - a.cnt).map(nameOf);
+export const longestWord = t => Math.max(...t.split(/\s+/).map(w => w.length));
 export const castText = (m, n = 3) => { const a = cast(m); return a.slice(0, n).join(', ') + (a.length > n ? ` 외 ${a.length - n}명` : ''); };
 
 export function cover(m) {

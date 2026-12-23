@@ -1,19 +1,59 @@
-# 로그 책장
+# TRPG 책장
 
-TRPG 로그(코코포리아, Roll20, 그 밖의 HTML·TXT)를 모아 읽는 정적 사이트. 빌드 과정이 없다.
-로그는 보는 사람 브라우저의 IndexedDB(`log-shelf`)에만 저장되고 서버로 보내지 않는다. **실제 로그 파일을 이 폴더에 넣지 않는다.**
+TRPG 로그(코코포리아, Roll20, 그 밖의 HTML·TXT)를 모아 읽고, 비밀번호를 건 링크로 나누는 페이지입니다. https://harusal2.github.io/log/
+빌드 과정 없이 브라우저가 바로 읽는 ES 모듈입니다. 스탬프북과는 `config.js`(Firebase 설정)와 `firestore.rules` 의 `logshare` 만 같이 씁니다.
+
+- 로그는 보는 사람 브라우저의 IndexedDB(`log-shelf`)에만 저장됩니다. **실제 로그 파일을 이 저장소에 넣지 않습니다.**
+- 공유 링크를 만들 때만, 브라우저에서 비밀번호로 잠근 암호문을 Firestore 에 올립니다(관리자 계정만).
+
+## 구조
+
+위에서 아래로만 부릅니다. 아래층은 위층을 모릅니다.
 
 ```
-index.html        화면 틀, 글꼴, 파일 버전(importmap)
-js/parser.js      로그 파일 → 줄 목록. 새 로그 모양이 안 읽히면 여기
-js/books.js       책 정보, 표지 짜임·잉크 색, 견본 로그
-js/store.js       저장소, 보기 설정
-js/library.js     책장 (디자인 a~d 의 목록 모양)
-js/reader.js      읽는 화면 (a 쪽 넘기기 / b·c·d 흘려 읽기)
-js/panels.js      옆 판, 넣기·책 정보·디자인 고르기 창
-js/app.js         주소(#read-번호)와 누르기 연결
-css/base.css      공통, css/a.css 회지, b.css 메신저, c.css 극장, d.css 대본
-img/1~6.jpg       기본 표지 사진(코드로 만든 그림), lib-*.jpg read-*.jpg 디자인 미리보기
+app.js         시작점. 주소 → 화면, 누른 것 → 할 일(CLICKS 표). 그리는 코드는 없음
+files.js       HTML 내보내기, 백업·되돌리기
+views/         화면 그리기
+  library.js     책장(거르기·본문 찾기)        shelf-kit.js  디자인들이 같이 쓰는 책장 조각
+  reader.js      읽는 화면 틀, 흘려 읽기         pager.js      쪽 넘기기
+  lines.js       로그 한 줄 → HTML             progress.js   읽던 자리
+  panels.js      옆 판(PANELS 표)              share.js      공유 판
+  gate.js        공유받은 사람의 비밀번호 화면
+dialogs/       창: add.js 넣기, edit.js 책 정보·표지, design.js 디자인, fields.js 같이 쓰는 입력칸
+designs/       디자인 하나에 파일 하나. index.js 가 목록
+data/          state.js 지금 상태·보기 설정, storage.js IndexedDB, books.js 책 정보·표지·견본,
+               pack.js 공유할 내용 추리기, cloud.js Firestore 창구
+core/          화면을 모르는 바탕: parser.js 로그 읽기, crypt.js 잠그기, util.js
+css/           base.css 공통, a·b·c·d.css 디자인별 (html 의 data-d 값으로 켜짐)
+img/           1~6.jpg 기본 표지 사진(코드로 만든 그림), lib-*·read-* 디자인 미리보기, og.jpg 링크 썸네일
 ```
 
-고친 뒤 올릴 때는 `index.html` 의 `?v=숫자` 를 전부 같은 숫자로 올린다. 옛 파일과 새 파일이 섞이지 않게 하기 위해서다.
+**책 정보(meta)** `id title series no rule date memo tags[] src at count ex chans[] marks[] cover cv{l 짜임 p 잉크 ph 사진} body chars[{n 원래 이름 a 표시 이름 c 색 r 역할(pc·me·nar) img h 숨김 cnt}]`
+**본문** `{ msgs: [{ t 탭 번호, k 종류, s 인물 번호, x 글, d 주사위[], a 수치 변화 }] }` 종류 `k` 는 `core/parser.js` 맨 위에 적혀 있습니다.
+
+## 자주 고칠 일
+
+- **안 읽히는 로그 모양**: `core/parser.js` 에 `ccfolia`·`roll20` 같은 함수를 하나 더 만들고 `parseLog` 에서 부릅니다. `Book.add(탭, 이름, 글, 색)` 만 부르면 제목·판정·내레이션 구분은 알아서 됩니다.
+- **내레이션으로 볼 이름, 장 제목 규칙, 성공·실패 낱말**: `core/parser.js` 의 `NAR`, `Book.add`, `judge`.
+- **디자인 추가**: `designs/e.js`(이름·책장·옆 칸) + `css/e.css` + `img/lib-e.jpg`·`img/read-e.jpg`, 그리고 `designs/index.js` 와 `index.html` 의 css 링크에 한 줄씩.
+- **옆 판 추가**: `views/panels.js` 의 `PANELS` 에 한 칸, `index.html` 의 `#nav` 에 단추 하나.
+- **단추 추가**: HTML 에 `data-이름` 을 달고 `app.js` 의 `CLICKS` 에 한 줄.
+- **표지 짜임·잉크**: `data/books.js` 의 `LAYOUT`·`INK`. 번호로 저장되므로 순서를 바꾸지 말고 뒤에 더합니다.
+- **다른 사람도 링크를 만들게 하기**: `firestore.rules` 의 `logshare` 와 `data/cloud.js` 의 `user().ok`. 무료 용량을 같이 쓰게 되는 점을 먼저 생각합니다.
+
+저장된 책이 계속 열리도록 IndexedDB 이름, 책 정보의 칸 이름, 백업 파일의 `app: 'log-shelf'` 는 바꾸지 않습니다. 칸을 새로 만들면 `fixMeta` 가 기본값을 채웁니다.
+
+## 공유 링크
+
+`#s-링크번호(20자)`. 내용은 `core/crypt.js` 가 PBKDF2(60만 번)와 AES-GCM 으로 잠급니다. 비밀번호는 어디에도 저장하지 않으므로 잊으면 새 링크를 만들어야 합니다.
+링크를 가진 사람은 암호문을 내려받아 비밀번호를 계속 넣어 볼 수 있으니, 짧거나 뻔한 비밀번호는 피합니다.
+`firestore.rules` 를 고치면 Firebase 콘솔에 다시 게시해야 합니다.
+
+## 시험과 배포
+
+```
+python3 tests/log_check.py    # 저장소 맨 위에서. 로그 읽기, 네 디자인, 쪽 넘기기, 공유, 내보내기, 백업
+npm run lint
+```
+
+main 에 올리면 배포됩니다. 파일 버전(`?v=`)은 `tools/stamp.mjs` 가 붙이므로 손댈 것이 없습니다.

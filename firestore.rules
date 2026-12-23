@@ -105,6 +105,24 @@ service cloud.firestore {
       allow delete: if signedIn() && ((resource.data.uid == request.auth.uid && resource.data.ok == false) || isAdmin());
     }
 
+    // TRPG 책장(/log/) 공유 링크: 비밀번호로 잠근 암호문만 들어 있음. 링크 번호(20자리)를 아는 사람은 열 수 있고 목록은 아무도 못 봄.
+    // 만들기·지우기는 관리자만. 내가 공유한 목록은 users/{uid}/logshare 에 따로 있어서 나만 읽음
+    match /logshare/{id} {
+      allow get: if true;
+      allow create, update: if isAdmin() && id.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['v', 'n', 'salt', 'iv', 'adult', 'at'])
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 8
+        && request.resource.data.salt is bytes && request.resource.data.iv is bytes
+        && request.resource.data.adult is bool && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+      match /parts/{n} {
+        allow get: if true;
+        allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['c'])
+          && request.resource.data.c is bytes && request.resource.data.c.size() <= 950000;
+        allow delete: if isAdmin();
+      }
+    }
+
     // 👥 페어 연수 타임라인: 같이 여행한 사람들이 코드(=방 문서 ID, 8자리)로 한 방에 모여 도장을 같이 찍는다.
     //  - 방 하나 열어 보기(get)는 로그인한 누구나: 코드를 알아야 하고, 참가 전에 방 이름·멤버를 보여 주는 데 쓴다.
     //    방 목록(list)은 내가 멤버인 방만 (members array-contains 내 uid 로만 조회 가능). 그래서 코드를 훑어 찾을 수 없다.

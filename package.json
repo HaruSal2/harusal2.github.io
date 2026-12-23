@@ -4,7 +4,7 @@
   "description": "18TRIP 스탬프북 (빌드 없는 정적 사이트). 이 파일은 코드 검사 도구용",
   "type": "module",
   "scripts": {
-    "lint": "eslint js",
+    "lint": "eslint js log/js",
     "check:events": "node tests/check_events.mjs"
   },
   "devDependencies": {
