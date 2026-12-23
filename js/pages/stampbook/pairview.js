@@ -5,7 +5,7 @@ import {$,esc} from '../../core/dom.js';
 import {JA,t as L} from '../../core/i18n.js';
 import {getNick,setNick} from '../../core/ui.js';
 import {CLS,COL,clsVars} from '../../data/classes.js';
-import {KIND,fmt,normQ,today,tripsOf,visitRows} from './model.js';
+import {KIND,destIn,fmt,normQ,today,tripsOf,visitRows} from './model.js';
 import {MAXM,MEMO_MAX,NAME_MAX,NICK_MAX,P,closeRoom,codeOk,createRoom,deleteRoom,ecode,editRoom,findRoom,joinRoom,kick,leaveRoom,loadRooms,newPlaceId,nickOf,normCode,onPairChange,openRoom,pairRows,pendingJoin,placeIndex,remembered,renameMe,setDate,setMemo,setMirror,showCode,stamp,takePendingJoin,unstamp} from './pair.js';
 import {st} from './state.js';
 import {openImage} from './tlimage.js';
@@ -197,8 +197,8 @@ function pickList(q){
   const idx=placeIndex(),by=new Map(idx.map(p=>[p.id,p])),n=normQ(q);
   /* 오른쪽 작은 글씨: 반별 목록에선 연수지가 머리에 있으니 지역, 나머지는 연수지 */
   const row=(p,sub)=>{const on=mine.has(p.id);return `<li><button type="button" data-pick="${esc(p.id)}"${on?' disabled':''}>${dot(p.cls)}<b>${esc(p.ko)}</b> <span class="note">${esc(sub??p.dest)}</span>${on?` <small>${L('찍음','押した')}</small>`:''}</button></li>`};
-  if(!n&&pickCls)return tripsOf(pickCls).map(t=>{const ps=t.places.map(p=>by.get(p.id)).filter(Boolean);
-    return ps.length?`<li class="pick-h pick-trip">${esc(t.dest)}${KIND[t.kind]?' · '+KIND[t.kind]:''}</li>`+ps.map(p=>row(p,p.area)).join(''):''}).join('')||`<li class="note pick-h">${L('이 반에는 장소가 없어요.','この班には場所がありません。')}</li>`;
+  if(!n&&pickCls)return tripsOf(pickCls).map((t,_,ts)=>{const ps=t.places.map(p=>by.get(p.id)).filter(Boolean);
+    return ps.length?`<li class="pick-h pick-trip">${esc(destIn(t,ts))}${KIND[t.kind]?' · '+KIND[t.kind]:''}</li>`+ps.map(p=>row(p,p.area)).join(''):''}).join('')||`<li class="note pick-h">${L('이 반에는 장소가 없어요.','この班には場所がありません。')}</li>`;
   let list,head='';
   if(n)list=idx.filter(p=>normQ(p.ko+' '+p.jp+' '+p.dest+' '+p.area).includes(n)).slice(0,40);
   else{list=visitRows().map(([,,id])=>by.get(id)).filter(Boolean).slice(0,15);head=list.length?`<li class="note pick-h">${L('내 스탬프북에서 최근에 찍은 곳 · 반을 누르면 반별 목록','自分のスタンプブックで最近押した場所・班を押すと班ごとの一覧')}</li>`:''}

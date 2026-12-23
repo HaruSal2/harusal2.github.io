@@ -42,6 +42,8 @@ export const tripsOf=cid=>{
   if(sp.length)ts.push({id:'spot-'+cid,cls:[cid],kind:'spot',dest:t('제보로 추가된 장소','投稿から追加された場所'),title:'',date:'',mq:'',info:t('연수지 제보함에서 관리자가 승인한 장소예요.','研修地の投稿箱から、管理者が承認した場所です。'),places:sp});
   return ts;
 };
+/* 한 목록(ts)에 이름·종류가 같은 메인 스토리 연수지가 또 있으면 장 번호를 붙인다 ('고베 (5장)'). 목록·고르는 칸처럼 이름만 보고 골라야 하는 곳에서 쓴다 */
+export const destIn=(x,ts)=>{const n=/Chapter (\d+)/.exec(x.date||'');return n&&ts.some(o=>o.id!==x.id&&o.dest===x.dest&&o.kind===x.kind)?x.dest+t(` (${n[1]}장)`,`（${n[1]}章）`):x.dest};
 export const uniq=ps=>[...new Map(ps.map(p=>[p.id,p])).values()];
 export const allPlaces=cid=>uniq(tripsOf(cid).flatMap(t=>t.places));
 export const every=()=>uniq(CLS.flatMap(c=>allPlaces(c.id)).concat(TRIPS.filter(t=>!t.cls.length&&shownTrip(t)).flatMap(t=>t.places.filter(shownPlace))));

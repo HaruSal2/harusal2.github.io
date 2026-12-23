@@ -2,7 +2,7 @@
 import {$,esc,safeUrl} from '../../core/dom.js';
 import {JA,t as L} from '../../core/i18n.js';
 import {CLS,CO,COL,CT,clsVars,nameOf} from '../../data/classes.js';
-import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,dirQ,evList,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
+import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,destIn,dirQ,evList,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
 import {P} from './pair.js';
 import {renderPair} from './pairview.js';
 import {stampHtml} from './stamps.js';
@@ -93,7 +93,7 @@ export function render(){
     <div class="bar" aria-hidden="true"><i style="width:${ps.length?cnt(ps)/ps.length*100:0}%"></i></div>
     <p class="note">${L(`장소 ${ps.length}곳 중 ${cnt(ps)}곳 방문`,`${ps.length}か所中 ${cnt(ps)}か所訪問`)}</p>${hideNote()}
     ${c.members.length?`<p class="note" style="margin:10px 0 0">${L('멤버를 누르면 그 캐릭터의 연수지와 카드 배경만 모아 봅니다.','メンバーを押すと、そのキャラクターの研修地とカードの背景だけをまとめて見られます。')}</p><div class="members">${c.members.map(m=>`<button class="mem" data-who="${m}" aria-pressed="${st.who===m}">${esc(nameOf(m))}</button>`).join('')}</div>`:''}
-    <div class="card"><h3>${L('목록','一覧')}</h3><ul class="idx">${ts.map(t=>{const k=cnt(t.places),n=t.places.length;return `<li><a href="#${c.id}" data-go="t-${t.id}" class="${n&&k===n?'full':''}"><b>${esc(t.dest)}</b><small>${KIND[t.kind]}${n?' · '+k+'/'+n:''}</small></a></li>`}).join('')}</ul></div>`;
+    <div class="card"><h3>${L('목록','一覧')}</h3><ul class="idx">${ts.map(t=>{const k=cnt(t.places),n=t.places.length;return `<li><a href="#${c.id}" data-go="t-${t.id}" class="${n&&k===n?'full':''}"><b>${esc(destIn(t,ts))}</b><small>${KIND[t.kind]}${n?' · '+k+'/'+n:''}</small></a></li>`}).join('')}</ul></div>`;
   if(st.view==='chara')return renderChara(c);
   const A=[['all',L('전체','すべて')],['todo',L('안 가 본 곳','未訪問')]];
   const F=c.id==='hama'?A:A.concat([['main',KIND.main],['event',KIND.event],['pair',KIND.pair]]);
@@ -103,7 +103,7 @@ export function render(){
   if(c.id!=='hama'&&st.filter==='all'){const unk=TRIPS.filter(t=>!t.cls.length&&shownTrip(t)).map(t=>({...t,places:t.places.filter(shownPlace)}));if(unk.length)html+=`<h3 style="margin:36px 0 6px">${L('반을 확인하지 못한 연수지','班が分からない研修地')}</h3><p class="note" style="margin:0 0 14px">${L('페어가 밝혀지면 해당 반으로 옮기겠습니다. 여기서도 체크는 됩니다.','ペアが分かったらその班に移します。ここでもチェックできます。')}</p>`+unk.map(t=>tripHtml(t,t.places,false)).join('')}
   $('view').innerHTML=html||`<p class="empty">${st.filter==='todo'?L('여기 장소는 모두 다녀왔어요.','ここの場所はすべて訪れました。'):L('해당하는 연수지가 없습니다.','該当する研修地がありません。')}</p>`;
   const sel=$('f-trip'),keep=sel.value;
-  sel.innerHTML=TRIPS.filter(t=>t.cls.includes(c.id)).map(t=>`<option value="${t.id}">${esc(t.dest)} · ${KIND[t.kind]}</option>`).join('')+`<option value="">${L('기타 (연수지 미정)','その他（研修地未定）')}</option>`;
+  sel.innerHTML=TRIPS.filter(t=>t.cls.includes(c.id)).map((t,_,ts)=>`<option value="${t.id}">${esc(destIn(t,ts))} · ${KIND[t.kind]}</option>`).join('')+`<option value="">${L('기타 (연수지 미정)','その他（研修地未定）')}</option>`;
   if([...sel.options].some(o=>o.value===keep))sel.value=keep;
 }
 
