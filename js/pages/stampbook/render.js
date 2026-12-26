@@ -2,7 +2,7 @@
 import {$,esc,safeUrl} from '../../core/dom.js';
 import {JA,t as L} from '../../core/i18n.js';
 import {CLS,CO,COL,CT,clsVars,nameOf} from '../../data/classes.js';
-import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,destIn,dirQ,evList,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
+import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,destIn,dirQ,evList,evPartial,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
 import {P} from './pair.js';
 import {renderPair} from './pairview.js';
 import {stampHtml} from './stamps.js';
@@ -149,7 +149,7 @@ export function renderEvents(){
   const elsewhere=q&&!list.length&&pool.length&&st.evf!=='all'?pool.length:0;
   const tr=id=>TRIPS.find(t=>t.id===id);
   $('view').innerHTML=`<h2>${L('오프라인 행사','リアルイベント')}</h2><p class="note" style="margin:6px 0 28px">${L('팬미팅, 라이브, 콜라보 카페, 여행 투어 같은 실제 행사입니다. 공식 사이트 기준이고, 아래에서 직접 추가·수정할 수 있습니다.','ファンミーティング、ライブ、コラボカフェ、旅行ツアーなどの実際のイベントです。公式サイトをもとにしています。')}</p>`+
-   (list.length?list.map(e=>{const s=evState(e),u=safeUrl(e.url);return `<article class="ev" id="ev-${esc(e.id)}"><div class="when">${esc(fmt(e.start))}${e.end&&e.end!==e.start?`<small>~ ${esc(fmt(e.end))}</small>`:e.end?'':`<small>${L('종료일 미확인','終了日未確認')}</small>`}</div>
+   (list.length?list.map(e=>{const s=evState(e),u=safeUrl(e.url);return `<article class="ev" id="ev-${esc(e.id)}"><div class="when">${evPartial(e)?(e.start?`${esc(fmt(e.start))}<small>${e.end?`~ ${esc(fmt(e.end))}`:s==='past'?L('날짜 미확인','日付未確認'):L('날짜 미정','日程未定')}</small>`:L('날짜 미정','日程未定')):`${esc(fmt(e.start))}${e.end&&e.end!==e.start?`<small>~ ${esc(fmt(e.end))}</small>`:e.end?'':`<small>${L('종료일 미확인','終了日未確認')}</small>`}`}</div>
      <div><span class="st st-${s}">${ST[s]}</span><span class="cat">${esc(CAT[e.cat]||e.cat||'')}${e.mine?L(' · 직접 추가','・追加されたイベント'):''}</span>
      <h4>${esc(evName(e))}</h4>${!JA&&e.ko?`<p class="jp note">${esc(e.title)}</p>`:''}
      ${e.venue?`<p>${esc(e.venue)}</p>`:''}${e.note?`<p class="note">${esc(e.note)}</p>`:''}
@@ -159,8 +159,8 @@ export function renderEvents(){
      <input type="hidden" name="id"><input name="title" class="wide" placeholder="행사 이름" required maxlength="120">
      <select name="cat" aria-label="분류">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
      <input name="venue" placeholder="장소" maxlength="120">
-     <label class="note">시작일 <input type="date" name="start" required></label><label class="note">종료일 <input type="date" name="end"></label>
+     <label class="note">시작일 <input type="date" name="start"></label><label class="note">종료일 <input type="date" name="end"></label>
      <input name="note" class="wide" placeholder="메모 (출연자 등)" maxlength="200"><input name="url" class="wide" placeholder="안내 페이지 주소 (https://…)" maxlength="300">
      <button class="btn wide" type="submit">저장</button><button class="btn ghost wide" type="button" data-evdel="1" hidden>이 행사 숨기기</button>
-     <p class="note wide" style="margin:0">추가한 행사는 이 페이지를 공유받은 사람에게도 보입니다.</p></form>`:'');
+     <p class="note wide" style="margin:0">추가한 행사는 이 페이지를 공유받은 사람에게도 보입니다. 시작일이 미정이면 비워 두세요 (종료일을 비우면 시작일로부터 두 달 뒤 종료로 표시).</p></form>`:'');
 }

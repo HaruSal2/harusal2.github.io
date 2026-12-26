@@ -63,7 +63,14 @@ export const dirQ=(ps,t)=>{const q=ps.map(p=>[p.jp||p.ko,t.mq].filter(Boolean).j
 export const evList=()=>{const m=new Map(EVENTS.map(e=>[e.id,{...e}]));Object.entries(st.EXTRA).forEach(([k,v])=>{
   const o=EVK.get(k),x=JA&&o?Object.fromEntries(Object.entries(v).filter(([f,y])=>!(['venue','note'].includes(f)&&y===(o[f]||'')))):v;
   m.set(k,{...(m.get(k)||{}),...x,id:k,mine:!m.has(k)||m.get(k).mine})});
-  return [...m.values()].filter(e=>!e.hidden&&e.title).sort((a,b)=>(a.start||'').localeCompare(b.start||''))};
-export const evState=e=>{const t=today(),end=e.end||e.start;return e.start>t?'soon':(!e.end&&e.start<=t)||end>=t?'now':'past'};
+  return [...m.values()].filter(e=>!e.hidden&&e.title).sort((a,b)=>evKey(a).localeCompare(evKey(b)))};
+/* 행사 날짜: 'YYYY-MM-DD', 날짜 미정이면 'YYYY-MM'(달만)·'YYYY'(해만)·''(전혀 모름). 달·해만 있으면 그 기간의 마지막 날로 보고 줄 세운다 */
+const lastDay=d=>d.length===10?d:d.length===7?new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).toISOString().slice(0,10):d+'-12-31';
+const addMonths=(d,n)=>{const x=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1+n,+d.slice(8,10)));return x.toISOString().slice(0,10)};
+const evKey=e=>e.start?lastDay(e.start):'9999';   // 날짜를 전혀 모르는 행사는 맨 뒤(최신순이면 맨 위)
+export const evPartial=e=>!e.start||e.start.length<10;   // 시작 날짜가 아직 정해지지 않음
+/* 예정: 시작 전 (날짜 미정이면 그 달·해가 끝날 때까지). 진행 중: 종료일까지, 종료일을 모르면 시작일로부터 두 달까지. 그 뒤는 종료 */
+export const evState=e=>{const t=today(),s=e.start||'';if(!s||(s.length<10?t<=lastDay(s):t<s))return 'soon';
+  return t<=(e.end?lastDay(e.end):addMonths(lastDay(s),2))?'now':'past'};
 export const ST=JA?{now:'開催中',soon:'開催予定',past:'終了'}:{now:'진행 중',soon:'예정',past:'종료'};
-export const fmt=d=>d?d.slice(0,4)+'.'+d.slice(5,7)+'.'+d.slice(8,10):'';
+export const fmt=d=>!d?'':d.length<10?d.split('-').join('.'):d.slice(0,4)+'.'+d.slice(5,7)+'.'+d.slice(8,10);

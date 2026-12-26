@@ -75,8 +75,8 @@ $('view').addEventListener('change',e=>{
 $('view').addEventListener('submit',e=>{
   if(!e.target.matches('#evform'))return;e.preventDefault();const f=e.target;
   const id=f.id.value||'u'+Date.now().toString(36),base=EVENTS.find(x=>x.id===id);
-  const doc={title:f.title.value.trim(),ko:base?f.title.value.trim():'',cat:f.cat.value,venue:f.venue.value.trim(),start:f.start.value,end:f.end.value,note:f.note.value.trim(),url:safeUrl(f.url.value.trim())};
-  if(base)doc.title=base.title;
+  const doc={title:f.title.value.trim(),ko:base?f.title.value.trim():'',cat:f.cat.value,venue:f.venue.value.trim(),start:f.start.value||(base&&base.start.length<10?base.start:''),end:f.end.value||(base&&base.end.length<10?base.end:''),note:f.note.value.trim(),url:safeUrl(f.url.value.trim())};
+  if(base)doc.title=base.title;   // 날짜 칸에 못 넣는 미정 날짜(YYYY-MM·YYYY)는 비워 두면 원래 값 그대로
   st.FB.set('events/'+id,doc).then(()=>{toast('행사를 저장했습니다.',null);f.reset();f.id.value='';document.activeElement&&document.activeElement.blur();if(st.view==='events')render()}).catch(()=>toast('행사를 고칠 권한이 없습니다.',null));
 });
 $('add').addEventListener('submit',e=>{

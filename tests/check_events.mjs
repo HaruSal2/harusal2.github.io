@@ -17,6 +17,9 @@ const jpLeft = v => { const m = bare(v).match(JP); if (!m) return '';
   return ko ? `일본어 이름 ${k} → 한국어 칸엔 '${ko}' (names.js)` : `일본어 ${m[0]} 가 남아 있음 → 한국어로 (고유명사는 한국어 표기, 공식 제목이면 「」로 묶기)`; };
 const fail = (id, msg) => bad.push(`${id}: ${msg}`);
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+/* 날짜 미정: 'YYYY-MM'(달만) · 'YYYY'(해만) · ''(전혀 모름). 종료일을 모르면 end 는 '' (화면은 시작일로부터 두 달 뒤 종료로 봄) */
+const isPart = s => /^\d{4}$/.test(s) || (/^\d{4}-\d{2}$/.test(s) && +s.slice(5) >= 1 && +s.slice(5) <= 12);
+const okDay = s => s === '' || isDate(s) || isPart(s);
 
 const seen = new Set();
 for (const e of EVENTS) {
@@ -27,8 +30,10 @@ for (const e of EVENTS) {
   if (typeof e.title !== 'string' || !e.title.trim()) fail(id, 'title(공식 일본어 이름)이 비었음');
   else if (HANGUL.test(e.title)) fail(id, 'title 은 공식 일본어 그대로 (한글이 들어 있음)');
   if (typeof e.ko !== 'string' || !HANGUL.test(e.ko)) fail(id, 'ko(한국어 짧은 이름)가 없음');
-  if (!isDate(e.start || '')) fail(id, `start 날짜 모양이 틀림: ${e.start}`);
-  if (!isDate(e.end || '')) fail(id, `end 날짜 모양이 틀림: ${e.end}`);
+  if (typeof e.start !== 'string' || !okDay(e.start)) fail(id, `start 날짜 모양이 틀림 (YYYY-MM-DD, 미정이면 YYYY-MM·YYYY·''): ${e.start}`);
+  if (typeof e.end !== 'string' || !okDay(e.end)) fail(id, `end 날짜 모양이 틀림 (YYYY-MM-DD, 모르면 ''): ${e.end}`);
+  if (!e.start && e.end) fail(id, "start 가 미정('')이면 end 도 비워 둠");
+  if (!isDate(e.start || '') && !(e.note || '').trim()) fail(id, '날짜 미정 행사는 note 에 언제쯤인지(예정 시기) 적기');
   if (isDate(e.start || '') && isDate(e.end || '') && e.end < e.start) fail(id, `end(${e.end})가 start(${e.start})보다 빠름`);
   if (typeof e.venue !== 'string' || !e.venue.trim()) fail(id, 'venue(장소)가 비었음');
   /* 한국어 칸(ko·venue·note)엔 일본어를 남기지 않는다. 캐릭터·성우 이름은 js/data/names.js 표기 */
