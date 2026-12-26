@@ -62,7 +62,7 @@ body.alien{color-scheme:dark;--bg:#0b0618;--ink:#f6ecff;--mute:#bba8dc;--line:#3
 body.alien,body.alien :is(h1,h2,h3,button,input,select,textarea,label,.tag,.post time,.note,.btn,.like,.chips button),body.alien svg text{font-family:Orbit,SUIT,sans-serif!important}
 /* 외계어 글꼴(폰트 디자인 @18TRIP_036). 글자가 작게 그려진 글꼴이라 Orbit 과 x높이를 맞추려 165% 로 키운다.
    합자(st·ff·fi·fl·ae·oe) 글자가 비어 있어 합자는 끈다. 외계어로 볼 때만 쓰고, 입력칸·사람이 쓴 제보·언어 버튼·비공식 안내는 읽히게 Orbit 그대로. 글꼴에 없는 숫자·기호는 Orbit 으로 */
-@font-face{font-family:Fixel036;src:url(../fonts/fixel036.woff2) format("woff2");font-display:swap;size-adjust:165%}
+@font-face{font-family:Fixel036;src:url(../fonts/fixel036.woff2?v=3cd7ce14) format("woff2");font-display:swap;size-adjust:165%}
 body.alien.xeno,body.alien.xeno :is(h1,h2,h3,button,select,label,.tag,.post time,.note,.btn,.like,.chips button),body.alien.xeno svg text{font-family:Fixel036,Orbit,SUIT,sans-serif!important;font-variant-ligatures:none!important}
 body.alien.xeno :is(input,textarea,#langBtn,.keep-ko,.post h3,.post p:not(.meta),.post .meta>span:not(.coord)){font-family:Orbit,SUIT,sans-serif!important}
 body.alien h1{letter-spacing:.02em;text-shadow:2px 0 #3ff5c8,-2px 0 #7b2cff;animation:glitch 3.2s steps(1) infinite}

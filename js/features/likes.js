@@ -1,7 +1,7 @@
 // 따봉: 로그인한 사람이 글마다 한 번씩 누르고 다시 누르면 취소. 글 문서의 likers 배열에 uid 를 넣고 뺀다
-import {esc} from '../core/dom.js';
-import {t as L} from '../core/i18n.js';
-import {toast,errMsg} from '../core/ui.js';
+import {esc} from '../core/dom.js?v=3cd7ce14';
+import {t as L} from '../core/i18n.js?v=3cd7ce14';
+import {toast,errMsg} from '../core/ui.js?v=3cd7ce14';
 
 export const likeCount=x=>Array.isArray(x.likers)?x.likers.length:0;
 export function likeHtml(x,uid){

@@ -1,15 +1,15 @@
 // 자유 우편함: 세계 지도에 비행기를 띄워 180자 메모, 타임라인, 따봉.
 // 예전엔 건의·후기로 나눴던 곳이라 글마다 kind(idea·review)가 남아 있다. 화면에선 안 나누고, 보안 규칙이 둘 중 하나를 요구해서
 // 새 글은 idea 로 쓰고 고칠 땐 원래 값을 그대로 둔다
-import {$,esc} from '../core/dom.js';
-import {connect} from '../core/firebase.js';
-import {fmtDate} from '../core/format.js';
-import {t as L} from '../core/i18n.js';
-import {accountUI,anon,errMsg,getNick,setNick,toast} from '../core/ui.js';
-import {WORLD} from '../data/maps/world.js';
-import {PLANE} from '../features/icons.js';
-import {likeHtml,toggleLike} from '../features/likes.js';
-import {WORLD_W,graticule,svgPoint,toLL,toXY} from '../features/worldmap.js';
+import {$,esc} from '../core/dom.js?v=3cd7ce14';
+import {connect} from '../core/firebase.js?v=3cd7ce14';
+import {fmtDate} from '../core/format.js?v=3cd7ce14';
+import {t as L} from '../core/i18n.js?v=3cd7ce14';
+import {accountUI,anon,errMsg,getNick,setNick,toast} from '../core/ui.js?v=3cd7ce14';
+import {WORLD} from '../data/maps/world.js?v=3cd7ce14';
+import {PLANE} from '../features/icons.js?v=3cd7ce14';
+import {likeHtml,toggleLike} from '../features/likes.js?v=3cd7ce14';
+import {WORLD_W,graticule,svgPoint,toLL,toXY} from '../features/worldmap.js?v=3cd7ce14';
 
 document.querySelectorAll('.key path').forEach(p=>p.setAttribute('d',PLANE));
 const MAX=180;

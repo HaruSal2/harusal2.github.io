@@ -1,12 +1,12 @@
 // 계정 연결: 로그인 표시, 계정 기록 동기화, 사진 올리기, 승인된 제보 장소·관리자 행사 불러오기
-import {$,esc,safeUrl} from '../../core/dom.js';
-import {t as L} from '../../core/i18n.js';
-import {shrink} from '../../core/image.js';
-import {spotOf,spotOk} from './model.js';
-import {pairUser} from './pair.js';
-import {MAXPH,render,renderHead} from './render.js';
-import {SK,forgetAccount,put,saveLocal,savePrefs,setSty,setThm,st} from './state.js';
-import {toast} from './ui.js';
+import {$,esc,safeUrl} from '../../core/dom.js?v=3cd7ce14';
+import {t as L} from '../../core/i18n.js?v=3cd7ce14';
+import {shrink} from '../../core/image.js?v=3cd7ce14';
+import {spotOf,spotOk} from './model.js?v=3cd7ce14';
+import {pairUser} from './pair.js?v=3cd7ce14';
+import {MAXPH,render,renderHead} from './render.js?v=3cd7ce14';
+import {SK,forgetAccount,put,saveLocal,savePrefs,setSty,setThm,st} from './state.js?v=3cd7ce14';
+import {toast} from './ui.js?v=3cd7ce14';
 
 export async function upload(input,id){
   const v=st.S.visits[id];if(!v||!st.FB||!st.uid)return;const left=MAXPH-(v.ph||[]).length,picked=[...input.files];input.value='';

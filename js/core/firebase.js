@@ -5,7 +5,7 @@
 
 /* 설정(config.js)은 필요할 때 불러온다. 파일이 없거나 깨져도 화면은 뜨고 로그인·저장만 빠진다 */
 let cfgP=null;
-const loadConfig=()=>cfgP||(cfgP=import('../../config.js'));
+const loadConfig=()=>cfgP||(cfgP=import('../../config.js?v=3cd7ce14'));
 
 const V='https://www.gstatic.com/firebasejs/10.12.2/';
 let sdkP=null;

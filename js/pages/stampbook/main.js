@@ -1,18 +1,18 @@
 // 스탬프북 시작점: 클릭·입력을 연결하고 첫 화면을 그린 뒤 계정을 붙인다
-import {$,esc,safeUrl} from '../../core/dom.js';
-import {connectStampbook} from '../../core/firebase.js';
-import {t as L} from '../../core/i18n.js';
-import {CLS} from '../../data/classes.js';
-import {EVENTS} from '../../data/events.js';
-import {openCard,setCardSty,shareText} from './card.js';
-import {openTimelineImage} from './tlimage.js';
-import {evList,today} from './model.js';
-import {normCode,setPendingJoin} from './pair.js';
-import {initPair,pairChange,pairClick} from './pairview.js';
-import {IMGRE,render,renderEvents,renderHead} from './render.js';
-import {drop,put,savePrefs,setHide,setSty,setThm,st} from './state.js';
-import {attach,upload} from './sync.js';
-import {openDlg,smooth,toast} from './ui.js';
+import {$,esc,safeUrl} from '../../core/dom.js?v=3cd7ce14';
+import {connectStampbook} from '../../core/firebase.js?v=3cd7ce14';
+import {t as L} from '../../core/i18n.js?v=3cd7ce14';
+import {CLS} from '../../data/classes.js?v=3cd7ce14';
+import {EVENTS} from '../../data/events.js?v=3cd7ce14';
+import {openCard,setCardSty,shareText} from './card.js?v=3cd7ce14';
+import {openTimelineImage} from './tlimage.js?v=3cd7ce14';
+import {evList,today} from './model.js?v=3cd7ce14';
+import {normCode,setPendingJoin} from './pair.js?v=3cd7ce14';
+import {initPair,pairChange,pairClick} from './pairview.js?v=3cd7ce14';
+import {IMGRE,render,renderEvents,renderHead} from './render.js?v=3cd7ce14';
+import {drop,put,savePrefs,setHide,setSty,setThm,st} from './state.js?v=3cd7ce14';
+import {attach,upload} from './sync.js?v=3cd7ce14';
+import {openDlg,smooth,toast} from './ui.js?v=3cd7ce14';
 
 $('dlg').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(e.target===$('dlg')||(b&&b.dataset.close)){$('dlg').close();return}

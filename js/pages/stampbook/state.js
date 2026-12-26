@@ -1,7 +1,7 @@
 // 스탬프북의 상태 한곳. 다른 모듈은 st.X 로 읽고 쓴다.
 // 이 브라우저 저장(localStorage)과, 로그인했으면 계정(Firestore users/{uid}/items) 저장도 여기서.
-import {$} from '../../core/dom.js';
-import {t} from '../../core/i18n.js';
+import {$} from '../../core/dom.js?v=3cd7ce14';
+import {t} from '../../core/i18n.js?v=3cd7ce14';
 
 export const LK='18trip-stampbook-v1';
 /* 연수지 제보함에서 관리자가 승인한 장소를 미리 담아 두는 곳(SK)과 반 목록 */

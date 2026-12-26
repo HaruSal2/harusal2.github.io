@@ -1,15 +1,15 @@
 // 👥 페어 연수 타임라인 — 화면 (데이터는 pair.js)
 // 두 화면: 내 방 목록 → 방 하나(날짜별 타임라인). 만들기·참가·장소 찍기·가져오기·초대·설정은 공용 창(dialog)에서.
 // render.js 가 renderPair() 를 부르고, main.js 가 initPair()·pairClick()·pairChange() 를 연결한다.
-import {$,esc} from '../../core/dom.js';
-import {JA,t as L} from '../../core/i18n.js';
-import {getNick,setNick} from '../../core/ui.js';
-import {CLS,COL,clsVars} from '../../data/classes.js';
-import {KIND,destIn,fmt,normQ,today,tripsOf,visitRows} from './model.js';
-import {MAXM,MEMO_MAX,NAME_MAX,NICK_MAX,P,closeRoom,codeOk,createRoom,deleteRoom,ecode,editRoom,findRoom,joinRoom,kick,leaveRoom,loadRooms,newPlaceId,nickOf,normCode,onPairChange,openRoom,pairRows,pendingJoin,placeIndex,remembered,renameMe,setDate,setMemo,setMirror,showCode,stamp,takePendingJoin,unstamp} from './pair.js';
-import {st} from './state.js';
-import {openImage} from './tlimage.js';
-import {openDlg,toast} from './ui.js';
+import {$,esc} from '../../core/dom.js?v=3cd7ce14';
+import {JA,t as L} from '../../core/i18n.js?v=3cd7ce14';
+import {getNick,setNick} from '../../core/ui.js?v=3cd7ce14';
+import {CLS,COL,clsVars} from '../../data/classes.js?v=3cd7ce14';
+import {KIND,destIn,fmt,normQ,today,tripsOf,visitRows} from './model.js?v=3cd7ce14';
+import {MAXM,MEMO_MAX,NAME_MAX,NICK_MAX,P,closeRoom,codeOk,createRoom,deleteRoom,ecode,editRoom,findRoom,joinRoom,kick,leaveRoom,loadRooms,newPlaceId,nickOf,normCode,onPairChange,openRoom,pairRows,pendingJoin,placeIndex,remembered,renameMe,setDate,setMemo,setMirror,showCode,stamp,takePendingJoin,unstamp} from './pair.js?v=3cd7ce14';
+import {st} from './state.js?v=3cd7ce14';
+import {openImage} from './tlimage.js?v=3cd7ce14';
+import {openDlg,toast} from './ui.js?v=3cd7ce14';
 
 const ERR=e=>{const c=ecode(e);return c==='no-room'?L('방이 닫혀서 처리하지 못했어요.','ルームが閉じられたため処理できませんでした。'):/permission/.test(c)?L('권한이 없어 처리하지 못했어요. (보안 규칙이 아직 반영되지 않았을 수 있어요)','権限がないため処理できませんでした。（セキュリティルールがまだ反映されていない可能性があります）'):/unavailable|network/.test(c)?L('인터넷 연결을 확인해 주세요.','インターネット接続を確認してください。'):L('처리하지 못했어요','処理できませんでした')+(c&&c!=='error'?` (${c})`:'')+L('.','。')};
 const WD=L('일월화수목금토','日月火水木金土');

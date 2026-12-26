@@ -1,7 +1,7 @@
 // 반 도장 두 가지 모양(승차권·여권 도장). 화면용 HTML 과 순례 카드가 같은 디자인 값을 쓴다
-import {JA,t} from '../../core/i18n.js';
-import {allPlaces,cnt,tripsOf} from './model.js';
-import {st} from './state.js';
+import {JA,t} from '../../core/i18n.js?v=3cd7ce14';
+import {allPlaces,cnt,tripsOf} from './model.js?v=3cd7ce14';
+import {st} from './state.js?v=3cd7ce14';
 
 export const TILT={asa:'-4deg',hiru:'3deg',yu:'-2deg',yoru:'4deg'};
 /* 도장 모양별 화면 HTML (Strategy). 새 모양은 여기와 card.js 의 STAMP_DRAW 에 한 칸씩 더하면 된다 */

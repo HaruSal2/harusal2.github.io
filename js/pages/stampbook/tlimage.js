@@ -2,11 +2,11 @@
 // 색은 순례 카드처럼 지금 화면 모드(라이트/다크)를 따른다. 사진은 넣지 않는다.
 // 👥 페어 연수 타임라인도 같은 그림을 쓴다 (opt 로 제목·요약·날짜 묶음·파일 이름을 바꾸고, 기록마다 여러 줄 lines)
 // 같은 날 간 곳은 한 묶음: 날짜는 그날 첫 곳에만 적고(여러 곳이면 'N곳'도), 그날 안에서는 간격을 좁힌다
-import {JA,t as tr} from '../../core/i18n.js';
-import {COL} from '../../data/classes.js';
-import {KIND,fmt,today,visitRows} from './model.js';
-import {resolved,rr} from './card.js';
-import {openDlg,saveHint,saveLink} from './ui.js';
+import {JA,t as tr} from '../../core/i18n.js?v=3cd7ce14';
+import {COL} from '../../data/classes.js?v=3cd7ce14';
+import {KIND,fmt,today,visitRows} from './model.js?v=3cd7ce14';
+import {resolved,rr} from './card.js?v=3cd7ce14';
+import {openDlg,saveHint,saveLink} from './ui.js?v=3cd7ce14';
 
 const W=1080,L=72,R=W-72,LX=214,X=254,MAXH=30000;   // LX: 세로선, X: 글 시작
 /* 일본어 화면: 글꼴 끝에 Noto Sans JP (한국어 글꼴엔 일본어 글자가 없어서) */

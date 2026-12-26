@@ -8,9 +8,9 @@
 // - 내 방 목록은 members 에 내 uid 가 든 방을 그때그때 불러온다. 따로 복사본을 두지 않아서 방이 지워지면 목록에서도 사라진다.
 // - 장소마다 문서 하나: 도장(by)은 같이 찍고, 한마디(memos)는 사람마다, 날짜(d)는 함께 쓴다.
 //   장소 이름 등은 찍을 때 그대로 적어 둔다. 다른 멤버에게 없는 장소(내가 추가한 곳, 방에서 직접 적은 곳)도 보이게.
-import {t} from '../../core/i18n.js';
-import {KIND,TRIPS} from './model.js';
-import {put,st} from './state.js';
+import {t} from '../../core/i18n.js?v=3cd7ce14';
+import {KIND,TRIPS} from './model.js?v=3cd7ce14';
+import {put,st} from './state.js?v=3cd7ce14';
 
 export const MAXM=6,NAME_MAX=30,NICK_MAX=20,MEMO_MAX=200;
 const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';

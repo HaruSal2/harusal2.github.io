@@ -1,12 +1,12 @@
 // 화면 그리기. 상태(st)를 보고 HTML 을 만들어 넣기만 하고, 이벤트 연결은 main.js 에서
-import {$,esc,safeUrl} from '../../core/dom.js';
-import {JA,t as L} from '../../core/i18n.js';
-import {CLS,CO,COL,CT,clsVars,nameOf} from '../../data/classes.js';
-import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,destIn,dirQ,evList,evPartial,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js';
-import {P} from './pair.js';
-import {renderPair} from './pairview.js';
-import {stampHtml} from './stamps.js';
-import {st} from './state.js';
+import {$,esc,safeUrl} from '../../core/dom.js?v=3cd7ce14';
+import {JA,t as L} from '../../core/i18n.js?v=3cd7ce14';
+import {CLS,CO,COL,CT,clsVars,nameOf} from '../../data/classes.js?v=3cd7ce14';
+import {CAT,DAYS,KIND,ST,TRIPS,allPlaces,cnt,destIn,dirQ,evList,evPartial,evState,every,fmt,mapQ,normQ,shownPlace,shownTrip,tripsOf,visitRows,whoOf} from './model.js?v=3cd7ce14';
+import {P} from './pair.js?v=3cd7ce14';
+import {renderPair} from './pairview.js?v=3cd7ce14';
+import {stampHtml} from './stamps.js?v=3cd7ce14';
+import {st} from './state.js?v=3cd7ce14';
 
 /* 사진: 장소마다 최대 MAXPH장. 목록에는 작은 미리보기(t)만 두고 원본은 계정의 photos 에 따로 */
 export const MAXPH=2,IMGRE=/^data:image\/(jpeg|webp);base64,/;

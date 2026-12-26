@@ -1,6 +1,6 @@
 // 연수지 제보함·누이카츠 추천 장소·우편함이 같이 쓰는 화면 조각: 토스트, 계정 표시, 오류 문구, 닉네임 기억
-import {$} from './dom.js';
-import {t as L} from './i18n.js';
+import {$} from './dom.js?v=3cd7ce14';
+import {t as L} from './i18n.js?v=3cd7ce14';
 
 export function toast(msg){
   let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}

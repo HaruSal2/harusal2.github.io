@@ -1,6 +1,6 @@
 // 다섯 반(아침·낮·저녁·밤·요코하마/기타)과 멤버, 반 색
-import {JA} from '../core/i18n.js';
-import {KO_NAME,KO_OTHER} from './names.js';
+import {JA} from '../core/i18n.js?v=3cd7ce14';
+import {KO_NAME,KO_OTHER} from './names.js?v=3cd7ce14';
 
 /* ko: 화면에 크게 쓰는 반 이름 (일본어 화면에선 일본어 반 이름), jp: 일본어 반 이름 */
 const KO_JA={asa:'朝班',hiru:'昼班',yu:'夕班',yoru:'夜班',hama:'横浜・その他'};

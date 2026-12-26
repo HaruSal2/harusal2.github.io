@@ -1,12 +1,12 @@
 // 데이터에서 화면에 쓸 값 만들기: 반별 연수지·장소 목록, 방문 수, 행사 상태, 지도 링크
-import {JA,t} from '../../core/i18n.js';
-import {CLS} from '../../data/classes.js';
-import {CAT as CAT0,EVENTS as EV0} from '../../data/events.js';
-import * as EJ from '../../data/events.ja.js';
-import {KO_NAME} from '../../data/names.js';
-import {ABROAD,DAYS as DAYS0,GONE,KIND as KIND0,MQ,RAW} from '../../data/trips.js';
-import * as TJ from '../../data/trips.ja.js';
-import {SPCLS,st} from './state.js';
+import {JA,t} from '../../core/i18n.js?v=3cd7ce14';
+import {CLS} from '../../data/classes.js?v=3cd7ce14';
+import {CAT as CAT0,EVENTS as EV0} from '../../data/events.js?v=3cd7ce14';
+import * as EJ from '../../data/events.ja.js?v=3cd7ce14';
+import {KO_NAME} from '../../data/names.js?v=3cd7ce14';
+import {ABROAD,DAYS as DAYS0,GONE,KIND as KIND0,MQ,RAW} from '../../data/trips.js?v=3cd7ce14';
+import * as TJ from '../../data/trips.ja.js?v=3cd7ce14';
+import {SPCLS,st} from './state.js?v=3cd7ce14';
 
 /* 일본어 화면이면 데이터 글을 일본어판(trips.ja.js·events.ja.js)으로 바꿔서 내보낸다. 다른 모듈은 여기 것을 쓴다 */
 export const KIND=JA?TJ.KIND:KIND0;

@@ -1,11 +1,11 @@
 // 순례 카드: 캔버스에 요약 이미지를 그리고, 공유 창을 띄움
-import {$} from '../../core/dom.js';
-import {JA,t as L} from '../../core/i18n.js';
-import {CLS,COL,CO,CT} from '../../data/classes.js';
-import {allPlaces,cnt,every,hideLabel,overlap,today,tripsOf} from './model.js';
-import {TILT} from './stamps.js';
-import {STY,st} from './state.js';
-import {openDlg,saveHint,saveLink} from './ui.js';
+import {$} from '../../core/dom.js?v=3cd7ce14';
+import {JA,t as L} from '../../core/i18n.js?v=3cd7ce14';
+import {CLS,COL,CO,CT} from '../../data/classes.js?v=3cd7ce14';
+import {allPlaces,cnt,every,hideLabel,overlap,today,tripsOf} from './model.js?v=3cd7ce14';
+import {TILT} from './stamps.js?v=3cd7ce14';
+import {STY,st} from './state.js?v=3cd7ce14';
+import {openDlg,saveHint,saveLink} from './ui.js?v=3cd7ce14';
 
 /* CSS 변수 색을 캔버스에서 쓸 수 있게 실제 색 값으로 바꾸기 */
 export function resolved(v){const e=document.createElement('i');e.style.color=v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c}

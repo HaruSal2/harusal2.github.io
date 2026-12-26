@@ -1,16 +1,16 @@
 // 누이카츠 추천 장소: 일본·한국 지역별 추천 수 지도와 타임라인, 사진 1장, 따봉. 이스터에그(외계 모드)는 alien.js
-import {$,esc} from '../../core/dom.js';
-import {connect} from '../../core/firebase.js';
-import {fmtDate} from '../../core/format.js';
-import {JA,t as L} from '../../core/i18n.js';
-import {IMGRE,shrink} from '../../core/image.js';
-import {accountUI,anon,errMsg,getNick,setNick,toast} from '../../core/ui.js';
-import {JP,KR} from '../../data/maps/jk.js';
-import {PCB} from '../../data/maps/pcb.js';
-import {CJ,PCB_LABEL,RJ} from '../../data/maps/regions.ja.js';
-import {PLANE} from '../../features/icons.js';
-import {likeHtml,toggleLike} from '../../features/likes.js';
-import {UFO,setupAlien} from './alien.js';
+import {$,esc} from '../../core/dom.js?v=3cd7ce14';
+import {connect} from '../../core/firebase.js?v=3cd7ce14';
+import {fmtDate} from '../../core/format.js?v=3cd7ce14';
+import {JA,t as L} from '../../core/i18n.js?v=3cd7ce14';
+import {IMGRE,shrink} from '../../core/image.js?v=3cd7ce14';
+import {accountUI,anon,errMsg,getNick,setNick,toast} from '../../core/ui.js?v=3cd7ce14';
+import {JP,KR} from '../../data/maps/jk.js?v=3cd7ce14';
+import {PCB} from '../../data/maps/pcb.js?v=3cd7ce14';
+import {CJ,PCB_LABEL,RJ} from '../../data/maps/regions.ja.js?v=3cd7ce14';
+import {PLANE} from '../../features/icons.js?v=3cd7ce14';
+import {likeHtml,toggleLike} from '../../features/likes.js?v=3cd7ce14';
+import {UFO,setupAlien} from './alien.js?v=3cd7ce14';
 
 /* 일본어 화면이면 지역·지도 글자를 일본어로 (지역 이름은 ko 자리에). 한국어 이름은 RK 에 남겨 두고
    일본어 문구와 짝지어 t() 에 넘긴다 — 외계어가 그 짝으로 일본어 화면도 바꿀 수 있게 */

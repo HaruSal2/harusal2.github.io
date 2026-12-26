@@ -1,7 +1,7 @@
 // 공용 창(dialog)과 되돌리기 가능한 토스트
-import {$} from '../../core/dom.js';
-import {st} from './state.js';
-import {t} from '../../core/i18n.js';
+import {$} from '../../core/dom.js?v=3cd7ce14';
+import {st} from './state.js?v=3cd7ce14';
+import {t} from '../../core/i18n.js?v=3cd7ce14';
 
 /* 아이폰·아이패드: 다운로드(download 링크)는 사진첩이 아니라 '파일' 앱으로 들어가서 찾기 어렵다.
    그래서 이미지를 꾹 눌러 '사진 앱에 저장'하라고 안내하고, 다운로드는 '파일로 저장'으로 작게 남긴다 */

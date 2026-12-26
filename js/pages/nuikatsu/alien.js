@@ -1,10 +1,10 @@
 // 이스터에그: 누이카츠 일본 지도 바다에 숨은 고기만두를 세 입 먹으면 프록시마 켄타우리 b '외계별 여행지 제보지'로 바뀐다.
 // 새로고침·페이지 이동·뒤로 가기 하면 지구로 돌아옴. 외계 제보는 nuikatsu 컬렉션에 country='pcb' 로 저장
 // 외계 모드 화면은 외계어(영어를 뒤에서부터 쓴 글, alienlang.js)로 보이고, '한국어로 바꾸기'(일본어 화면은 '日本語に戻す') 버튼으로 오간다
-import {$} from '../../core/dom.js';
-import {t as L} from '../../core/i18n.js';
-import {toast} from '../../core/ui.js';
-import {alienLang} from './alienlang.js';
+import {$} from '../../core/dom.js?v=3cd7ce14';
+import {t as L} from '../../core/i18n.js?v=3cd7ce14';
+import {toast} from '../../core/ui.js?v=3cd7ce14';
+import {alienLang} from './alienlang.js?v=3cd7ce14';
 
 /* 제보 수 배지에 비행기 대신 쓰는 UFO */
 export const UFO='M-4.2,-2.6C-4.2,-7.4 4.2,-7.4 4.2,-2.6ZM-10,-0.6C-10,-3.6 10,-3.6 10,-0.6C10,2.8 -10,2.8 -10,-0.6Z';

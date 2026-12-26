@@ -1,14 +1,14 @@
 // 연수지 제보함: 세계 지도(일본·한국 확대)에 장소 제보, 타임라인, 따봉, 관리자 승인 → 승인되면 스탬프북 목록에 들어감
-import {$,esc} from '../core/dom.js';
-import {connect} from '../core/firebase.js';
-import {fmtDate} from '../core/format.js';
-import {t as L} from '../core/i18n.js';
-import {accountUI,anon,errMsg,getNick,setNick,toast} from '../core/ui.js';
-import {CLS as C0} from '../data/classes.js';
-import {EASIA} from '../data/maps/easia.js';
-import {WORLD} from '../data/maps/world.js';
-import {likeCount,likeHtml,toggleLike} from '../features/likes.js';
-import {WORLD_W,graticule,svgPoint,toLL,toXY} from '../features/worldmap.js';
+import {$,esc} from '../core/dom.js?v=3cd7ce14';
+import {connect} from '../core/firebase.js?v=3cd7ce14';
+import {fmtDate} from '../core/format.js?v=3cd7ce14';
+import {t as L} from '../core/i18n.js?v=3cd7ce14';
+import {accountUI,anon,errMsg,getNick,setNick,toast} from '../core/ui.js?v=3cd7ce14';
+import {CLS as C0} from '../data/classes.js?v=3cd7ce14';
+import {EASIA} from '../data/maps/easia.js?v=3cd7ce14';
+import {WORLD} from '../data/maps/world.js?v=3cd7ce14';
+import {likeCount,likeHtml,toggleLike} from '../features/likes.js?v=3cd7ce14';
+import {WORLD_W,graticule,svgPoint,toLL,toXY} from '../features/worldmap.js?v=3cd7ce14';
 
 const CLS=C0.map(c=>[c.id,c.ko,`var(--${c.id})`]);   // 반 이름은 classes.js (일본어 화면이면 일본어 반 이름)
 const OKTAG=x=>x.ok?`<span class="tag s-ok">${L('승인됨','承認済み')}</span>`:`<span class="tag s-wait">${L('승인 대기','承認待ち')}</span>`;
